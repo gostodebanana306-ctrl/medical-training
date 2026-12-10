@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { caminho } from '../src/componentes/TracadoECG'
+import { caminho } from '../src/componentes/ecg'
 
 describe('traçado de ECG', () => {
   it('converte amostras em mm: 25 mm/s e 10 mm/mV', () => {

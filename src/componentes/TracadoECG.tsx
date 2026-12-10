@@ -4,8 +4,7 @@
  * Layout clássico 3 × 4 (2,5 s por derivação) + DII longo de 10 s; 25 mm/s, 10 mm/mV.
  */
 import { useEffect, useState } from 'react'
-
-export type Tracado = { hz: number; unidade: 'uV'; derivacoes: Record<string, number[]> }
+import { caminho, MM_MV, MM_S, type Tracado } from './ecg'
 
 const LINHAS = [
   ['I', 'aVR', 'V1', 'V4'],
@@ -14,25 +13,10 @@ const LINHAS = [
 ]
 const ROTULO: Record<string, string> = { I: 'DI', II: 'DII', III: 'DIII' }
 
-const MM_S = 25 // velocidade do papel
-const MM_MV = 10 // ganho
 const CAL = 7 // espaço do pulso de calibração, em mm
 const ALT_LINHA = 38
 const LARGURA = CAL + 10 * MM_S + 2
 const ALTURA = ALT_LINHA * 4 + 4
-
-/** Caminho SVG (em mm) de um trecho da derivação: de t0 a t1 segundos, começando em x0, com a linha de base em y0. */
-export function caminho(amostras: number[], hz: number, t0: number, t1: number, x0: number, y0: number): string {
-  const i0 = Math.round(t0 * hz)
-  const i1 = Math.min(amostras.length - 1, Math.round(t1 * hz))
-  let d = ''
-  for (let i = i0; i <= i1; i++) {
-    const x = x0 + ((i - i0) / hz) * MM_S
-    const y = y0 - (amostras[i] / 1000) * MM_MV
-    d += `${i === i0 ? 'M' : 'L'}${x.toFixed(2)} ${y.toFixed(2)}`
-  }
-  return d
-}
 
 const cache = new Map<string, Promise<Tracado>>()
 function carregar(url: string): Promise<Tracado> {
