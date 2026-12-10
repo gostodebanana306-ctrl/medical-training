@@ -15,7 +15,7 @@
 
 - id: QP.motivo
   rotulo: Motivo da consulta
-  exemplos: ["o que traz você aqui", "o que aconteceu", "qual o problema", "como posso ajudar", "o que está sentindo", "qual a queixa"]
+  exemplos: ["o que traz você aqui", "o que aconteceu", "o que houve", "o que foi", "qual o problema", "como posso ajudar", "o que está sentindo", "qual a queixa"]
   resposta_padrao: "Não tô me sentindo bem, doutor."
 
 - id: HDA.inicio

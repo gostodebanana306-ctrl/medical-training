@@ -104,26 +104,35 @@ export const ManobraSchema = z.strictObject({
   achado_normal: z.string().min(1),
 })
 
+export const UNIDADES_DOSE = ['mg', 'mcg', 'g', 'UI', 'mL', 'mg/kg', 'mcg/kg', 'mcg/kg/min', 'puffs', 'gotas'] as const
+export const VIAS = ['vo', 'sl', 'iv', 'im', 'sc', 'inalatoria', 'nasal', 'retal', 'topica'] as const
+
 export const MedicamentoSchema = z.strictObject({
   id: slug,
   nome: z.string().min(1),
   sinonimos: z.array(z.string()).default([]),
-  vias: z.array(z.enum(['vo', 'sl', 'iv', 'im', 'sc', 'inalatoria', 'nasal', 'retal', 'topica'])).min(1),
+  vias: z.array(z.enum(VIAS)).min(1),
   /** Faixas de dose entram junto com a ficha de evidências de cada tema e a revisão médica. */
   doses: z
     .array(
       z.strictObject({
         indicacao: z.string(),
-        via: z.string(),
+        via: z.enum(VIAS),
         min: z.number().positive(),
         max: z.number().positive(),
-        unidade: z.enum(['mg', 'mcg', 'g', 'UI', 'mL', 'mg/kg', 'mcg/kg', 'mcg/kg/min', 'puffs', 'gotas']),
+        unidade: z.enum(UNIDADES_DOSE),
+        /** Filtros opcionais: a faixa só vale para pacientes dentro deles (mínimo inclusive, máximo exclusive). */
+        idade_min: z.number().int().nonnegative().optional(),
+        idade_max: z.number().int().positive().optional(),
+        peso_min: z.number().nonnegative().optional(),
+        peso_max: z.number().positive().optional(),
         ref: z.string(),
       }),
     )
     .default([]),
   disponivel: disponibilidade,
 })
+export type Medicamento = z.infer<typeof MedicamentoSchema>
 
 export const ProcedimentoSchema = z.strictObject({
   id: slug,
@@ -172,7 +181,10 @@ export type Sinais = z.infer<typeof SinaisSchema>
 export const EventoSchema = z.strictObject({
   id: slug,
   quando: z.strictObject({
+    /** Minuto do caso em que o evento acontece; com `apos`, minutos depois daquela ação. */
     minuto: z.number().int().nonnegative(),
+    /** Ação que dispara o evento (ex.: resposta a um remédio). Sem ela, o minuto conta da chegada. */
+    apos: acao.optional(),
     /** O evento NÃO acontece se esta condição já tiver sido cumprida. */
     a_menos_que: CondicaoSchema.optional(),
   }),
@@ -220,6 +232,8 @@ export const CasoSchema = z.strictObject({
     idade: z.number().int().min(0).max(120),
     sexo: z.enum(['F', 'M']),
     ocupacao: z.string().optional(),
+    /** Usado para conferir doses por peso (mg/kg) e faixas de peso. */
+    peso_kg: z.number().positive().max(300).optional(),
     personalidade: z.array(z.string()).default([]),
     avatar: z.string().min(1),
   }),

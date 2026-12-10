@@ -123,10 +123,11 @@ export function validarConteudo(bruto: ConteudoBruto): ResultadoValidacao {
     idsRepetidos(`${arquivo} → rubrica`, caso.rubrica.map((r) => r.id), erros)
     idsRepetidos(`${arquivo} → eventos`, caso.eventos.map((r) => r.id), erros)
 
-    const condicoes = [
+    const condicoes: { onde: string; c: Condicao }[] = [
       ...caso.rubrica.map((r) => ({ onde: `rubrica "${r.id}"`, c: r.condicao })),
       ...caso.eventos.flatMap((ev) => (ev.quando.a_menos_que ? [{ onde: `evento "${ev.id}"`, c: ev.quando.a_menos_que }] : [])),
     ]
+    for (const ev of caso.eventos) if (ev.quando.apos) condicoes.push({ onde: `evento "${ev.id}" (apos)`, c: { acao: ev.quando.apos } })
     for (const { onde, c } of condicoes) {
       for (const a of acoesDaCondicao(c)) {
         const [tipo, alvo] = a.split(':') as [TipoAcao, string]

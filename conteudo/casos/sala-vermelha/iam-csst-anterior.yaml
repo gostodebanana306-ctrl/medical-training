@@ -32,6 +32,7 @@ paciente:
   idade: 58
   sexo: M
   ocupacao: porteiro
+  peso_kg: 82
   personalidade: [ansioso, colaborativo, fala pouco quando a dor aperta]
   avatar: jose-58
 
@@ -101,6 +102,24 @@ eventos:
       a_menos_que: { alguma: [{ acao: "prescrever:tenecteplase" }, { acao: "prescrever:alteplase" }] }
     sinais: { pas: 96, pad: 60, fc: 112 }
     fala: { personagem: "Enf. Carla", texto: "Doutor, a pressão caiu para 96 por 60 e ele está mais pálido." }
+
+  # --- resposta ao tratamento (simplificação didática; a avaliação formal da reperfusão é aos 60-90 min) ---
+  - id: alivio-nitrato
+    quando: { apos: "prescrever:dinitrato-isossorbida", minuto: 5 }
+    sinais: { dor: 6 }
+    fala: { personagem: paciente, texto: "Aliviou um pouquinho… mas ainda aperta." }
+  - id: alivio-morfina
+    quando: { apos: "prescrever:morfina", minuto: 5 }
+    sinais: { dor: 4 }
+    fala: { personagem: paciente, texto: "Melhorou um pouco a dor, doutor." }
+  - id: melhora-pos-fibrinolise
+    quando: { apos: "prescrever:tenecteplase", minuto: 30 }
+    sinais: { dor: 2, fc: 86, pas: 130, pad: 80 }
+    fala: { personagem: paciente, texto: "Doutor, parece que tá passando. Tá bem mais leve agora." }
+  - id: melhora-pos-alteplase
+    quando: { apos: "prescrever:alteplase", minuto: 45 }
+    sinais: { dor: 2, fc: 86, pas: 130, pad: 80 }
+    fala: { personagem: paciente, texto: "Doutor, parece que tá passando. Tá bem mais leve agora." }
 
 diagnostico:
   principal: iam-csst

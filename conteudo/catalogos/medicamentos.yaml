@@ -25,17 +25,17 @@
   sinonimos: [plavix]
   vias: [vo]
   doses:
-    - { indicacao: "IAMCSST com fibrinólise, < 75 anos (ataque)", via: vo, min: 300, max: 300, unidade: mg, ref: ms-sca }
-    - { indicacao: "IAMCSST com fibrinólise, ≥ 75 anos (sem ataque)", via: vo, min: 75, max: 75, unidade: mg, ref: ms-sca }
+    - { indicacao: "IAMCSST com fibrinólise, < 75 anos (ataque)", via: vo, min: 300, max: 300, unidade: mg, idade_max: 75, ref: ms-sca }
+    - { indicacao: "IAMCSST com fibrinólise, ≥ 75 anos (sem ataque)", via: vo, min: 75, max: 75, unidade: mg, idade_min: 75, ref: ms-sca }
   disponivel: { ubs: false, upa: true, sala-vermelha: true }
 - id: enoxaparina
   nome: Enoxaparina
   sinonimos: [clexane, heparina de baixo peso molecular, hbpm]
   vias: [iv, sc]
   doses:
-    - { indicacao: "Adjuvante à fibrinólise, < 75 anos: bolo IV", via: iv, min: 30, max: 30, unidade: mg, ref: ms-sca }
-    - { indicacao: "Adjuvante à fibrinólise, < 75 anos: 12/12 h", via: sc, min: 1, max: 1, unidade: mg/kg, ref: ms-sca }
-    - { indicacao: "Adjuvante à fibrinólise, ≥ 75 anos: 12/12 h, sem bolo", via: sc, min: 0.75, max: 0.75, unidade: mg/kg, ref: ms-sca }
+    - { indicacao: "Adjuvante à fibrinólise, < 75 anos: bolo IV", via: iv, min: 30, max: 30, unidade: mg, idade_max: 75, ref: ms-sca }
+    - { indicacao: "Adjuvante à fibrinólise, < 75 anos: 12/12 h", via: sc, min: 1, max: 1, unidade: mg/kg, idade_max: 75, ref: ms-sca }
+    - { indicacao: "Adjuvante à fibrinólise, ≥ 75 anos: 12/12 h, sem bolo", via: sc, min: 0.75, max: 0.75, unidade: mg/kg, idade_min: 75, ref: ms-sca }
   disponivel: { ubs: false, upa: true, sala-vermelha: true }
 - id: heparina-nao-fracionada
   nome: Heparina não fracionada
@@ -47,7 +47,12 @@
   sinonimos: [tnk, metalyse, trombolítico, fibrinolítico]
   vias: [iv]
   doses:
-    - { indicacao: "IAMCSST, bolo único por faixa de peso (30 a 50 mg; 80 a < 90 kg = 45 mg)", via: iv, min: 30, max: 50, unidade: mg, ref: ms-sca }
+    # bolo único IV por faixa de peso
+    - { indicacao: "IAMCSST, < 60 kg", via: iv, min: 30, max: 30, unidade: mg, peso_max: 60, ref: ms-sca }
+    - { indicacao: "IAMCSST, 60 a < 70 kg", via: iv, min: 35, max: 35, unidade: mg, peso_min: 60, peso_max: 70, ref: ms-sca }
+    - { indicacao: "IAMCSST, 70 a < 80 kg", via: iv, min: 40, max: 40, unidade: mg, peso_min: 70, peso_max: 80, ref: ms-sca }
+    - { indicacao: "IAMCSST, 80 a < 90 kg", via: iv, min: 45, max: 45, unidade: mg, peso_min: 80, peso_max: 90, ref: ms-sca }
+    - { indicacao: "IAMCSST, ≥ 90 kg", via: iv, min: 50, max: 50, unidade: mg, peso_min: 90, ref: ms-sca }
   disponivel: { ubs: false, upa: true, sala-vermelha: true }
 - id: alteplase
   nome: Alteplase (tPA)
