@@ -214,16 +214,16 @@ Cada ciclo termina com:
 - [x] Relógio em tempo real nos níveis padrão e plantão, com pausa no padrão.
 
 ### 7.4 Ciclo 2 — UBS + U1 HAS
-- [ ] Pesquisa: Diretriz Brasileira de HA 2025 (abccardiol.org) → `evidencias/has.md`.
-- [ ] **Motor:**
+- [x] Pesquisa: Diretriz Brasileira de HA 2025 (abccardiol.org) → `evidencias/has.md`.
+- [x] **Motor:**
   - consultas múltiplas (M5): `consultas: [inicial, retorno]`, com o intervalo entre elas;
   - os exames pedidos na 1ª consulta chegam no retorno;
   - a adesão e a PA do retorno dependem da conduta.
-- [ ] **Receita e orientações (M6):** dose, frequência, duração e orientações não farmacológicas por escolha.
-- [ ] **Escolhas de fala (M7):** momentos com 2–4 opções que pontuam em "comunicação".
-- [ ] Tela da UBS (consultório): sem monitor; PA medida como manobra (inclusive em 2 braços).
-- [ ] Personagem Seu Antônio, caso YAML, robô.
-- [ ] Ontologia ≥ 150 intenções.
+- [x] **Receita e orientações (M6):** dose, frequência, duração e orientações não farmacológicas por escolha.
+- [x] **Escolhas de fala (M7):** momentos com 2–4 opções que pontuam em "comunicação".
+- [x] Tela da UBS (consultório): sem monitor; PA medida como manobra (inclusive em 2 braços).
+- [x] Personagem Seu Antônio, caso YAML, robô.
+- [x] Ontologia ≥ 150 intenções.
 
 ### 7.5 Ciclo 3 — UPA + P1 asma
 - [ ] Pesquisa GINA vigente + SBPT → `evidencias/asma.md`.
@@ -260,3 +260,4 @@ Cada ciclo termina com:
 | Data | Ciclo | O que foi feito | Commit |
 |---|---|---|---|
 | 10/12/2026 | 1a–1c | Ordens à equipe, paciente que muda com eventos, níveis e dicas; nova tela de atendimento (palco, monitor animado, prontuário, 2 colunas); debriefing visual (metas de tempo, áreas, pontos-chave, caminho ideal); relógio em tempo real | ver `git log` |
+| 10/12/2026 | 2a–2b | Ficha da Diretriz Brasileira de HA 2025; consultas com retorno (eventos por conduta, exames que chegam no retorno); receita com frequência, duração e dose diária; catálogo de 10 orientações; escolhas de fala pontuando em Comunicação; caso U1 HAS com Seu Antônio no consultório e robô (21 testes); ontologia com 151 intenções. Pendente: revisão médica dos pontos abertos em `evidencias/has.md` | ver `git log` |

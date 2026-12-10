@@ -33,6 +33,9 @@ Veja o exemplo completo em `conteudo/casos/exemplo/exemplo-formato.yaml`. Os blo
 | `caminho_ideal` | **Obrigatório.** A sequência que tira 100, com dose nos remédios e `nota` curta nos passos importantes. O jogador robô joga e o debriefing mostra |
 | `pontos_chave` | **Obrigatório.** 2 a 4 frases "para levar para casa" |
 | `equipe` | Nome de quem executa as ordens (ex.: `{ enfermagem: "Enf. Carla" }`) |
+| `consultas` | Opcional, só em caso com retorno (UBS). Lista de 2 ou mais consultas: `id`, `rotulo`, `dias` (a primeira tem `dias: 0`; as outras, quantos dias depois da anterior), `fala_abertura` e `triagem` (linhas que a técnica anota antes de o médico entrar). Ver 4.3 |
+| `orientacoes` | Opcional: fala do paciente quando recebe cada orientação do catálogo (`reduzir-sal: "Vou tentar..."`). Sem ela, o paciente responde com uma fala genérica |
+| `falas` | Opcional: momentos em que o usuário escolhe **como falar** com o paciente. Ver 4.4 |
 
 ## 3. Ações
 Toda condição da rubrica e dos eventos usa ações escritas como `tipo:alvo`:
@@ -47,8 +50,19 @@ Toda condição da rubrica e dos eventos usa ações escritas como `tipo:alvo`:
 | `diagnostico` | diagnóstico do catálogo | `diagnostico:resfriado-comum` |
 | `destino` | alta, observação, internação, transferência… | `destino:hemodinamica` |
 | `impressao` | estavel, potencialmente-grave, grave | `impressao:grave` |
+| `orientar` | orientação do catálogo `orientacoes.yaml` | `orientar:reduzir-sal` |
+| `falar` | `momento.opcao` de uma fala do caso | `falar:pa.confirmar` |
+| `agendar` | id da próxima consulta | `agendar:retorno` |
 
 Condições podem ser combinadas: `{ todas: [...] }`, `{ alguma: [...] }`, `{ nao: ... }`, e uma ação pode ter prazo: `{ acao: "pedir-exame:ecg-12", ate_minuto: 10 }`.
+
+Em caso com várias consultas, a ação também pode ter:
+- `ate_consulta: inicial`: prazo em consultas (feito depois, vale metade, como `ate_minuto`);
+- `consulta: retorno`: só conta se feito naquela consulta (filtro rígido; feito em outra, não conta).
+
+Eventos aceitam, além de `minuto`, `apos` e `a_menos_que`:
+- `se`: uma condição que precisa ser verdadeira para o evento acontecer (ex.: só melhora a PA no retorno se o sal e a atividade física foram orientados);
+- `consulta`: em qual consulta o evento acontece (padrão: a primeira). O `minuto` é contado do início daquela consulta.
 
 ## 4. Tipos de item da rubrica e nota
 - `obrigatorio`: precisa ser feito; soma o peso.
@@ -70,7 +84,20 @@ Como a nota é calculada (`src/motor/avaliar.ts`):
 - Nível acadêmico: por turnos, com até 3 dicas (−2 pontos cada). Padrão e plantão: o relógio corre sozinho (1 s real = 6 e 10 s simulados).
 - O caso termina no destino escolhido ou aos 90 min.
 
-## 4.2 Jogador robô
+## 4.2 Receita (UBS)
+No cenário `ubs`, "Prescrever" vira **Receita**: o remédio é para casa, entra no registro na hora (não passa pela equipe) e precisa de dose, `frequencia` (`1x-dia`, `2x-dia`, `3x-dia`, `4x-dia`, `6x-dia`, `se-necessario`, `dose-unica`) e duração (dias ou `continuo`). No catálogo, o medicamento pode ter, por via: `frequencias` aceitas, `diaria_min`/`diaria_max` (dose × tomadas por dia) e `uso_continuo: true` (remédio de uso crônico receitado "por alguns dias" é alerta). No `caminho_ideal`, o passo de receita leva `dose`, `frequencia` e `duracao`.
+
+## 4.3 Consultas e retorno
+- Um relógio só para o caso inteiro; cada consulta começa em 1440 min × dias acumulados. O cabeçalho mostra o tempo da consulta atual, e o prontuário mostra "Retorno · 05:00".
+- `agendar:<id>` encerra a consulta e leva à próxima: as ordens em andamento terminam, aparece o separador "Retorno — 28 dias depois", os eventos do minuto 0 do retorno acontecem e os exames pedidos antes chegam com o resultado do momento do retorno.
+- Exame de laboratório na UBS leva 7 dias: pedido no retorno, o resultado não volta no mesmo dia e o item fica como atrasado.
+- O limite de 90 min vale para cada consulta.
+- Dicas: numa consulta que não é a última, só apontam itens daquela consulta. Feito o essencial, a dica sugere agendar o retorno.
+
+## 4.4 Escolhas de fala
+Um momento de fala (`falas[]`) tem `id`, `quando` (o mesmo gatilho dos eventos: `apos`, `minuto`, `se`, `consulta`), `texto` (o que o paciente diz), `peso` (1 a 20), `ref` e 2 a 4 `opcoes` (`id`, `texto`, `resposta` do paciente, `nota` de 0 a 1, `feedback`). Pelo menos uma opção tem nota 1. A interface embaralha as opções. Os pontos (peso × nota) entram na categoria **Comunicação** e no total possível. A escolha vira a ação `falar:momento.opcao`, que pode disparar eventos (ex.: minimizar a PA faz o paciente não fazer a MRPA).
+
+## 4.5 Jogador robô
 O `caminho_ideal` de todo caso é jogado automaticamente nos três níveis (`testes/casos.test.ts`): precisa tirar 100, sem alertas. Cada caso também tem `testes/robo-<caso>.test.ts` com caminhos errados (erro crítico, atraso, dose errada) e as mecânicas próprias dele. Se alguém mudar o caso, o motor ou um catálogo e quebrar a lógica clínica, o teste falha.
 
 ## 5. Regras de redação

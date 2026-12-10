@@ -53,6 +53,12 @@ const CAMINHOS = {
       <path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z" />
     </>
   ),
+  orientar: (
+    <>
+      <path d="M4 5h16v11H9l-5 4z" />
+      <path d="M8 9h8M8 12h5" />
+    </>
+  ),
   pausa: <path d="M8 5v14M16 5v14" />,
   tocar: <path d="M7 4l13 8-13 8z" />,
   enviar: <path d="M4 12l16-8-6 16-3-7z" />,

@@ -1,4 +1,4 @@
-import { formatarMinuto, nomeDoAlvo, separar, type Contexto, type Estado, type Registro } from '../motor/simulacao'
+import { MINUTOS_POR_DIA, descreverReceita, momentoNoCaso, nomeDoAlvo, prescreveReceita, separar, ultimaConsulta, type Contexto, type Estado, type Registro } from '../motor/simulacao'
 
 const TIPO: Record<string, string> = {
   impressao: 'Impressão',
@@ -9,6 +9,9 @@ const TIPO: Record<string, string> = {
   procedimento: 'Procedimento',
   diagnostico: 'Hipótese',
   destino: 'Destino',
+  orientar: 'Orientação',
+  falar: 'Você disse',
+  agendar: 'Retorno agendado',
 }
 
 function descrever(r: Pick<Registro, 'acao' | 'detalhe'>, ctx: Contexto): string {
@@ -16,12 +19,14 @@ function descrever(r: Pick<Registro, 'acao' | 'detalhe'>, ctx: Contexto): string
   if (tipo === 'impressao') return { estavel: 'Estável', 'potencialmente-grave': 'Potencialmente grave', grave: 'Grave' }[alvo] ?? alvo
   const nome = nomeDoAlvo(r.acao, ctx)
   const rx = r.detalhe?.prescricao
-  return rx ? `${nome} ${rx.dose.toLocaleString('pt-BR')} ${rx.unidade} ${rx.via.toUpperCase()}` : nome
+  return rx ? descreverReceita(nome, rx) : nome
 }
 
 /** "O que já fiz": ordens em andamento, exames, medicações e a linha do tempo. */
 export function Prontuario({ estado, ctx, abrirResultado }: { estado: Estado; ctx: Contexto; abrirResultado: (id: string) => void }) {
   const m = estado.minuto
+  const receita = prescreveReceita(ctx)
+  const quando = (minuto: number) => momentoNoCaso(ctx.caso, minuto)
   const exames = estado.exames
   const meds = estado.registros.filter((r) => r.acao.startsWith('prescrever:'))
   const linha = estado.registros.filter((r) => !r.acao.startsWith('perguntar:'))
@@ -62,7 +67,13 @@ export function Prontuario({ estado, ctx, abrirResultado }: { estado: Estado; ct
                   ) : (
                     <>
                       <span>{nome}</span>
-                      <small>sai em ~{Math.max(1, Math.ceil(e.prontoEm - m))} min</small>
+                      <small>
+                        {e.prontoEm - m >= MINUTOS_POR_DIA
+                          ? ultimaConsulta(estado, ctx)
+                            ? 'resultado na próxima consulta'
+                            : 'chega no retorno'
+                          : `sai em ~${Math.max(1, Math.ceil(e.prontoEm - m))} min`}
+                      </small>
                     </>
                   )}
                 </li>
@@ -73,7 +84,7 @@ export function Prontuario({ estado, ctx, abrirResultado }: { estado: Estado; ct
       </section>
 
       <section>
-        <h3>Medicações administradas</h3>
+        <h3>{receita ? 'Receita' : 'Medicações administradas'}</h3>
         {meds.length === 0 ? (
           <p className="dica">Nenhuma ainda.</p>
         ) : (
@@ -81,7 +92,7 @@ export function Prontuario({ estado, ctx, abrirResultado }: { estado: Estado; ct
             {meds.map((r, i) => (
               <li key={i}>
                 <span>{descrever(r, ctx)}</span>
-                <small>{formatarMinuto(r.minuto)}</small>
+                <small>{quando(r.minuto)}</small>
               </li>
             ))}
           </ul>
@@ -93,7 +104,7 @@ export function Prontuario({ estado, ctx, abrirResultado }: { estado: Estado; ct
         <ol className="linha-tempo">
           {linha.map((r, i) => (
             <li key={i}>
-              <time>{formatarMinuto(r.minuto)}</time>
+              <time>{quando(r.minuto)}</time>
               <span>
                 <small>{TIPO[separar(r.acao)[0]]}</small> {descrever(r, ctx)}
               </span>

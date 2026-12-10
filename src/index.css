@@ -228,3 +228,25 @@ body { overflow-x: clip; }
 .caminho li div { display: flex; flex-direction: column; }
 .caminho li small { color: var(--suave); }
 .debriefing { max-width: 720px; }
+
+/* ---------- ciclo 2: UBS (consultório, falas, retorno) ---------- */
+.tela-atendimento .palco-cena:has(.cena) { background: #d5e8e1; }
+.ficha-consultorio { background: #f7fbf9; border-top: 1px solid var(--borda); padding: 8px 12px 10px; display: grid; gap: 8px; font-size: 13px; max-height: 34dvh; overflow-y: auto; }
+.tela-atendimento.larga .ficha-consultorio { max-height: none; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+.ficha-consultorio h3 { margin: 0 0 4px; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--primaria); }
+.ficha-consultorio ul { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 3px; }
+.ficha-consultorio p { margin: 0; }
+.escolha-fala { margin: 0 12px 8px; background: #fff; border: 2px solid var(--primaria); border-radius: 16px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 4px 14px rgba(16, 35, 31, .08); }
+.escolha-fala > p { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--primaria); }
+.opcao-fala { text-align: left; font: inherit; font-size: 14px; line-height: 1.35; background: #f4f7f6; border: 2px solid var(--borda); border-radius: 12px; padding: 8px 10px; cursor: pointer; color: var(--tinta); }
+.opcao-fala:hover, .opcao-fala:focus-visible { border-color: var(--primaria); background: #e6f2ef; }
+.separador-consulta { align-self: stretch; display: flex; align-items: center; gap: 10px; margin: 10px 0 4px; font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--primaria); }
+.separador-consulta::before, .separador-consulta::after { content: ''; flex: 1; height: 2px; background: var(--borda); }
+.form-prescricao input.dias { width: 80px; min-height: 36px; border-radius: 12px; border: 2px solid var(--borda); padding: 4px 10px; font: inherit; }
+.falas-debrief { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.falas-debrief li { border-left: 4px solid #f5c78a; padding: 4px 0 4px 12px; display: flex; flex-direction: column; gap: 4px; }
+.falas-debrief li.ok { border-left-color: var(--primaria); }
+.falas-debrief p { margin: 0; }
+.falas-debrief .fala-paciente { font-style: italic; color: var(--suave); }
+.falas-debrief .melhor { background: #e6f2ef; border-radius: 10px; padding: 6px 8px; }
+.falas-debrief small { color: var(--suave); font-weight: 700; }

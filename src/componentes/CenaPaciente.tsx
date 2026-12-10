@@ -4,6 +4,7 @@
  * então a "impressão" do paciente evolui com o caso.
  */
 import type { Sinais } from '../motor/esquemas'
+import { CenaConsultorio } from './CenaConsultorio'
 
 type Props = {
   avatar: string
@@ -14,9 +15,14 @@ type Props = {
   altura?: number
   /** Ocupa 100% da caixa (recortando as bordas) em vez de usar a altura fixa. */
   preencher?: boolean
+  /** Consultório: o paciente espera uma resposta (rosto preocupado). */
+  preocupado?: boolean
+  /** Consultório: PA no visor do aparelho. */
+  pa?: string
 }
 
-export function CenaPaciente({ avatar, sinais, monitor, descricao, altura = 300, preencher }: Props) {
+export function CenaPaciente({ avatar, sinais, monitor, descricao, altura = 300, preencher, preocupado, pa }: Props) {
+  if (avatar === 'antonio-54') return <CenaConsultorio descricao={descricao} altura={altura} preencher={preencher} preocupado={preocupado} pa={pa} />
   if (avatar !== 'jose-58') return <CenaGenerica descricao={descricao} altura={altura} />
   const dorForte = sinais.dor >= 6
   const sudoreico = sinais.dor >= 5 || sinais.pas < 100

@@ -1,18 +1,27 @@
 import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react'
-import { DESTINOS, UNIDADES_DOSE, type Medicamento } from '../motor/esquemas'
+import { DESTINOS, FREQUENCIAS, UNIDADES_DOSE, type Frequencia, type Medicamento } from '../motor/esquemas'
 import {
   MAX_DICAS,
+  MINUTOS_POR_DIA,
   VELOCIDADE_RELOGIO,
   agir,
   aguardar,
+  consultasDo,
+  inicioDaConsulta,
+  momentoNoCaso,
   monitorizado,
   nomeEnfermagem,
   pedirDica,
+  prescreveReceita,
   resultadoExame,
+  ultimaConsulta,
   type Contexto,
   type Detalhe,
   type Estado,
 } from '../motor/simulacao'
+import { NOME_FREQUENCIA, type Prescricao } from '../motor/doses'
+import { FichaConsultorio } from '../componentes/FichaConsultorio'
+import { paNoVisor } from '../componentes/ficha'
 import { criarIndice, entender, type Candidato } from '../motor/entender'
 import { CabecalhoCaso } from '../componentes/CabecalhoCaso'
 import { CenaPaciente } from '../componentes/CenaPaciente'
@@ -30,6 +39,7 @@ type Painel =
   | 'decidir'
   | 'roteiro'
   | 'prontuario'
+  | 'orientar'
   | { resultado: string }
   | { prescrever: string }
 
@@ -63,6 +73,11 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
   const nivel = estado.nivel
   const velocidade = VELOCIDADE_RELOGIO[nivel]
   const podePausar = nivel === 'padrao'
+  const ubs = caso.cenario === 'ubs'
+  const receita = prescreveReceita(ctx)
+  const consultaAtual = consultasDo(caso)[estado.consulta]
+  const inicio = inicioDaConsulta(estado, ctx)
+  const falaPendente = caso.falas.find((f) => f.id === estado.falasPendentes[0])
 
   // relógio em tempo real (padrão e plantão)
   useEffect(() => {
@@ -75,9 +90,9 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
     fimConversa.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
   }, [estado.conversa.length, duvida])
 
-  const fazer = (acao: string, detalhe?: Detalhe) => {
+  const fazer = (acao: string, detalhe?: Detalhe, manterPainel = false) => {
     setEstado((e) => agir(e, acao, ctx, detalhe).estado)
-    setPainel(undefined)
+    if (!manterPainel) setPainel(undefined)
   }
 
   const perguntar = (ev: React.FormEvent) => {
@@ -102,7 +117,7 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
 
   return (
     <div className={`tela-atendimento${larga ? ' larga' : ''}`}>
-      <CabecalhoCaso caso={caso} minuto={estado.minuto} aoVoltar={aoVoltar}>
+      <CabecalhoCaso caso={caso} minuto={estado.minuto - inicio} etapa={caso.consultas ? consultaAtual.rotulo : undefined} aoVoltar={aoVoltar}>
         {nivel === 'academico' && (
           <button
             type="button"
@@ -130,10 +145,18 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
       </CabecalhoCaso>
 
       <div className="coluna-paciente">
-        <section className={`palco${palcoAberto ? '' : ' recolhido'}`} aria-label="Paciente e monitor">
+        <section className={`palco${palcoAberto ? '' : ' recolhido'}`} aria-label={ubs ? 'Paciente e ficha' : 'Paciente e monitor'}>
           {palcoAberto && (
             <div className="palco-cena">
-              <CenaPaciente avatar={caso.paciente.avatar} sinais={estado.sinais} monitor={monit} preencher descricao={`${caso.paciente.nome} no leito`} />
+              <CenaPaciente
+                avatar={caso.paciente.avatar}
+                sinais={estado.sinais}
+                monitor={monit}
+                preencher
+                preocupado={!!falaPendente}
+                pa={ubs ? paNoVisor(estado, ctx) : undefined}
+                descricao={ubs ? `${caso.paciente.nome} no consultório` : `${caso.paciente.nome} no leito`}
+              />
             </div>
           )}
           {!larga && (
@@ -142,7 +165,7 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
               {palcoAberto ? 'Recolher' : 'Ver paciente'}
             </button>
           )}
-          <Monitor atual={estado.sinais} triagem={caso.estado_inicial} monitorizado={monit} />
+          {ubs ? <FichaConsultorio estado={estado} ctx={ctx} /> : <Monitor atual={estado.sinais} triagem={caso.estado_inicial} monitorizado={monit} />}
         </section>
         {larga && (
           <section className="prontuario-lateral" aria-label="Prontuário">
@@ -193,6 +216,17 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
           <div ref={fimConversa} />
         </div>
 
+        {falaPendente && (
+          <div className="escolha-fala" role="group" aria-label="Como você responde?">
+            <p>Como você responde?</p>
+            {embaralhar(falaPendente.opcoes, falaPendente.id).map((o) => (
+              <button key={o.id} type="button" className="opcao-fala" onClick={() => fazer(`falar:${falaPendente.id}.${o.id}`)}>
+                {o.texto}
+              </button>
+            ))}
+          </div>
+        )}
+
         <form className="compositor" onSubmit={perguntar}>
           {nivel === 'academico' && (
             <button type="button" className="roteiro" aria-label="Roteiro de anamnese" onClick={() => setPainel('roteiro')}>
@@ -208,8 +242,12 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
         <nav className="barra-acoes" aria-label="Ações">
           <BotaoAcao icone="estetoscopio" rotulo="Examinar" onClick={() => setPainel('examinar')} />
           <BotaoAcao icone="exames" rotulo="Exames" onClick={() => setPainel('exames')} aviso={examesProntosNaoVistos} />
-          <BotaoAcao icone="prescrever" rotulo="Prescrever" onClick={() => setPainel('prescrever')} />
-          <BotaoAcao icone="procedimento" rotulo="Procedim." onClick={() => setPainel('procedimentos')} />
+          <BotaoAcao icone="prescrever" rotulo={receita ? 'Receita' : 'Prescrever'} onClick={() => setPainel('prescrever')} />
+          {ubs ? (
+            <BotaoAcao icone="orientar" rotulo="Orientar" onClick={() => setPainel('orientar')} />
+          ) : (
+            <BotaoAcao icone="procedimento" rotulo="Procedim." onClick={() => setPainel('procedimentos')} />
+          )}
           <BotaoAcao icone="relogio" rotulo="+5 min" onClick={() => setEstado((e) => aguardar(e, 5, ctx))} />
           <BotaoAcao icone="decidir" rotulo="Decidir" onClick={() => setPainel('decidir')} destaque />
         </nav>
@@ -246,7 +284,7 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
               id: m.id,
               nome: m.nome,
               grupo: m.sistema,
-              detalhe: estado.registros.some((r) => r.acao === `examinar:${m.id}`) ? 'já examinado' : undefined,
+              detalhe: estado.registros.some((r) => r.acao === `examinar:${m.id}` && r.minuto >= inicio - 1e-9) ? 'já examinado' : undefined,
             }))}
             aoEscolher={(id) => fazer(`examinar:${id}`)}
           />
@@ -266,7 +304,11 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
                   id: x.id,
                   nome: x.nome,
                   sinonimos: x.sinonimos,
-                  detalhe: pronto ? 'resultado pronto · ver' : pedido ? `sai em ~${Math.max(1, Math.ceil(pedido.prontoEm - estado.minuto))} min` : `leva ~${x.tempo_min[caso.cenario]} min`,
+                  detalhe: pronto
+                    ? 'resultado pronto · ver'
+                    : pedido
+                      ? quandoSai(pedido.prontoEm - estado.minuto, ultimaConsulta(estado, ctx))
+                      : `leva ${tempoLegivel(caso.exames[x.id]?.tempo_min ?? x.tempo_min[caso.cenario])}`,
                 }
               })}
             aoEscolher={(id) => {
@@ -283,7 +325,7 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
         <Folha titulo={conteudo.exames.find((x) => x.id === painel.resultado)?.nome ?? 'Resultado'} aoFechar={() => setPainel(undefined)}>
           <p className="laudo">{resultadoExame(estado, painel.resultado) ?? 'Ainda sem resultado.'}</p>
           <p className="dica">
-            Coletado aos {Math.floor(estado.exames.find((e) => e.id === painel.resultado)?.pedidoEm ?? 0)} min de atendimento.
+            Pedido em: {momentoNoCaso(caso, estado.exames.find((e) => e.id === painel.resultado)?.pedidoEm ?? 0)}.
           </p>
           <button type="button" className="botao-secundario" onClick={() => fazer(`pedir-exame:${painel.resultado}`)}>
             Pedir de novo
@@ -292,7 +334,8 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
       )}
 
       {painel === 'prescrever' && (
-        <Folha titulo="Prescrever" aoFechar={() => setPainel(undefined)}>
+        <Folha titulo={receita ? 'Receita' : 'Prescrever'} aoFechar={() => setPainel(undefined)}>
+          {receita && <p className="dica">Receita para casa: escolha o remédio, a dose, quantas vezes ao dia e por quanto tempo.</p>}
           <ListaBusca
             placeholder="Buscar medicamento"
             itens={conteudo.medicamentos
@@ -307,8 +350,9 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
         <FormPrescricao
           med={conteudo.medicamentos.find((m) => m.id === painel.prescrever)!}
           enfermagem={nomeEnfermagem(ctx)}
+          receita={receita}
           aoFechar={() => setPainel('prescrever')}
-          aoConfirmar={(dose, unidade, via) => fazer(`prescrever:${painel.prescrever}`, { prescricao: { dose, unidade, via } })}
+          aoConfirmar={(prescricao) => fazer(`prescrever:${painel.prescrever}`, { prescricao })}
         />
       )}
 
@@ -330,6 +374,20 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
         </Folha>
       )}
 
+      {painel === 'orientar' && (
+        <Folha titulo="Orientar o paciente" aoFechar={() => setPainel(undefined)}>
+          <p className="dica">Toque em cada orientação que quiser dar. A folha fica aberta para você dar várias.</p>
+          <ListaBusca
+            placeholder="Buscar orientação"
+            itens={conteudo.orientacoes.map((o) => {
+              const dada = estado.registros.some((r) => r.acao === `orientar:${o.id}` && r.minuto >= inicio - 1e-9)
+              return { id: o.id, nome: o.nome, sinonimos: o.sinonimos, desabilitado: dada, detalhe: dada ? 'orientado' : undefined }
+            })}
+            aoEscolher={(id) => fazer(`orientar:${id}`, undefined, true)}
+          />
+        </Folha>
+      )}
+
       {painel === 'decidir' && <FolhaDecidir ctx={ctx} estado={estado} aoFechar={() => setPainel(undefined)} fazer={fazer} />}
     </div>
   )
@@ -337,17 +395,39 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
 
 function BotaoAcao(props: { icone: NomeIcone; rotulo: string; onClick: () => void; aviso?: boolean; destaque?: boolean }) {
   return (
-    <button type="button" className={`botao-acao${props.destaque ? ' destaque' : ''}`} onClick={props.onClick}>
+    <button
+      type="button"
+      className={`botao-acao${props.destaque ? ' destaque' : ''}`}
+      onClick={props.onClick}
+      aria-label={props.aviso ? `${props.rotulo} (há resultado novo)` : undefined}
+    >
       <span className="icone">
         <Icone nome={props.icone} />
-        {props.aviso && <span className="ponto" aria-label="há resultado novo" />}
+        {props.aviso && <span className="ponto" aria-hidden="true" />}
       </span>
       {props.rotulo}
     </button>
   )
 }
 
+/** Ordem das opções de fala que não entrega a melhor (estável para o mesmo momento). */
+function embaralhar<T extends { id: string }>(opcoes: T[], semente: string): T[] {
+  const h = (t: string) => [...t].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7)
+  return [...opcoes].sort((a, b) => h(semente + a.id) - h(semente + b.id))
+}
+
+function tempoLegivel(min: number): string {
+  if (min >= MINUTOS_POR_DIA) return `~${Math.round(min / MINUTOS_POR_DIA)} dias (chega no retorno)`
+  return `~${min} min`
+}
+
+function quandoSai(faltam: number, ultima: boolean): string {
+  if (faltam >= MINUTOS_POR_DIA) return ultima ? 'resultado só na próxima consulta' : 'chega no retorno'
+  return `sai em ~${Math.max(1, Math.ceil(faltam))} min`
+}
+
 function Mensagem({ m, estado, ctx, abrirResultado }: { m: Estado['conversa'][number]; estado: Estado; ctx: Contexto; abrirResultado: (id: string) => void }) {
+  if (m.separador) return <p className="separador-consulta">{m.texto}</p>
   if (m.de === 'paciente') return <p className="balao balao-paciente">{m.texto}</p>
   if (m.de === 'medico') return <p className="balao balao-medico">{m.texto}</p>
   if (m.de === 'preceptora')
@@ -382,22 +462,31 @@ function unidadesDe(med: Medicamento): string[] {
   return [...new Set([...doCatalogo, 'mg', 'mcg', 'g', 'UI', 'mL', ...UNIDADES_DOSE])]
 }
 
-function FormPrescricao(props: { med: Medicamento; enfermagem: string; aoFechar: () => void; aoConfirmar: (dose: number, unidade: string, via: string) => void }) {
-  const { med } = props
+const FREQUENCIAS_COMUNS: Frequencia[] = ['1x-dia', '2x-dia', '3x-dia', '4x-dia', 'se-necessario']
+
+function FormPrescricao(props: { med: Medicamento; enfermagem: string; receita: boolean; aoFechar: () => void; aoConfirmar: (rx: Prescricao) => void }) {
+  const { med, receita } = props
   const [dose, setDose] = useState('')
+  const [frequencia, setFrequencia] = useState<Frequencia>()
+  const [continuo, setContinuo] = useState(true)
+  const [dias, setDias] = useState('')
   const [via, setVia] = useState<string>(med.vias[0])
   const unidades = unidadesDe(med)
   const unidadeDaVia = (v: string) => med.doses.find((d) => d.via === v)?.unidade ?? unidades[0]
   const [unidade, setUnidade] = useState<string>(() => unidadeDaVia(med.vias[0]))
   const valor = Number(dose.replace(',', '.'))
-  const valido = dose !== '' && Number.isFinite(valor) && valor > 0
+  const nDias = Number(dias)
+  const valido =
+    dose !== '' && Number.isFinite(valor) && valor > 0 && (!receita || (frequencia !== undefined && (continuo || (Number.isInteger(nDias) && nDias > 0))))
+  const frequencias = FREQUENCIAS.filter((f) => FREQUENCIAS_COMUNS.includes(f))
   return (
     <Folha titulo={med.nome} aoFechar={props.aoFechar}>
       <form
         className="form-prescricao"
         onSubmit={(e) => {
           e.preventDefault()
-          if (valido) props.aoConfirmar(valor, unidade, via)
+          if (!valido) return
+          props.aoConfirmar(receita ? { dose: valor, unidade, via, frequencia, duracao: continuo ? 'continuo' : nDias } : { dose: valor, unidade, via })
         }}
       >
         {med.apresentacoes.length > 0 && <p className="dica">Na unidade: {med.apresentacoes.join(' · ')}</p>}
@@ -429,8 +518,32 @@ function FormPrescricao(props: { med: Medicamento; enfermagem: string; aoFechar:
             </select>
           </div>
         </label>
+        {receita && (
+          <>
+            <fieldset className="vias">
+              <legend>Quantas vezes ao dia</legend>
+              {frequencias.map((f) => (
+                <button key={f} type="button" className="chip" aria-pressed={frequencia === f} onClick={() => setFrequencia(f)}>
+                  {NOME_FREQUENCIA[f]}
+                </button>
+              ))}
+            </fieldset>
+            <fieldset className="vias">
+              <legend>Por quanto tempo</legend>
+              <button type="button" className="chip" aria-pressed={continuo} onClick={() => setContinuo(true)}>
+                Uso contínuo
+              </button>
+              <button type="button" className="chip" aria-pressed={!continuo} onClick={() => setContinuo(false)}>
+                Por alguns dias
+              </button>
+              {!continuo && (
+                <input className="dias" inputMode="numeric" value={dias} onChange={(e) => setDias(e.target.value)} placeholder="dias" aria-label="Número de dias" />
+              )}
+            </fieldset>
+          </>
+        )}
         <button type="submit" className="botao-principal" disabled={!valido}>
-          Pedir para {props.enfermagem}
+          {receita ? 'Adicionar à receita' : `Pedir para ${props.enfermagem}`}
         </button>
       </form>
     </Folha>
@@ -439,6 +552,9 @@ function FormPrescricao(props: { med: Medicamento; enfermagem: string; aoFechar:
 
 function FolhaDecidir({ ctx, estado, aoFechar, fazer }: { ctx: Contexto; estado: Estado; aoFechar: () => void; fazer: (acao: string) => void }) {
   const [aba, setAba] = useState<'hipotese' | 'destino'>('hipotese')
+  const final = ultimaConsulta(estado, ctx)
+  const proxima = consultasDo(ctx.caso)[estado.consulta + 1]
+  const destinos = ctx.caso.cenario === 'ubs' ? ['seguimento-ubs' as const, ...DESTINOS.filter((d) => d !== 'seguimento-ubs')] : DESTINOS
   const [destino, setDestino] = useState<string>()
   const hipoteses = estado.registros.filter((r) => r.acao.startsWith('diagnostico:')).map((r) => r.acao.split(':')[1])
   const nomeDx = (id: string) => ctx.conteudo.diagnosticos.find((d) => d.id === id)?.nome ?? id
@@ -449,7 +565,7 @@ function FolhaDecidir({ ctx, estado, aoFechar, fazer }: { ctx: Contexto; estado:
           1. Hipótese
         </button>
         <button type="button" role="tab" aria-selected={aba === 'destino'} onClick={() => setAba('destino')}>
-          2. Destino
+          {final ? '2. Destino' : '2. Encerrar consulta'}
         </button>
       </div>
       {aba === 'hipotese' && (
@@ -464,7 +580,20 @@ function FolhaDecidir({ ctx, estado, aoFechar, fazer }: { ctx: Contexto; estado:
           />
         </>
       )}
+      {aba === 'destino' && !final && proxima && (
+        <div className="confirmar">
+          <p>
+            Encerrar a {ctx.caso.consultas?.[estado.consulta]?.rotulo.toLowerCase()} e agendar o <strong>{proxima.rotulo.toLowerCase()}</strong> para daqui a{' '}
+            {proxima.dias} dias. Os exames pedidos chegam até lá.
+          </p>
+          {estado.falasPendentes.length > 0 && <p className="dica">O paciente ainda espera uma resposta sua.</p>}
+          <button type="button" className="botao-principal" onClick={() => fazer(`agendar:${proxima.id}`)}>
+            Agendar retorno em {proxima.dias} dias
+          </button>
+        </div>
+      )}
       {aba === 'destino' &&
+        final &&
         (destino ? (
           <div className="confirmar">
             <p>
@@ -486,7 +615,7 @@ function FolhaDecidir({ ctx, estado, aoFechar, fazer }: { ctx: Contexto; estado:
               <strong>Lembrete do serviço:</strong> {ctx.caso.contexto}
             </p>
             {hipoteses.length === 0 && <p className="dica">Você ainda não registrou uma hipótese diagnóstica.</p>}
-            <ListaBusca placeholder="Buscar destino" itens={DESTINOS.map((d) => ({ id: d, nome: NOME_DESTINO[d] }))} aoEscolher={setDestino} />
+            <ListaBusca placeholder="Buscar destino" itens={destinos.map((d) => ({ id: d, nome: NOME_DESTINO[d] }))} aoEscolher={setDestino} />
           </>
         ))}
     </Folha>

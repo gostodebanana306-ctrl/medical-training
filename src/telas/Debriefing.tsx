@@ -1,6 +1,6 @@
 import { PENALIDADE_DOSE, type Avaliacao, type ItemAvaliado } from '../motor/avaliar'
 import { useMemo } from 'react'
-import { formatarMinuto, nomeDoAlvo, type Contexto, type Estado } from '../motor/simulacao'
+import { descreverReceita, formatarMinuto, momentoNoCaso, nomeDoAlvo, type Contexto, type Estado } from '../motor/simulacao'
 import { detalheDoPasso, jogar } from '../motor/robo'
 import { NOME_CATEGORIA, NOME_NIVEL } from './rotulos'
 
@@ -48,7 +48,7 @@ export function Debriefing({ ctx, estado, avaliacao: a, aoRepetir, aoSair }: { c
         const { acao, detalhe } = detalheDoPasso(passo)
         const rx = detalhe?.prescricao
         const nome = acao!.startsWith('impressao:') ? `Impressão: ${NOME_IMPRESSAO[acao!.split(':')[1]]}` : nomeDoAlvo(acao!, ctx)
-        const texto = rx ? `${nome} ${rx.dose.toLocaleString('pt-BR')} ${rx.unidade} ${rx.via.toUpperCase()}` : nome
+        const texto = rx ? descreverReceita(nome, rx) : nome
         return { minuto, texto, nota: typeof passo === 'string' ? undefined : passo.nota }
       })
     } catch {
@@ -145,6 +145,40 @@ export function Debriefing({ ctx, estado, avaliacao: a, aoRepetir, aoSair }: { c
         </ul>
       </section>
 
+      {a.falas.length > 0 && (
+        <section className="bloco">
+          <h2>Comunicação</h2>
+          <ul className="falas-debrief">
+            {a.falas.map((f) => {
+              const otima = f.escolhida?.nota === 1
+              return (
+                <li key={f.id} className={otima ? 'ok' : 'ajustar'}>
+                  <p className="fala-paciente">“{f.texto}”</p>
+                  {f.escolhida ? (
+                    <>
+                      <p>
+                        <strong>Você:</strong> “{f.escolhida.texto}”
+                      </p>
+                      <p className="dica">{f.escolhida.feedback}</p>
+                    </>
+                  ) : (
+                    <p className="dica">Esse momento não aconteceu ou ficou sem resposta.</p>
+                  )}
+                  {!otima && (
+                    <p className="melhor">
+                      <strong>Uma resposta melhor:</strong> “{f.melhor.texto}”
+                    </p>
+                  )}
+                  <small>
+                    {f.pontos.toLocaleString('pt-BR')}/{f.peso} pontos
+                  </small>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
+
       {a.errosCriticos.length > 0 && (
         <section className="bloco bloco-critico">
           <h2>Erro crítico</h2>
@@ -180,7 +214,7 @@ export function Debriefing({ ctx, estado, avaliacao: a, aoRepetir, aoSair }: { c
       )}
       {tarde.length > 0 && (
         <section className="bloco">
-          <h2>Feito, mas fora do tempo (vale metade)</h2>
+          <h2>{caso.consultas ? 'Feito, mas fora da hora certa (vale metade)' : 'Feito, mas fora do tempo (vale metade)'}</h2>
           <ul>{tarde.map((i) => <Item key={i.item.id} i={i} />)}</ul>
         </section>
       )}
@@ -198,7 +232,7 @@ export function Debriefing({ ctx, estado, avaliacao: a, aoRepetir, aoSair }: { c
                 <span className="marca">✘</span>
                 <div>
                   <p>
-                    {d.medicamento} {d.dada} (aos {formatarMinuto(d.minuto)}). Esperado: {d.problema}.
+                    {d.medicamento} {d.dada} ({caso.consultas ? momentoNoCaso(caso, d.minuto) : `aos ${formatarMinuto(d.minuto)}`}). Esperado: {d.problema}.
                   </p>
                   <small>−{PENALIDADE_DOSE} pontos</small>
                 </div>
@@ -220,7 +254,7 @@ export function Debriefing({ ctx, estado, avaliacao: a, aoRepetir, aoSair }: { c
           <ol>
             {caminho.map((p, i) => (
               <li key={i}>
-                <time>{formatarMinuto(p.minuto)}</time>
+                <time>{momentoNoCaso(caso, p.minuto)}</time>
                 <div>
                   <span>{p.texto}</span>
                   {p.nota && <small>{p.nota}</small>}
