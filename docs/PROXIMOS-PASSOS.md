@@ -148,3 +148,114 @@ Este checklist vira "Definição de pronto" no `PADRAO-DE-CASOS.md`:
 | Ordem dos casos da tabela 4.1 | Manter. Se quiser priorizar temas de prova, troque P3/V4 por outros do catálogo |
 | Revisão do médico da equipe | Revisar em lotes de 3–4 casos, a partir do ciclo 5, para não travar o ritmo |
 | Assinatura visual (nome e logo definitivos) | Decidir até o ciclo 4, antes de mostrar a pessoas de fora |
+
+---
+
+## 7. Plano de ação (execução)
+
+As decisões da seção 6 seguem as recomendações:
+- **Acadêmico:** por turnos.
+- **Padrão:** relógio acelerado com pausa.
+- **Plantão:** relógio sem pausa.
+- **Voz:** entra no ciclo 4.
+- **Ordem dos casos:** a da tabela 4.1.
+
+Cada ciclo termina com:
+- todos os testes passando, `tsc` e lint limpos;
+- uma partida de verdade no navegador (Playwright, tela de celular);
+- commit + push;
+- a prévia republicada;
+- o registro em 7.9.
+
+### 7.1 Ciclo 1a — motor
+- [ ] **Ordens à equipe (M3):**
+  - Procedimentos viram ordens que a Enf. Carla executa em paralelo: o médico gasta 0,25 min e a ordem conclui depois do tempo do procedimento.
+  - O registro (que vale para rubrica e eventos) é feito quando a ação **acontece**, não quando é pedida.
+- [ ] **Remédio IV exige acesso venoso:**
+  - Com acesso pendente, a dose é feita quando o acesso fica pronto.
+  - Sem acesso pedido, a enfermeira avisa e a prescrição fica aguardando.
+  - VO, SL, IM, SC e inalatória não precisam de acesso.
+- [ ] **Eventos mudam o paciente (M1):** eventos podem sobrescrever respostas da anamnese, achados do exame físico e resultados de exames. O resultado de um exame é o do momento da coleta.
+- [ ] **Pergunta repetida:** o paciente responde "Como eu falei, doutor: …".
+- [ ] **Níveis:** `nivel` na partida.
+  - Acadêmico: roteiro, "você quis dizer" e até 3 dicas, com −2 pontos cada.
+  - Padrão: sem roteiro e sem dicas; relógio de 1 s real = 6 s simulados, com pausa.
+  - Plantão: relógio de 1 s = 10 s, sem pausa e sem "você quis dizer".
+- [ ] **Caminho ideal no YAML** (`caminho_ideal`): o jogador robô passa a usá-lo e o debriefing o mostra. Uma fonte só.
+- [ ] Caso V1 atualizado:
+  - falas e achados que mudam (dor 9, hipotensão, pós-lise com supra reduzido no ECG);
+  - `pontos_chave`;
+  - marcos (porta-ECG, porta-agulha).
+
+### 7.2 Ciclo 1b — interface
+- [ ] Ícones SVG próprios (`Icone`) no lugar dos emojis.
+- [ ] **Tela de atendimento:**
+  - Celular: palco grande (cena + monitor) e recolhível, com a conversa embaixo.
+  - Tela larga (≥ 900 px): duas colunas.
+- [ ] **Monitor:**
+  - traçado de ECG animado na FC real e curva de SpO₂;
+  - valores críticos piscam;
+  - antes da monitorização, só os sinais da triagem.
+- [ ] **Prontuário ("O que já fiz"):**
+  - linha do tempo das ações;
+  - ordens em andamento com contagem regressiva;
+  - prescrições feitas.
+- [ ] **Prescrição:**
+  - unidades e vias do catálogo primeiro;
+  - apresentação do remédio (`apresentacoes` no catálogo).
+- [ ] **Decidir em 2 abas** (Hipótese | Destino); o contexto do serviço fica visível.
+- [ ] Escolha de nível na tela inicial (por caso).
+
+### 7.3 Ciclo 1c — debriefing e relógio
+- [ ] Barras de nota por categoria.
+- [ ] Linha do tempo: suas ações × metas (`ate_minuto` + `marco` na rubrica).
+- [ ] "Para levar para casa": `pontos_chave` do caso.
+- [ ] "Caminho ideal" expansível, com o tempo de cada passo.
+- [ ] Relógio em tempo real nos níveis padrão e plantão, com pausa no padrão.
+
+### 7.4 Ciclo 2 — UBS + U1 HAS
+- [ ] Pesquisa: Diretriz Brasileira de HA 2025 (abccardiol.org) → `evidencias/has.md`.
+- [ ] **Motor:**
+  - consultas múltiplas (M5): `consultas: [inicial, retorno]`, com o intervalo entre elas;
+  - os exames pedidos na 1ª consulta chegam no retorno;
+  - a adesão e a PA do retorno dependem da conduta.
+- [ ] **Receita e orientações (M6):** dose, frequência, duração e orientações não farmacológicas por escolha.
+- [ ] **Escolhas de fala (M7):** momentos com 2–4 opções que pontuam em "comunicação".
+- [ ] Tela da UBS (consultório): sem monitor; PA medida como manobra (inclusive em 2 braços).
+- [ ] Personagem Seu Antônio, caso YAML, robô.
+- [ ] Ontologia ≥ 150 intenções.
+
+### 7.5 Ciclo 3 — UPA + P1 asma
+- [ ] Pesquisa GINA vigente + SBPT → `evidencias/asma.md`.
+- [ ] **Motor:**
+  - reavaliação explícita;
+  - doses repetidas com efeito cumulativo (M4);
+  - tendências contínuas de sinais (M2).
+- [ ] PFE e escala de gravidade; alta com receita e plano de ação.
+- [ ] Tela da UPA, personagem Mariana, caso YAML, robô.
+- [ ] Validação: os 3 casos mostrados a 3–5 colegas (com você).
+
+### 7.6 Ciclo 4 — produto mínimo
+- [ ] Tela inicial com cartões ilustrados.
+- [ ] Tutorial curto.
+- [ ] Progresso salvo (localStorage).
+- [ ] Voz (Web Speech).
+- [ ] ECG em imagem (PTB-XL, CC BY 4.0).
+- [ ] Variação do V1 com hemodinâmica disponível a tempo.
+
+### 7.7 Ciclos 5–8 — casos do MVP
+- [ ] Recursos do motor:
+  - M8: escores interativos (HEART, classificação da dengue, CURB-65, NIHSS);
+  - M9: modo PCR.
+- [ ] Casos P2, U3, P4, V2, U4, U2, P3, V4, V3, cada um com ficha, YAML, personagem e robô.
+
+### 7.8 O que não depende de mim
+- Sua revisão de cada ficha e caso.
+- Revisão do médico da equipe (lotes de 3–4 casos).
+- Teste com colegas e usuários.
+- Nome e marca definitivos.
+- ACC/AHA 2025 de SCA: o site bloqueia o acesso automático; se você conseguir o PDF, eu confiro o V1.
+
+### 7.9 Registro de andamento
+| Data | Ciclo | O que foi feito | Commit |
+|---|---|---|---|
