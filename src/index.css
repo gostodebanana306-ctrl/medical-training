@@ -205,3 +205,26 @@ body { overflow-x: clip; }
   .palco-cena { height: clamp(130px, 24dvh, 240px); }
   .onda { height: 32px; }
 }
+/* debriefing visual (ciclo 1c) */
+.levar { background: #e6f2ef; }
+.levar ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.45; font-weight: 600; }
+.marcos li { display: flex; flex-direction: column; gap: 6px; }
+.marco-cabeca { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 14px; }
+.marco-cabeca .ok { color: var(--primaria); font-weight: 800; }
+.marco-cabeca .falhou { color: #b42318; font-weight: 800; }
+.marco-trilho { position: relative; height: 12px; background: #e9efed; border-radius: 6px; }
+.marco-voce { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; }
+.marco-voce.ok { background: var(--primaria); }
+.marco-voce.falhou { background: #b42318; }
+.marco-meta { position: absolute; top: -4px; bottom: -4px; width: 3px; background: var(--tinta); border-radius: 2px; }
+.categorias li { display: grid; grid-template-columns: 120px minmax(0, 1fr) 44px; gap: 8px; align-items: center; font-size: 14px; }
+.categorias small { text-align: right; color: var(--suave); font-weight: 700; font-variant-numeric: tabular-nums; }
+.barra { height: 10px; background: #e9efed; border-radius: 5px; overflow: hidden; }
+.barra span { display: block; height: 100%; background: var(--primaria); border-radius: 5px; }
+.caminho summary { font-weight: 800; font-size: 16px; cursor: pointer; min-height: 32px; display: flex; align-items: center; }
+.caminho ol { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.caminho li { display: flex; gap: 10px; font-size: 14px; }
+.caminho time { font-variant-numeric: tabular-nums; color: var(--suave); width: 44px; flex: none; }
+.caminho li div { display: flex; flex-direction: column; }
+.caminho li small { color: var(--suave); }
+.debriefing { max-width: 720px; }

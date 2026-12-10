@@ -1,5 +1,8 @@
 import { PENALIDADE_DOSE, type Avaliacao, type ItemAvaliado } from '../motor/avaliar'
-import { formatarMinuto, type Contexto, type Estado } from '../motor/simulacao'
+import { useMemo } from 'react'
+import { formatarMinuto, nomeDoAlvo, type Contexto, type Estado } from '../motor/simulacao'
+import { detalheDoPasso, jogar } from '../motor/robo'
+import { NOME_CATEGORIA, NOME_NIVEL } from './rotulos'
 
 const NOME_IMPRESSAO: Record<string, string> = { estavel: 'Estável', 'potencialmente-grave': 'Potencialmente grave', grave: 'Grave' }
 
@@ -37,6 +40,21 @@ export function Debriefing({ ctx, estado, avaliacao: a, aoRepetir, aoSair }: { c
   const evitar = grupo((i) => i.status === 'cometido')
   const nomeDx = (id: string) => conteudo.diagnosticos.find((d) => d.id === id)?.nome ?? id
   const cor = a.errosCriticos.length ? '#B42318' : a.nota >= 70 ? '#0E7C6B' : '#B45309'
+  const caminho = useMemo(() => {
+    if (!caso.caminho_ideal) return undefined
+    try {
+      return jogar(ctx, caso.caminho_ideal).linha.map(({ passo, minuto }) => {
+        if (typeof passo !== 'string' && 'aguardar' in passo) return { minuto, texto: `Aguardar ${passo.aguardar} min`, nota: passo.nota }
+        const { acao, detalhe } = detalheDoPasso(passo)
+        const rx = detalhe?.prescricao
+        const nome = acao!.startsWith('impressao:') ? `Impressão: ${NOME_IMPRESSAO[acao!.split(':')[1]]}` : nomeDoAlvo(acao!, ctx)
+        const texto = rx ? `${nome} ${rx.dose.toLocaleString('pt-BR')} ${rx.unidade} ${rx.via.toUpperCase()}` : nome
+        return { minuto, texto, nota: typeof passo === 'string' ? undefined : passo.nota }
+      })
+    } catch {
+      return undefined
+    }
+  }, [caso, ctx])
 
   return (
     <div className="tela debriefing">
@@ -64,8 +82,67 @@ export function Debriefing({ ctx, estado, avaliacao: a, aoRepetir, aoSair }: { c
         </div>
         <p>{mensagemGeral(a)}</p>
         <p className="dica">
-          Tempo de atendimento: {formatarMinuto(a.duracaoMin)} · {estado.motivoFim === 'tempo' ? 'o tempo acabou' : 'atendimento encerrado por você'}
+          Nível {NOME_NIVEL[estado.nivel].nome.toLowerCase()} · tempo de atendimento {formatarMinuto(a.duracaoMin)} ·{' '}
+          {estado.motivoFim === 'tempo' ? 'o tempo acabou' : 'encerrado por você'}
+          {a.dicasUsadas > 0 && ` · ${a.dicasUsadas} dica(s) usada(s)`}
         </p>
+      </section>
+
+      {caso.pontos_chave && (
+        <section className="bloco levar">
+          <h2>Para levar para casa</h2>
+          <ol>
+            {caso.pontos_chave.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {a.marcos.length > 0 && (
+        <section className="bloco">
+          <h2>Metas de tempo</h2>
+          <ul className="marcos">
+            {a.marcos.map((m) => {
+              const escala = Math.max((m.meta ?? 0) * 1.6, (m.minuto ?? 0) * 1.1, 10)
+              const ok = m.minuto !== undefined && (m.meta === undefined || m.minuto <= m.meta + 1e-9)
+              return (
+                <li key={m.rotulo}>
+                  <div className="marco-cabeca">
+                    <strong>{m.rotulo}</strong>
+                    <span className={ok ? 'ok' : 'falhou'}>
+                      {m.minuto === undefined ? 'não feito' : `você: ${formatarMinuto(m.minuto)}`}
+                      {m.meta !== undefined && ` · meta: até ${m.meta} min`}
+                    </span>
+                  </div>
+                  <div className="marco-trilho" aria-hidden="true">
+                    {m.meta !== undefined && <span className="marco-meta" style={{ left: `${(m.meta / escala) * 100}%` }} />}
+                    {m.minuto !== undefined && (
+                      <span className={`marco-voce ${ok ? 'ok' : 'falhou'}`} style={{ width: `${Math.min(100, (m.minuto / escala) * 100)}%` }} />
+                    )}
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
+
+      <section className="bloco">
+        <h2>Por área</h2>
+        <ul className="categorias">
+          {a.categorias.map((c) => (
+            <li key={c.categoria}>
+              <span>{NOME_CATEGORIA[c.categoria] ?? c.categoria}</span>
+              <div className="barra" role="img" aria-label={`${c.obtidos} de ${c.possiveis} pontos`}>
+                <span style={{ width: `${c.possiveis ? (c.obtidos / c.possiveis) * 100 : 0}%` }} />
+              </div>
+              <small>
+                {c.obtidos.toLocaleString('pt-BR')}/{c.possiveis}
+              </small>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {a.errosCriticos.length > 0 && (
@@ -135,6 +212,23 @@ export function Debriefing({ ctx, estado, avaliacao: a, aoRepetir, aoSair }: { c
           <h2>O que você fez bem</h2>
           <ul>{bem.map((i) => <Item key={i.item.id} i={i} />)}</ul>
         </section>
+      )}
+
+      {caminho && (
+        <details className="bloco caminho">
+          <summary>Ver o caminho ideal</summary>
+          <ol>
+            {caminho.map((p, i) => (
+              <li key={i}>
+                <time>{formatarMinuto(p.minuto)}</time>
+                <div>
+                  <span>{p.texto}</span>
+                  {p.nota && <small>{p.nota}</small>}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </details>
       )}
 
       <section className="bloco referencias">

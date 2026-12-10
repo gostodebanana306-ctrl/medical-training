@@ -168,50 +168,50 @@ Cada ciclo termina com:
 - o registro em 7.9.
 
 ### 7.1 Ciclo 1a — motor
-- [ ] **Ordens à equipe (M3):**
+- [x] **Ordens à equipe (M3):**
   - Procedimentos viram ordens que a Enf. Carla executa em paralelo: o médico gasta 0,25 min e a ordem conclui depois do tempo do procedimento.
   - O registro (que vale para rubrica e eventos) é feito quando a ação **acontece**, não quando é pedida.
-- [ ] **Remédio IV exige acesso venoso:**
+- [x] **Remédio IV exige acesso venoso:**
   - Com acesso pendente, a dose é feita quando o acesso fica pronto.
   - Sem acesso pedido, a enfermeira avisa e a prescrição fica aguardando.
   - VO, SL, IM, SC e inalatória não precisam de acesso.
-- [ ] **Eventos mudam o paciente (M1):** eventos podem sobrescrever respostas da anamnese, achados do exame físico e resultados de exames. O resultado de um exame é o do momento da coleta.
-- [ ] **Pergunta repetida:** o paciente responde "Como eu falei, doutor: …".
-- [ ] **Níveis:** `nivel` na partida.
+- [x] **Eventos mudam o paciente (M1):** eventos podem sobrescrever respostas da anamnese, achados do exame físico e resultados de exames. O resultado de um exame é o do momento da coleta.
+- [x] **Pergunta repetida:** o paciente responde "Como eu falei, doutor: …".
+- [x] **Níveis:** `nivel` na partida.
   - Acadêmico: roteiro, "você quis dizer" e até 3 dicas, com −2 pontos cada.
   - Padrão: sem roteiro e sem dicas; relógio de 1 s real = 6 s simulados, com pausa.
   - Plantão: relógio de 1 s = 10 s, sem pausa e sem "você quis dizer".
-- [ ] **Caminho ideal no YAML** (`caminho_ideal`): o jogador robô passa a usá-lo e o debriefing o mostra. Uma fonte só.
-- [ ] Caso V1 atualizado:
+- [x] **Caminho ideal no YAML** (`caminho_ideal`): o jogador robô passa a usá-lo e o debriefing o mostra. Uma fonte só.
+- [x] Caso V1 atualizado:
   - falas e achados que mudam (dor 9, hipotensão, pós-lise com supra reduzido no ECG);
   - `pontos_chave`;
   - marcos (porta-ECG, porta-agulha).
 
 ### 7.2 Ciclo 1b — interface
-- [ ] Ícones SVG próprios (`Icone`) no lugar dos emojis.
-- [ ] **Tela de atendimento:**
+- [x] Ícones SVG próprios (`Icone`) no lugar dos emojis.
+- [x] **Tela de atendimento:**
   - Celular: palco grande (cena + monitor) e recolhível, com a conversa embaixo.
   - Tela larga (≥ 900 px): duas colunas.
-- [ ] **Monitor:**
+- [x] **Monitor:**
   - traçado de ECG animado na FC real e curva de SpO₂;
   - valores críticos piscam;
   - antes da monitorização, só os sinais da triagem.
-- [ ] **Prontuário ("O que já fiz"):**
+- [x] **Prontuário ("O que já fiz"):**
   - linha do tempo das ações;
   - ordens em andamento com contagem regressiva;
   - prescrições feitas.
-- [ ] **Prescrição:**
+- [x] **Prescrição:**
   - unidades e vias do catálogo primeiro;
   - apresentação do remédio (`apresentacoes` no catálogo).
-- [ ] **Decidir em 2 abas** (Hipótese | Destino); o contexto do serviço fica visível.
-- [ ] Escolha de nível na tela inicial (por caso).
+- [x] **Decidir em 2 abas** (Hipótese | Destino); o contexto do serviço fica visível.
+- [x] Escolha de nível na tela inicial (por caso).
 
 ### 7.3 Ciclo 1c — debriefing e relógio
-- [ ] Barras de nota por categoria.
-- [ ] Linha do tempo: suas ações × metas (`ate_minuto` + `marco` na rubrica).
-- [ ] "Para levar para casa": `pontos_chave` do caso.
-- [ ] "Caminho ideal" expansível, com o tempo de cada passo.
-- [ ] Relógio em tempo real nos níveis padrão e plantão, com pausa no padrão.
+- [x] Barras de nota por categoria.
+- [x] Linha do tempo: suas ações × metas (`ate_minuto` + `marco` na rubrica).
+- [x] "Para levar para casa": `pontos_chave` do caso.
+- [x] "Caminho ideal" expansível, com o tempo de cada passo.
+- [x] Relógio em tempo real nos níveis padrão e plantão, com pausa no padrão.
 
 ### 7.4 Ciclo 2 — UBS + U1 HAS
 - [ ] Pesquisa: Diretriz Brasileira de HA 2025 (abccardiol.org) → `evidencias/has.md`.
@@ -259,3 +259,4 @@ Cada ciclo termina com:
 ### 7.9 Registro de andamento
 | Data | Ciclo | O que foi feito | Commit |
 |---|---|---|---|
+| 10/12/2026 | 1a–1c | Ordens à equipe, paciente que muda com eventos, níveis e dicas; nova tela de atendimento (palco, monitor animado, prontuário, 2 colunas); debriefing visual (metas de tempo, áreas, pontos-chave, caminho ideal); relógio em tempo real | ver `git log` |
