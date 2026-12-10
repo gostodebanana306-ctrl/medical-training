@@ -1,6 +1,6 @@
 /**
  * Motor da simulação: relógio, ações do usuário, ordens à equipe, eventos do
- * caso e estado do paciente.
+ * caso, momentos de fala, consultas de retorno e estado do paciente.
  *
  * Tudo é função pura sobre um `Estado` imutável: a mesma sequência de ações
  * sempre dá o mesmo resultado. É isso que permite testar cada caso com um
@@ -10,15 +10,20 @@
  * - o tempo do **médico** (perguntar, examinar) faz o relógio andar;
  * - as **ordens** (procedimentos, remédios) são executadas pela equipe em
  *   paralelo e só contam quando terminam.
+ *
+ * Casos com retorno (UBS) têm várias **consultas**. O relógio é um só, em
+ * minutos desde o início do caso: a consulta k começa em
+ * 1440 × (soma dos `dias` até ela). Assim a ordem dos registros continua
+ * valendo entre consultas e o início de cada uma não depende do jogador.
  */
-import type { Caso, Condicao, ItemRubrica, Nivel, Sinais, TipoAcao } from './esquemas'
+import type { Caso, Condicao, Gatilho, ItemRubrica, MomentoFala, Nivel, Sinais, TipoAcao } from './esquemas'
 import type { Conteudo } from './validar'
-import { conferirDose, type ConferenciaDose, type Prescricao } from './doses'
+import { conferirDose, NOME_FREQUENCIA, type ConferenciaDose, type Prescricao } from './doses'
 
 // ---------------------------------------------------------------- tipos
 
 export type Detalhe = {
-  /** Prescrição: dose, unidade e via informadas pelo usuário. */
+  /** Prescrição: dose, unidade e via informadas pelo usuário (e, na receita, frequência e duração). */
   prescricao?: Prescricao
   /** Impressão inicial: achados que o usuário marcou. */
   achados?: string[]
@@ -54,6 +59,8 @@ export type Mensagem = {
   /** 'medico' = o usuário; 'paciente'; 'sistema' (avisos do jogo); 'preceptora'; ou o nome de outro personagem (ex.: "Enf. Carla"). */
   de: string
   texto: string
+  /** Divisória entre consultas ("Retorno — 28 dias depois"). */
+  separador?: boolean
 }
 
 export type ExamePedido = { id: string; pedidoEm: number; prontoEm: number; avisado: boolean; resultado: string }
@@ -62,6 +69,10 @@ export type Estado = {
   casoId: string
   nivel: Nivel
   minuto: number
+  /** Índice da consulta atual (0 em casos de atendimento único). */
+  consulta: number
+  /** Minutos gastos em cada consulta já encerrada. */
+  duracoes: number[]
   sinais: Sinais
   registros: Registro[]
   ordens: Ordem[]
@@ -69,6 +80,10 @@ export type Estado = {
   eventosOcorridos: string[]
   /** Eventos que de fato aconteceram, na ordem. */
   eventosAplicados: string[]
+  /** Momentos de fala já disparados (respondidos ou não). */
+  momentosOcorridos: string[]
+  /** Momentos de fala esperando a resposta do usuário. */
+  falasPendentes: string[]
   exames: ExamePedido[]
   conversa: Mensagem[]
   dicasUsadas: number
@@ -92,6 +107,9 @@ export const CUSTO_MIN: Record<TipoAcao, number> = {
   procedimento: 0.25,
   diagnostico: 0,
   destino: 0,
+  orientar: 1,
+  falar: 0.5,
+  agendar: 0,
 }
 
 /** Quanto a equipe leva para executar cada procedimento (min). */
@@ -100,9 +118,10 @@ const DURACAO_PROCEDIMENTO_PADRAO = 2
 /** Preparar e administrar um remédio (min). */
 export const DURACAO_ADMINISTRACAO = 1
 
-/** Depois deste tempo o caso termina sozinho. */
+/** Depois deste tempo (em cada consulta) o caso termina sozinho. */
 export const DURACAO_MAX_MIN = 90
 export const MAX_DICAS = 3
+export const MINUTOS_POR_DIA = 1440
 
 /** Quantos segundos simulados passam a cada segundo real, por nível (0 = por turnos). */
 export const VELOCIDADE_RELOGIO: Record<Nivel, number> = { academico: 0, padrao: 6, plantao: 10 }
@@ -112,17 +131,90 @@ export function formatarMinuto(m: number): string {
   return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`
 }
 
+// ---------------------------------------------------------------- consultas
+
+export type ConsultaNoTempo = { id: string; rotulo: string; dias: number; inicio: number; fim: number }
+
+/** Consultas do caso com o minuto de início de cada uma (casos sem retorno têm uma só). */
+export function consultasDo(caso: Caso): ConsultaNoTempo[] {
+  if (!caso.consultas) return [{ id: 'atendimento', rotulo: 'Atendimento', dias: 0, inicio: 0, fim: Infinity }]
+  let inicio = 0
+  const lista = caso.consultas.map((c) => {
+    inicio += c.dias * MINUTOS_POR_DIA
+    return { id: c.id, rotulo: c.rotulo, dias: c.dias, inicio, fim: Infinity }
+  })
+  for (let i = 0; i < lista.length - 1; i++) lista[i].fim = lista[i + 1].inicio
+  return lista
+}
+
+/** Índice da consulta em que caiu um minuto do caso. */
+export function consultaNoMinuto(caso: Caso, minuto: number): number {
+  const lista = consultasDo(caso)
+  let k = 0
+  for (let i = 0; i < lista.length; i++) if (minuto >= lista[i].inicio - 1e-9) k = i
+  return k
+}
+
+/** Hora do relógio da consulta (00:00 no início de cada consulta). */
+export function relogio(caso: Caso, minuto: number): string {
+  return formatarMinuto(minuto - consultasDo(caso)[consultaNoMinuto(caso, minuto)].inicio)
+}
+
+/** "Retorno · 00:05" em casos com retorno; só a hora nos outros. */
+export function momentoNoCaso(caso: Caso, minuto: number): string {
+  if (!caso.consultas) return formatarMinuto(minuto)
+  return `${consultasDo(caso)[consultaNoMinuto(caso, minuto)].rotulo} · ${relogio(caso, minuto)}`
+}
+
+export function inicioDaConsulta(estado: Estado, ctx: Contexto): number {
+  return consultasDo(ctx.caso)[estado.consulta].inicio
+}
+
+export function ultimaConsulta(estado: Estado, ctx: Contexto): boolean {
+  return estado.consulta === consultasDo(ctx.caso).length - 1
+}
+
+/** Tempo total de atendimento (soma das consultas), em minutos. */
+export function duracaoTotal(estado: Estado, ctx: Contexto): number {
+  return estado.duracoes.reduce((s, d) => s + d, 0) + (estado.minuto - inicioDaConsulta(estado, ctx))
+}
+
 // ---------------------------------------------------------------- condições
 
+export type OpcoesCumpre = {
+  ignorarPrazo?: boolean
+  ateMinuto?: number
+  /** Consultas do caso (para `consulta` e `ate_consulta`); sem elas, esses filtros são ignorados. */
+  consultas?: ConsultaNoTempo[]
+}
+
 /** Uma condição é cumprida pelos registros feitos até `ateMinuto` (inclusive). */
-export function cumpre(c: Condicao, registros: Registro[], opcoes: { ignorarPrazo?: boolean; ateMinuto?: number } = {}): boolean {
+export function cumpre(c: Condicao, registros: Registro[], opcoes: OpcoesCumpre = {}): boolean {
   if ('acao' in c) {
-    const limite = Math.min(opcoes.ignorarPrazo ? Infinity : (c.ate_minuto ?? Infinity), opcoes.ateMinuto ?? Infinity)
-    return registros.some((r) => r.acao === c.acao && r.minuto <= limite + 1e-9)
+    let limite = Math.min(opcoes.ignorarPrazo ? Infinity : (c.ate_minuto ?? Infinity), opcoes.ateMinuto ?? Infinity)
+    let piso = -Infinity
+    const k = (id: string) => opcoes.consultas?.find((x) => x.id === id)
+    if (c.ate_consulta && !opcoes.ignorarPrazo) {
+      const fim = k(c.ate_consulta)?.fim
+      if (fim !== undefined) limite = Math.min(limite, fim - 1e-6)
+    }
+    if (c.consulta) {
+      const faixa = k(c.consulta)
+      if (faixa) {
+        piso = faixa.inicio
+        limite = Math.min(limite, faixa.fim - 1e-6)
+      }
+    }
+    return registros.some((r) => r.acao === c.acao && r.minuto >= piso - 1e-9 && r.minuto <= limite + 1e-9)
   }
   if ('todas' in c) return c.todas.every((x) => cumpre(x, registros, opcoes))
   if ('alguma' in c) return c.alguma.some((x) => cumpre(x, registros, opcoes))
   return !cumpre(c.nao, registros, opcoes)
+}
+
+/** `cumpre` já com as consultas do caso. */
+export function cumpreNoCaso(c: Condicao, registros: Registro[], caso: Caso, opcoes: Omit<OpcoesCumpre, 'consultas'> = {}): boolean {
+  return cumpre(c, registros, { ...opcoes, consultas: consultasDo(caso) })
 }
 
 // ---------------------------------------------------------------- início
@@ -132,11 +224,15 @@ export function iniciar(caso: Caso, nivel: Nivel = 'academico'): Estado {
     casoId: caso.id,
     nivel,
     minuto: 0,
+    consulta: 0,
+    duracoes: [],
     sinais: { ...caso.estado_inicial },
     registros: [],
     ordens: [],
     eventosOcorridos: [],
     eventosAplicados: [],
+    momentosOcorridos: [],
+    falasPendentes: [],
     exames: [],
     conversa: [{ minuto: 0, de: 'paciente', texto: caso.impressao_inicial.fala_abertura }],
     dicasUsadas: 0,
@@ -144,11 +240,18 @@ export function iniciar(caso: Caso, nivel: Nivel = 'academico'): Estado {
   }
 }
 
-// ---------------------------------------------------------------- consultas
+// ---------------------------------------------------------------- consultas ao conteúdo
 
 export function separar(acao: string): [TipoAcao, string] {
   const i = acao.indexOf(':')
   return [acao.slice(0, i) as TipoAcao, acao.slice(i + 1)]
+}
+
+/** Momento de fala e opção de uma ação "falar:momento.opcao". */
+export function opcaoDeFala(acao: string, caso: Caso): { momento?: MomentoFala; opcao?: MomentoFala['opcoes'][number] } {
+  const [idMomento, idOpcao] = separar(acao)[1].split('.')
+  const momento = caso.falas.find((f) => f.id === idMomento)
+  return { momento, opcao: momento?.opcoes.find((o) => o.id === idOpcao) }
 }
 
 export function nomeDoAlvo(acao: string, ctx: Contexto): string {
@@ -168,6 +271,12 @@ export function nomeDoAlvo(acao: string, ctx: Contexto): string {
       return achar(conteudo.procedimentos)?.nome ?? alvo
     case 'diagnostico':
       return achar(conteudo.diagnosticos)?.nome ?? alvo
+    case 'orientar':
+      return achar(conteudo.orientacoes)?.nome ?? alvo
+    case 'agendar':
+      return ctx.caso.consultas?.find((c) => c.id === alvo)?.rotulo ?? alvo
+    case 'falar':
+      return opcaoDeFala(acao, ctx.caso).opcao?.texto ?? alvo
     default:
       return alvo
   }
@@ -201,6 +310,22 @@ export function monitorizado(estado: Estado): boolean {
   return estado.registros.some((r) => r.acao === 'procedimento:monitorizacao')
 }
 
+/** Na UBS a prescrição é uma receita para casa: vale na hora, sem ordem à equipe. */
+export function prescreveReceita(ctx: Contexto): boolean {
+  return ctx.caso.cenario === 'ubs'
+}
+
+/** Achados das manobras feitas na consulta atual, na ordem (para a ficha da UBS). */
+export function achadosDaConsulta(estado: Estado, ctx: Contexto, ids: string[]): { id: string; nome: string; texto: string }[] {
+  const inicio = inicioDaConsulta(estado, ctx)
+  return ids.flatMap((id) => {
+    if (!estado.registros.some((r) => r.acao === `examinar:${id}` && r.minuto >= inicio - 1e-9)) return []
+    const manobra = ctx.conteudo.exameFisico.find((m) => m.id === id)
+    if (!manobra) return []
+    return [{ id, nome: manobra.nome, texto: atual(estado, ctx, 'exame_fisico', id) ?? manobra.achado_normal }]
+  })
+}
+
 function feito(estado: Estado, acao: string): boolean {
   return estado.registros.some((r) => r.acao === acao)
 }
@@ -208,6 +333,14 @@ function feito(estado: Estado, acao: string): boolean {
 function viaDaOrdem(acao: string, detalhe: Detalhe | undefined, ctx: Contexto): string | undefined {
   const med = ctx.conteudo.medicamentos.find((m) => m.id === separar(acao)[1])
   return detalhe?.prescricao?.via ?? med?.vias[0]
+}
+
+/** "Losartana 50 mg VO, 1x ao dia, uso contínuo" */
+export function descreverReceita(nome: string, rx: Prescricao): string {
+  const partes = [`${nome} ${rx.dose.toLocaleString('pt-BR')} ${rx.unidade} ${rx.via.toUpperCase()}`]
+  if (rx.frequencia) partes.push(NOME_FREQUENCIA[rx.frequencia])
+  if (rx.duracao !== undefined) partes.push(rx.duracao === 'continuo' ? 'uso contínuo' : `por ${rx.duracao} dias`)
+  return partes.join(', ')
 }
 
 // ---------------------------------------------------------------- ações
@@ -220,16 +353,21 @@ function recusar(estado: Estado, texto: string): Resultado {
   return { estado: falar(estado, { minuto: estado.minuto, de: 'sistema', texto }), resposta: texto, recusada: true }
 }
 
+function minusculaInicial(t: string): string {
+  return `${t.charAt(0).toLowerCase()}${t.slice(1)}`
+}
+
 /**
  * Executa uma ação do usuário ("tipo:alvo"), avança o relógio pelo tempo do
  * médico e processa o que acontecer nesse intervalo (ordens concluídas,
- * eventos, resultados de exame).
+ * eventos, momentos de fala, resultados de exame).
  */
 export function agir(estado: Estado, acao: string, ctx: Contexto, detalhe?: Detalhe): Resultado {
   if (estado.encerrado) return { estado, resposta: 'O atendimento já foi encerrado.', recusada: true }
   const { caso, conteudo } = ctx
   const [tipo, alvo] = separar(acao)
   const m = estado.minuto
+  const inicio = inicioDaConsulta(estado, ctx)
   const nome = nomeDoAlvo(acao, ctx)
   const enf = nomeEnfermagem(ctx)
   let resposta = ''
@@ -247,8 +385,9 @@ export function agir(estado: Estado, acao: string, ctx: Contexto, detalhe?: Deta
       const intencao = conteudo.ontologia.find((i) => i.id === alvo)
       if (!intencao) return recusar(s, 'Pergunta desconhecida.')
       const texto = atual(s, ctx, 'anamnese', alvo) ?? intencao.resposta_padrao
-      const anterior = [...s.registros].reverse().find((r) => r.acao === acao)
-      resposta = anterior?.resposta === texto ? `Como eu falei, doutor: ${texto.charAt(0).toLowerCase()}${texto.slice(1)}` : texto
+      // "como eu falei" só vale dentro da mesma consulta
+      const anterior = [...s.registros].reverse().find((r) => r.acao === acao && r.minuto >= inicio - 1e-9)
+      resposta = anterior?.resposta === texto ? `Como eu falei, doutor: ${minusculaInicial(texto)}` : texto
       registro = { ...registro, resposta: texto }
       s = falar(s, { minuto: m, de: 'medico', texto: detalhe?.pergunta ?? intencao.rotulo }, { minuto: m, de: 'paciente', texto: resposta })
       break
@@ -274,7 +413,12 @@ export function agir(estado: Estado, acao: string, ctx: Contexto, detalhe?: Deta
         resultado: atual(s, ctx, 'exames', alvo) ?? exame.resultado_normal,
       }
       s = { ...s, exames: [...s.exames.filter((e) => e.id !== alvo), pedido] }
-      resposta = `${exame.nome} solicitado. Resultado em cerca de ${tempo} min.`
+      resposta =
+        tempo >= MINUTOS_POR_DIA
+          ? ultimaConsulta(s, ctx)
+            ? `${exame.nome} solicitado. O resultado fica para a próxima consulta.`
+            : `${exame.nome} solicitado. O resultado chega até o retorno.`
+          : `${exame.nome} solicitado. Resultado em cerca de ${tempo} min.`
       s = falar(s, { minuto: m, de: 'sistema', texto: resposta })
       break
     }
@@ -283,6 +427,13 @@ export function agir(estado: Estado, acao: string, ctx: Contexto, detalhe?: Deta
       if (!med) return recusar(s, 'Medicamento desconhecido.')
       if (!med.disponivel[caso.cenario]) return recusar(s, `Não há ${med.nome} nesta unidade.`)
       const conferencia = detalhe?.prescricao ? conferirDose(med, detalhe.prescricao, caso.paciente) : undefined
+      if (prescreveReceita(ctx)) {
+        // receita para casa: conta na hora
+        resposta = `Receita: ${detalhe?.prescricao ? descreverReceita(med.nome, detalhe.prescricao) : med.nome}.`
+        registro = { ...registro, conferencia }
+        s = falar(s, { minuto: m, de: 'sistema', texto: resposta })
+        break
+      }
       const precisaAcesso = viaDaOrdem(acao, detalhe, ctx) === 'iv' && !feito(s, 'procedimento:acesso-venoso')
       const acessoPendente = s.ordens.find((o) => o.acao === 'procedimento:acesso-venoso')
       let executaEm: number | undefined = m + CUSTO_MIN.prescrever + DURACAO_ADMINISTRACAO
@@ -305,7 +456,7 @@ export function agir(estado: Estado, acao: string, ctx: Contexto, detalhe?: Deta
       if (s.ordens.some((o) => o.acao === acao)) return recusar(s, `${proc.nome} já está em andamento.`)
       const duracao = DURACAO_PROCEDIMENTO[alvo] ?? DURACAO_PROCEDIMENTO_PADRAO
       s = { ...s, ordens: [...s.ordens, { acao, detalhe, pedidaEm: m, executaEm: m + CUSTO_MIN.procedimento + duracao }] }
-      resposta = `Certo, doutor: ${proc.nome.charAt(0).toLowerCase()}${proc.nome.slice(1)}.`
+      resposta = `Certo, doutor: ${minusculaInicial(proc.nome)}.`
       s = falar(s, { minuto: m, de: enf, texto: resposta })
       registro = undefined
       break
@@ -320,22 +471,91 @@ export function agir(estado: Estado, acao: string, ctx: Contexto, detalhe?: Deta
       s = falar(s, { minuto: m, de: 'sistema', texto: resposta })
       break
     }
+    case 'orientar': {
+      const orientacao = conteudo.orientacoes.find((o) => o.id === alvo)
+      if (!orientacao) return recusar(s, 'Orientação desconhecida.')
+      if (s.registros.some((r) => r.acao === acao && r.minuto >= inicio - 1e-9)) return recusar(s, `Você já orientou sobre isso nesta consulta: ${minusculaInicial(orientacao.nome)}.`)
+      resposta = caso.orientacoes[alvo] ?? 'Tá bom, doutor. Vou tentar.'
+      s = falar(s, { minuto: m, de: 'medico', texto: orientacao.fala }, { minuto: m, de: 'paciente', texto: resposta })
+      break
+    }
+    case 'falar': {
+      const { momento, opcao } = opcaoDeFala(acao, caso)
+      if (!momento || !opcao) return recusar(s, 'Opção de fala desconhecida.')
+      if (!s.falasPendentes.includes(momento.id)) return recusar(s, 'Esse momento da conversa já passou.')
+      resposta = opcao.resposta
+      s = {
+        ...falar(s, { minuto: m, de: 'medico', texto: opcao.texto }, { minuto: m, de: momento.personagem, texto: opcao.resposta }),
+        falasPendentes: s.falasPendentes.filter((f) => f !== momento.id),
+      }
+      break
+    }
+    case 'agendar': {
+      const lista = consultasDo(caso)
+      const proxima = lista[s.consulta + 1]
+      if (!proxima || proxima.id !== alvo) return recusar(s, 'Não há essa consulta para agendar agora.')
+      resposta = `Retorno agendado: ${proxima.rotulo.toLowerCase()} em ${proxima.dias} dias.`
+      s = falar(s, { minuto: m, de: 'sistema', texto: resposta })
+      break
+    }
   }
 
   if (registro) s = { ...s, registros: [...s.registros, registro] }
   s = avancar(s, CUSTO_MIN[tipo], ctx)
   if (tipo === 'destino') s = encerrarComDestino(s, ctx)
+  if (tipo === 'agendar' && !s.encerrado) s = irParaProximaConsulta(s, ctx)
   return { estado: s, resposta }
 }
 
-/** Antes de o paciente sair, a equipe conclui as ordens em andamento; as que esperam acesso venoso não são feitas. */
-function encerrarComDestino(estado: Estado, ctx: Contexto): Estado {
+/** A equipe conclui as ordens em andamento; as que esperam acesso venoso não são feitas. */
+function concluirOrdens(estado: Estado, ctx: Contexto): Estado {
   let s = estado
   const ultimas = s.ordens.filter((o) => o.executaEm !== undefined).map((o) => o.executaEm!)
   if (ultimas.length) s = avancar(s, Math.max(...ultimas) - s.minuto, ctx)
   for (const o of s.ordens)
     s = falar(s, { minuto: s.minuto, de: 'sistema', texto: `${nomeDoAlvo(o.acao, ctx)} não foi administrado: o paciente não tinha acesso venoso.` })
-  return { ...s, ordens: [], encerrado: true, motivoFim: 'destino' }
+  return { ...s, ordens: [] }
+}
+
+/** Antes de o paciente sair, a equipe conclui as ordens em andamento. */
+function encerrarComDestino(estado: Estado, ctx: Contexto): Estado {
+  return { ...concluirOrdens(estado, ctx), encerrado: true, motivoFim: 'destino' }
+}
+
+/**
+ * Fim de uma consulta e início da seguinte: o tempo pula para o dia do
+ * retorno, os eventos do início do retorno acontecem e os exames pedidos
+ * antes chegam (com o resultado de agora, que pode depender da conduta).
+ */
+function irParaProximaConsulta(estado: Estado, ctx: Contexto): Estado {
+  let s = concluirOrdens(estado, ctx)
+  const lista = consultasDo(ctx.caso)
+  const anterior = lista[s.consulta]
+  const proxima = lista[s.consulta + 1]
+  const def = ctx.caso.consultas![s.consulta + 1]
+  s = {
+    ...s,
+    duracoes: [...s.duracoes, s.minuto - anterior.inicio],
+    consulta: s.consulta + 1,
+    minuto: proxima.inicio,
+    falasPendentes: [],
+  }
+  s = falar(s, { minuto: proxima.inicio, de: 'sistema', texto: `${proxima.rotulo} — ${proxima.dias} dias depois`, separador: true })
+  // os exames que estavam no laboratório ficam de lado enquanto os eventos do minuto 0 do retorno acontecem…
+  const chegaram = s.exames.filter((e) => !e.avisado)
+  s = avancar({ ...s, exames: s.exames.filter((e) => e.avisado) }, 0, ctx)
+  // …e chegam agora, com o resultado de agora (que pode depender da conduta)
+  const comResultado = chegaram.map((e) => {
+    const catalogo = ctx.conteudo.exames.find((x) => x.id === e.id)
+    return { ...e, prontoEm: Math.min(e.prontoEm, proxima.inicio), avisado: true, resultado: atual(s, ctx, 'exames', e.id) ?? catalogo?.resultado_normal ?? e.resultado }
+  })
+  s = { ...s, exames: [...s.exames, ...comResultado] }
+  if (def.fala_abertura) s = falar(s, { minuto: proxima.inicio, de: 'paciente', texto: def.fala_abertura })
+  if (chegaram.length) {
+    const nomes = chegaram.map((e) => ctx.conteudo.exames.find((x) => x.id === e.id)?.nome ?? e.id)
+    s = falar(s, { minuto: proxima.inicio, de: 'sistema', texto: `Resultados disponíveis: ${nomes.join(', ')}.` })
+  }
+  return s
 }
 
 /** Deixa o tempo passar (botão "+5 min" ou relógio em tempo real). */
@@ -362,30 +582,66 @@ const DICA_POR_CATEGORIA: Record<ItemRubrica['categoria'], string> = {
 export function pedirDica(estado: Estado, ctx: Contexto): Resultado {
   if (estado.nivel !== 'academico') return recusar(estado, 'Dicas só no nível acadêmico.')
   if (estado.dicasUsadas >= MAX_DICAS) return recusar(estado, 'Você já usou todas as dicas deste caso.')
-  const pendentes = ctx.caso.rubrica.filter((i) => i.tipo === 'obrigatorio' && !cumpre(i.condicao, estado.registros, { ignorarPrazo: true }))
-  // primeiro o que tem prazo, depois na ordem da rubrica
-  const item = pendentes.find((i) => temPrazo(i.condicao)) ?? pendentes[0]
-  const texto = item ? (item.dica ?? DICA_POR_CATEGORIA[item.categoria]) : 'Você já fez o essencial. Pense no destino do paciente.'
+  const consultas = consultasDo(ctx.caso)
+  const atualId = consultas[estado.consulta].id
+  const final = ultimaConsulta(estado, ctx)
+  const pendentes = ctx.caso.rubrica.filter(
+    (i) =>
+      i.tipo === 'obrigatorio' &&
+      cabeNaConsulta(i.condicao, estado.consulta, consultas) &&
+      // antes da última consulta, só o que é desta consulta (o resto fica para o retorno)
+      (final || temPrazo(i.condicao, atualId)) &&
+      !cumpreNoCaso(i.condicao, estado.registros, ctx.caso, { ignorarPrazo: true }),
+  )
+  // primeiro o que tem prazo (em minutos ou nesta consulta), depois na ordem da rubrica
+  const item = pendentes.find((i) => temPrazo(i.condicao, atualId)) ?? pendentes[0]
+  const texto = item
+    ? (item.dica ?? DICA_POR_CATEGORIA[item.categoria])
+    : final
+      ? 'Você já fez o essencial. Pense no destino do paciente.'
+      : 'Você já fez o essencial desta consulta. Quando quiser, agende o retorno.'
   return {
     estado: falar({ ...estado, dicasUsadas: estado.dicasUsadas + 1 }, { minuto: estado.minuto, de: 'preceptora', texto }),
     resposta: texto,
   }
 }
 
-function temPrazo(c: Condicao): boolean {
-  if ('acao' in c) return c.ate_minuto !== undefined
-  if ('todas' in c) return c.todas.some(temPrazo)
-  if ('alguma' in c) return c.alguma.some(temPrazo)
-  return temPrazo(c.nao)
+/** Itens presos a uma consulta (`consulta`) só entram nas dicas daquela consulta. */
+function cabeNaConsulta(c: Condicao, k: number, consultas: ConsultaNoTempo[]): boolean {
+  if ('acao' in c) return !c.consulta || consultas.findIndex((x) => x.id === c.consulta) === k
+  if ('todas' in c) return c.todas.every((x) => cabeNaConsulta(x, k, consultas))
+  if ('alguma' in c) return c.alguma.some((x) => cabeNaConsulta(x, k, consultas))
+  return true
 }
 
-// ---------------------------------------------------------------- tempo e eventos
+function temPrazo(c: Condicao, consultaAtual: string): boolean {
+  if ('acao' in c) return c.ate_minuto !== undefined || c.ate_consulta === consultaAtual
+  if ('todas' in c) return c.todas.some((x) => temPrazo(x, consultaAtual))
+  if ('alguma' in c) return c.alguma.some((x) => temPrazo(x, consultaAtual))
+  return temPrazo(c.nao, consultaAtual)
+}
 
-/** Minuto em que o evento deve acontecer, ou undefined se ainda não tem gatilho. */
-function quandoAcontece(ev: Caso['eventos'][number], registros: Registro[]): number | undefined {
-  if (!ev.quando.apos) return ev.quando.minuto
-  const gatilho = registros.find((r) => r.acao === ev.quando.apos)
-  return gatilho ? gatilho.minuto + ev.quando.minuto : undefined
+// ---------------------------------------------------------------- tempo, eventos e momentos
+
+/**
+ * Minuto em que um gatilho dispara, ou undefined se ainda não tem gatilho.
+ * Só dispara na sua consulta (padrão: a primeira).
+ */
+function quandoDispara(q: Gatilho, estado: Estado, ctx: Contexto): number | undefined {
+  const consultas = consultasDo(ctx.caso)
+  const k = q.consulta ? consultas.findIndex((c) => c.id === q.consulta) : 0
+  if (k !== estado.consulta) return undefined
+  const base = consultas[k].inicio + q.minuto
+  if (!q.apos) return base
+  const gatilho = estado.registros.find((r) => r.acao === q.apos)
+  return gatilho ? Math.max(base, gatilho.minuto + q.minuto) : undefined
+}
+
+/** Na hora do disparo: acontece mesmo? (`se` cumprido e `a_menos_que` não). */
+function aconteceMesmo(q: Gatilho, estado: Estado, em: number, ctx: Contexto): boolean {
+  if (q.se && !cumpreNoCaso(q.se, estado.registros, ctx.caso, { ateMinuto: em })) return false
+  if (q.a_menos_que && cumpreNoCaso(q.a_menos_que, estado.registros, ctx.caso, { ateMinuto: em })) return false
+  return true
 }
 
 function textoConclusao(o: Ordem, ctx: Contexto): string {
@@ -397,10 +653,11 @@ function textoConclusao(o: Ordem, ctx: Contexto): string {
 }
 
 function avancar(estado: Estado, minutos: number, ctx: Contexto): Estado {
-  const fim = Math.min(estado.minuto + minutos, DURACAO_MAX_MIN)
+  const limite = inicioDaConsulta(estado, ctx) + DURACAO_MAX_MIN
+  const fim = Math.min(estado.minuto + minutos, limite)
   let s = estado
 
-  // ordens, resultados e eventos acontecem em ordem cronológica até `fim`
+  // ordens, resultados, eventos e momentos acontecem em ordem cronológica até `fim`
   for (;;) {
     const ordem = s.ordens
       .filter((o) => o.executaEm !== undefined && o.executaEm <= fim + 1e-9)
@@ -408,14 +665,20 @@ function avancar(estado: Estado, minutos: number, ctx: Contexto): Estado {
     const exame = s.exames.filter((e) => !e.avisado && e.prontoEm <= fim + 1e-9).sort((a, b) => a.prontoEm - b.prontoEm)[0]
     const evento = ctx.caso.eventos
       .filter((ev) => !s.eventosOcorridos.includes(ev.id))
-      .map((ev) => ({ ev, em: quandoAcontece(ev, s.registros) }))
+      .map((ev) => ({ ev, em: quandoDispara(ev.quando, s, ctx) }))
       .filter((x): x is { ev: typeof x.ev; em: number } => x.em !== undefined && x.em <= fim + 1e-9)
+      .sort((a, b) => a.em - b.em)[0]
+    const momento = ctx.caso.falas
+      .filter((f) => !s.momentosOcorridos.includes(f.id))
+      .map((f) => ({ f, em: quandoDispara(f.quando, s, ctx) }))
+      .filter((x): x is { f: MomentoFala; em: number } => x.em !== undefined && x.em <= fim + 1e-9)
       .sort((a, b) => a.em - b.em)[0]
 
     const tOrdem = ordem?.executaEm ?? Infinity
     const tExame = exame?.prontoEm ?? Infinity
     const tEvento = evento?.em ?? Infinity
-    const t = Math.min(tOrdem, tExame, tEvento)
+    const tMomento = momento?.em ?? Infinity
+    const t = Math.min(tOrdem, tExame, tEvento, tMomento)
     if (t === Infinity) break
     const quando = Math.max(t, s.minuto)
 
@@ -441,16 +704,23 @@ function avancar(estado: Estado, minutos: number, ctx: Contexto): Estado {
       continue
     }
 
-    const { ev, em } = evento!
-    const evitado = ev.quando.a_menos_que ? cumpre(ev.quando.a_menos_que, s.registros, { ateMinuto: em }) : false
-    s = { ...s, eventosOcorridos: [...s.eventosOcorridos, ev.id] }
-    if (evitado) continue
-    s = { ...s, eventosAplicados: [...s.eventosAplicados, ev.id], sinais: { ...s.sinais, ...ev.sinais } }
-    if (ev.fala) s = falar(s, { minuto: quando, de: ev.fala.personagem, texto: ev.fala.texto })
+    if (tEvento === t) {
+      const { ev, em } = evento!
+      s = { ...s, eventosOcorridos: [...s.eventosOcorridos, ev.id] }
+      if (!aconteceMesmo(ev.quando, s, em, ctx)) continue
+      s = { ...s, eventosAplicados: [...s.eventosAplicados, ev.id], sinais: { ...s.sinais, ...ev.sinais } }
+      if (ev.fala) s = falar(s, { minuto: quando, de: ev.fala.personagem, texto: ev.fala.texto })
+      continue
+    }
+
+    const { f, em } = momento!
+    s = { ...s, momentosOcorridos: [...s.momentosOcorridos, f.id] }
+    if (!aconteceMesmo(f.quando, s, em, ctx)) continue
+    s = falar({ ...s, falasPendentes: [...s.falasPendentes, f.id] }, { minuto: quando, de: f.personagem, texto: f.texto })
   }
 
   s = { ...s, minuto: fim }
-  if (fim >= DURACAO_MAX_MIN && !s.encerrado) {
+  if (fim >= limite - 1e-9 && !s.encerrado) {
     s = falar({ ...s, encerrado: true, motivoFim: 'tempo' }, { minuto: fim, de: 'sistema', texto: 'O tempo do caso acabou.' })
   }
   return s

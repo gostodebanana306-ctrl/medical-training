@@ -12,7 +12,14 @@ export function detalheDoPasso(p: PassoIdeal): { acao?: string; detalhe?: Detalh
   if (typeof p === 'string') return { acao: p }
   if ('aguardar' in p) return {}
   const detalhe: Detalhe = {}
-  if (p.dose !== undefined) detalhe.prescricao = { dose: p.dose, unidade: p.unidade ?? 'mg', via: p.via ?? 'vo' }
+  if (p.dose !== undefined)
+    detalhe.prescricao = {
+      dose: p.dose,
+      unidade: p.unidade ?? 'mg',
+      via: p.via ?? 'vo',
+      ...(p.frequencia ? { frequencia: p.frequencia } : {}),
+      ...(p.duracao !== undefined ? { duracao: p.duracao } : {}),
+    }
   if (p.achados) detalhe.achados = p.achados
   return { acao: p.acao, detalhe: Object.keys(detalhe).length ? detalhe : undefined }
 }

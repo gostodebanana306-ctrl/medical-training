@@ -7,6 +7,7 @@ import exameFisico from '../conteudo/catalogos/exame-fisico.yaml'
 import medicamentos from '../conteudo/catalogos/medicamentos.yaml'
 import procedimentos from '../conteudo/catalogos/procedimentos.yaml'
 import diagnosticos from '../conteudo/catalogos/diagnosticos.yaml'
+import orientacoes from '../conteudo/catalogos/orientacoes.yaml'
 import exemplo from '../conteudo/casos/exemplo/exemplo-formato.yaml'
 
 describe('conteúdo do repositório', () => {
@@ -21,7 +22,7 @@ describe('conteúdo do repositório', () => {
 function comCaso(mudar: (c: any) => void, arquivo = '/conteudo/casos/exemplo/x.yaml'): ConteudoBruto {
   const caso = structuredClone(exemplo) as any
   mudar(caso)
-  return { ontologia, exames, exameFisico, medicamentos, procedimentos, diagnosticos, casos: { [arquivo]: caso } }
+  return { ontologia, exames, exameFisico, medicamentos, procedimentos, diagnosticos, orientacoes, casos: { [arquivo]: caso } }
 }
 
 function erros(b: ConteudoBruto): string[] {

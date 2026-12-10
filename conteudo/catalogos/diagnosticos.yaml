@@ -9,3 +9,10 @@
 - { id: disseccao-aorta, nome: Dissecção de aorta, cid10: I71.0, sinonimos: [dissecção aórtica] }
 - { id: pericardite-aguda, nome: Pericardite aguda, cid10: I30.9, sinonimos: [pericardite] }
 - { id: tep, nome: Tromboembolismo pulmonar, cid10: I26.9, sinonimos: [embolia pulmonar] }
+- { id: has, nome: Hipertensão arterial essencial (primária), cid10: I10, sinonimos: [has, hipertensão, pressão alta, hipertensão arterial sistêmica, has estágio 1] }
+- { id: pa-elevada-sem-diagnostico, nome: Leitura de pressão arterial elevada sem diagnóstico de hipertensão, cid10: R03.0, sinonimos: [pré-hipertensão, pa elevada, avental branco, hipertensão do avental branco] }
+- { id: has-secundaria, nome: Hipertensão secundária, cid10: I15.9, sinonimos: [hipertensão secundária] }
+- { id: obesidade, nome: Obesidade, cid10: E66.9, sinonimos: [obeso, sobrepeso] }
+- { id: tabagismo, nome: Tabagismo, cid10: F17.2, sinonimos: [fumante, dependência de nicotina] }
+- { id: dislipidemia, nome: Dislipidemia, cid10: E78.5, sinonimos: [colesterol alto, hipercolesterolemia, hiperlipidemia] }
+- { id: diabetes-tipo-2, nome: Diabetes mellitus tipo 2, cid10: E11.9, sinonimos: [dm2, diabetes] }

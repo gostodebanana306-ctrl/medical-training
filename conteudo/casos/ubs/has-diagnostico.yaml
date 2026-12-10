@@ -1,0 +1,702 @@
+# Caso L1 · UBS · Hipertensão arterial: diagnóstico, risco e início do tratamento
+# Duas consultas: a 1ª (avaliar, confirmar, orientar) e o retorno 28 dias depois (fechar o diagnóstico e tratar).
+# Ficha de evidências: evidencias/has.md
+# O que acontece no retorno depende da conduta na 1ª consulta (eventos com `se`).
+
+id: has-diagnostico
+versao: 1
+titulo: "Deu pressão alta na farmácia"
+cenario: ubs
+niveis: [academico, padrao, plantao]
+status: rascunho
+contexto: >-
+  Você é médico de família numa UBS. O laboratório coleta na própria unidade e os resultados
+  chegam em cerca de uma semana. O ECG é feito na hora, com laudo por telemedicina. A UBS
+  empresta aparelho de pressão validado para medidas em casa (MRPA); a MAPA sai pela regulação.
+  A farmácia da unidade tem losartana, enalapril, captopril, anlodipino, hidroclorotiazida,
+  clortalidona e atenolol.
+equipe: { enfermagem: "Téc. Sônia" }
+
+consultas:
+  - id: inicial
+    rotulo: Consulta 1
+    dias: 0
+    triagem:
+      - "PA 162/100 mmHg (1 medida no braço esquerdo, logo ao chegar)"
+      - "FC 84 bpm · SpO2 98% · Tax 36,4 °C"
+  - id: retorno
+    rotulo: Retorno
+    dias: 28
+    fala_abertura: "Bom dia, doutor. Voltei como o senhor pediu."
+    triagem:
+      - "PA 152/96 mmHg (1 medida, ao chegar)"
+      - "FC 80 bpm · SpO2 98%"
+
+objetivos:
+  - Medir a pressão com a técnica correta (repouso, 3 medidas, dois braços) e classificar.
+  - Não fechar o diagnóstico com uma medida só; confirmar em outra consulta e com MRPA ou MAPA.
+  - Pedir os exames de rotina do hipertenso e estimar o risco cardiovascular.
+  - Orientar as medidas não medicamentosas desde a primeira consulta.
+  - No retorno, iniciar o tratamento recomendado (associação de duas classes preferenciais) e combinar o seguimento.
+  - Comunicar o diagnóstico de forma clara e acolhedora.
+
+referencias:
+  - id: dbha-2025
+    documento: "Diretriz Brasileira de Hipertensão Arterial – 2025 (SBC, SBH, SBN). Arq Bras Cardiol 2025;122(9):e20250624"
+    ano: 2025
+    url: "https://abccardiol.org/article/diretriz-brasileira-de-hipertensao-arterial-2025/"
+
+paciente:
+  nome: Antônio Ferreira
+  idade: 54
+  sexo: M
+  ocupacao: motorista de ônibus
+  peso_kg: 94
+  personalidade: [bem-humorado, desconfiado de remédio, marcado pela morte do pai]
+  avatar: antonio-54
+
+impressao_inicial:
+  esperada: estavel
+  fala_abertura: "Bom dia, doutor. Mediram minha pressão na farmácia e deu alta. Mandaram eu procurar o posto."
+  achados: [Obesidade abdominal, Tranquilo e sem desconforto, Cheiro de cigarro]
+  distratores: [Sudorese, Palidez, Falta de ar]
+
+anamnese:
+  respostas:
+    QP.motivo: "Mediram minha pressão na farmácia e deu 16 por 10. A moça falou pra eu procurar o posto."
+    ID.nome: "Antônio Ferreira, doutor."
+    ID.idade: "Cinquenta e quatro."
+    ID.ocupacao: "Sou motorista de ônibus, faço linha urbana."
+    ID.estado_civil: "Casado com a Rosa, faz 25 anos."
+    ID.peso: "Uns 94 quilos, eu acho."
+    ID.escolaridade: "Estudei até a oitava série."
+    HDA.pa_medidas_previas: "Na empresa mediram uma vez, ano passado, e deu 15 por 9. Não liguei. Semana passada, na farmácia, deu 16 por 10."
+    HDA.inicio: "Não sinto nada, doutor. Foi só a medida da farmácia mesmo."
+    HDA.evolucao: "Não sinto nada de diferente."
+    ISDA.cefaleia: "Às vezes dá uma dor de cabeça no fim do turno, mas acho que é cansaço."
+    ISDA.dor_toracica: "Dor no peito, nunca tive."
+    ISDA.dispneia: "Só quando subo ladeira. Acho que é o cigarro."
+    ISDA.sono: "Durmo umas 6 horas e acordo cansado."
+    ISDA.ronco: "Ronco alto. A Rosa às vezes vai dormir no sofá."
+    ISDA.apneia_testemunhada: "Ela diz que às vezes eu paro de respirar e volto com um ronco."
+    ISDA.sonolencia_diurna: "Depois do almoço dá um sono no volante. Tomo café pra aguentar."
+    ISDA.disfuncao_eretil: "Ah, doutor… às vezes falha um pouco."
+    ISDA.nicturia: "Levanto uma vez por noite pra urinar."
+    ISDA.dor_articular: "Dor na lombar, de ficar sentado o dia todo."
+    ISDA.ganho_peso: "Engordei uns 10 quilos depois que virei motorista."
+    AP.doencas: "Que eu saiba, nada. Nunca fui de ir ao médico."
+    AP.hipertensao: "Nunca me disseram que eu tinha. Só essas medidas."
+    AP.diabetes: "Não sei, nunca fiz exame."
+    AP.dislipidemia: "Nunca medi o colesterol."
+    AP.medicacoes: "De uso contínuo, nada. Só diclofenaco quando a coluna trava, umas duas, três vezes por semana."
+    AP.anti_inflamatorio: "Tomo diclofenaco quando a coluna aperta, umas duas, três vezes por semana. O banco do ônibus acaba com as costas."
+    AP.exames_previos: "Só o exame da empresa, faz uns cinco anos."
+    AP.ultima_consulta: "Faz anos que não vou ao médico."
+    AF.doencas: "Meu pai morreu do coração, de infarto, com 52 anos. Minha mãe tem pressão alta e diabetes."
+    AF.cardiopatia_precoce: "Meu pai infartou com 52 e não resistiu."
+    AF.has: "Minha mãe tem pressão alta faz muitos anos."
+    AF.diabetes: "Minha mãe tem diabetes."
+    HV.tabagismo: "Fumo, sim. Um maço por dia, desde os 18."
+    HV.tabagismo_carga: "Um maço por dia, desde os 18 anos."
+    HV.parar_fumar: "Já tentei duas vezes, mas na correria acabo voltando."
+    HV.etilismo: "Cerveja, só no fim de semana."
+    HV.etilismo_quantidade: "No sábado, no churrasco, umas 6, 8 latas."
+    HV.sal: "Gosto de comida bem temperada. Em casa a Rosa usa tempero pronto."
+    HV.alimentacao: "Almoço marmita ou PF no terminal. De noite, lanche."
+    HV.ultraprocessados: "No intervalo como salgado e tomo refrigerante. De noite, às vezes, miojo."
+    HV.frutas_verduras: "Fruta, quase não como."
+    HV.bebidas_acucaradas: "Refrigerante todo dia."
+    HV.cafe: "Café, muito. Umas 6 xícaras pra aguentar o turno."
+    HV.atividade_fisica: "Nenhuma. Passo o dia sentado no volante."
+    HV.estresse: "O trânsito estressa, né, doutor."
+    SOC.trabalho: "Pego às 5 da manhã e largo às 2 da tarde, seis dias por semana."
+    SOC.moradia: "Moro com a Rosa e minha filha de 17."
+    SOC.renda: "Dá pra viver. Remédio caro eu não consigo comprar."
+    COM.preocupacao: "Meu pai morreu do coração novo. Tenho medo de acontecer comigo."
+    COM.expectativa: "Quero saber se é pressão alta mesmo e o que eu tenho que fazer."
+    COM.entendimento: "Sei que pressão alta dá derrame… mas eu não sinto nada."
+    COM.crencas_remedio: "Se precisar eu tomo, mas não queria ficar dependente de remédio."
+    COM.disposicao_mudanca: "Posso tentar. O cigarro é que é difícil."
+
+exame_fisico:
+  geral.estado_geral: "Bom estado geral, corado, calmo. Cheiro de cigarro nas roupas."
+  geral.antropometria: "Peso 94 kg, altura 1,74 m → IMC 31,0 kg/m² (obesidade grau I). Circunferência da cintura 106 cm (aumentada; normal < 102 cm)."
+  cardio.pa_bracos: "Braço direito 158/98 mmHg; braço esquerdo 152/94 mmHg (diferença < 15 mmHg). Seguir as medidas no braço direito."
+  cardio.pa_tecnica: "Após 5 min de repouso sentado, braço direito, 3 medidas com 1 min de intervalo: 160/100, 156/98 e 154/96 mmHg. Média das 2 últimas: 155/97 mmHg."
+  abd.inspecao: "Abdome globoso, sem estrias violáceas."
+
+exames:
+  ecg-12: { resultado: "Ritmo sinusal, FC 78 bpm, eixo normal. Sokolow-Lyon 27 mm; R de aVL 8 mm: sem critérios de sobrecarga ventricular esquerda. Sem alterações isquêmicas." }
+  funcao-renal-eletrolitos: { resultado: "Ureia 34 · creatinina 1,0 mg/dL (TFGe CKD-EPI 89 mL/min/1,73 m²) · Na 140 · K 4,4 mEq/L" }
+  urina-1: { resultado: "Densidade 1,020, pH 6,0. Sem proteínas, glicose, sangue ou leucócitos." }
+  albuminuria: { resultado: "RAC 18 mg/g (normal: < 30 mg/g)" }
+  glicemia-jejum: { resultado: "99 mg/dL" }
+  hemoglobina-glicada: { resultado: "5,6%" }
+  perfil-lipidico: { resultado: "CT 232 · HDL 38 · TG 190 · LDL 156 mg/dL (Friedewald)" }
+  acido-urico: { resultado: "6,9 mg/dL" }
+  mrpa: { resultado: "7 dias, 2 medidas de manhã e 2 à noite (1º dia descartado): média 142/91 mmHg (anormal: ≥ 130/80)." }
+  mapa: { resultado: "Média de 24 h 140/89 mmHg; vigília 145/92; sono 128/78 (anormal: 24 h ≥ 130/80)." }
+
+estado_inicial: { fc: 84, pas: 162, pad: 100, fr: 16, spo2: 98, temp: 36.4, ritmo: sinusal, dor: 0, glasgow: 15 }
+
+orientacoes:
+  reduzir-sal: "Vou falar com a Rosa pra largar o tempero pronto."
+  dieta-dash: "Vou tentar levar fruta no ônibus."
+  atividade-fisica: "Dá pra caminhar depois do turno, à tarde."
+  perda-peso: "Tô precisando mesmo, a barriga cresceu."
+  cessar-tabagismo: "Quero tentar, doutor. Tem esse grupo aqui no posto?"
+  reduzir-alcool: "No churrasco é difícil, mas vou maneirar."
+  evitar-aine: "Não sabia que subia a pressão! E pra coluna, faço o quê?"
+  medir-pa-casa: "Minha filha tem aparelho de braço. Vou medir e anotar tudo."
+  adesao: "Pode deixar. Vou deixar do lado da escova de dente pra não esquecer."
+  sinais-alarme: "Entendi. Qualquer coisa dessas, vou direto pra UPA."
+
+# --- o retorno muda conforme a conduta da 1ª consulta (os de baixo prevalecem) ---
+eventos:
+  - id: retorno-base
+    quando: { consulta: retorno, minuto: 0 }
+    sinais: { pas: 152, pad: 96, fc: 80 }
+    anamnese:
+      QP.motivo: "Vim no retorno, doutor, como o senhor pediu. Fiz os exames."
+      AP.adesao: "Pra falar a verdade, não mudei quase nada. Na correria da linha fica difícil."
+      HV.tabagismo: "Continuo fumando um maço por dia."
+      HV.sal: "Continua igual, doutor."
+      HV.atividade_fisica: "Ainda não comecei."
+      ISDA.cefaleia: "Não tive nada, doutor."
+    exame_fisico:
+      cardio.pa_bracos: "Braço direito 154/96 mmHg; braço esquerdo 150/94 mmHg (diferença < 15 mmHg)."
+      cardio.pa_tecnica: "Após 5 min de repouso, braço direito: 156/98, 154/96 e 152/96 mmHg. Média das 2 últimas: 153/96 mmHg."
+  - id: retorno-mudou-habitos
+    quando: { consulta: retorno, minuto: 0, se: { todas: [{ acao: "orientar:reduzir-sal" }, { acao: "orientar:atividade-fisica" }] } }
+    sinais: { pas: 148, pad: 94 }
+    anamnese:
+      AP.adesao: "Tirei o tempero pronto e diminuí o sal. E tô caminhando meia hora, três vezes por semana, depois do turno."
+      HV.sal: "Tirei o tempero pronto e o saleiro da mesa."
+      HV.atividade_fisica: "Tô caminhando meia hora, três vezes por semana."
+    exame_fisico:
+      cardio.pa_tecnica: "Após 5 min de repouso, braço direito: 150/96, 148/94 e 146/92 mmHg. Média das 2 últimas: 147/93 mmHg."
+      geral.antropometria: "Peso 92 kg (2 kg a menos), altura 1,74 m → IMC 30,4 kg/m². Circunferência da cintura 104 cm."
+  - id: retorno-cigarro
+    quando: { consulta: retorno, minuto: 0, se: { acao: "orientar:cessar-tabagismo" } }
+    anamnese:
+      HV.tabagismo: "Diminuí pra meio maço. Ainda não consegui parar; queria entrar no grupo do posto."
+      HV.parar_fumar: "Quero parar de vez. Me inscreve no grupo?"
+  - id: retorno-sem-aine
+    quando: { consulta: retorno, minuto: 0, se: { acao: "orientar:evitar-aine" } }
+    anamnese:
+      AP.medicacoes: "Nenhum, doutor. Parei o diclofenaco, como o senhor falou."
+      AP.anti_inflamatorio: "Parei o diclofenaco. Pra coluna tô usando compressa morna."
+  - id: retorno-minimizou
+    quando: { consulta: retorno, minuto: 0, se: { acao: "falar:pa.minimizar" } }
+    anamnese:
+      QP.motivo: "Vim porque a Rosa insistiu. O senhor disse que era nervoso…"
+      AP.adesao: "Como o senhor disse que não era nada, não mudei nada."
+    exames:
+      mrpa: "Não realizada: o paciente não fez as medidas em casa (\"o doutor disse que não era nada\")."
+  - id: retorno-remedio-precoce
+    quando:
+      consulta: retorno
+      minuto: 0
+      se:
+        alguma:
+          - { acao: "prescrever:losartana", consulta: inicial }
+          - { acao: "prescrever:enalapril", consulta: inicial }
+          - { acao: "prescrever:captopril", consulta: inicial }
+          - { acao: "prescrever:anlodipino", consulta: inicial }
+          - { acao: "prescrever:hidroclorotiazida", consulta: inicial }
+          - { acao: "prescrever:clortalidona", consulta: inicial }
+          - { acao: "prescrever:atenolol", consulta: inicial }
+    sinais: { pas: 136, pad: 86 }
+    anamnese:
+      QP.motivo: "Tô tomando o remédio que o senhor passou. Fiz os exames."
+      AP.medicacoes: "Tô tomando o remédio de pressão que o senhor passou."
+      AP.adesao: "Tomo todo dia."
+    exame_fisico:
+      cardio.pa_tecnica: "Após 5 min de repouso, braço direito: 138/88, 136/86 e 134/86 mmHg. Média das 2 últimas: 135/86 mmHg (em uso de anti-hipertensivo)."
+    exames:
+      mrpa: "Média 128/80 mmHg, com as medidas feitas já em uso do anti-hipertensivo iniciado na 1ª consulta. Não dá para saber como era a PA sem remédio."
+
+falas:
+  - id: pa
+    quando: { consulta: inicial, minuto: 0, apos: "examinar:cardio.pa_tecnica" }
+    texto: "E aí, doutor? Deu alta de novo? Então eu sou hipertenso mesmo?"
+    peso: 4
+    ref: dbha-2025
+    opcoes:
+      - id: confirmar
+        texto: "Hoje deu alta, sim, numa faixa que a gente chama de estágio 1. Mas uma consulta só não fecha o diagnóstico: vamos confirmar com medidas em casa e uma nova medida no retorno. Enquanto isso, já dá pra começar a cuidar do sal, da caminhada e do cigarro."
+        resposta: "Entendi, doutor. Então ainda não é certeza, mas já dá pra eu ir me cuidando."
+        nota: 1
+        feedback: "Boa resposta: dá a informação verdadeira (PA elevada), explica por que o diagnóstico ainda precisa ser confirmado (duas ocasiões ou MRPA/MAPA) e já engaja o paciente nas mudanças de hábito."
+      - id: rotular
+        texto: "É, o senhor é hipertenso. Vou passar um remédio que vai ter que tomar pro resto da vida."
+        resposta: "Pro resto da vida? Nossa… e se eu não sentir nada, tomo do mesmo jeito?"
+        nota: 0.25
+        feedback: "Rotula antes de confirmar (no estágio 1 a diretriz pede duas ocasiões ou MRPA/MAPA; o avental branco atinge 7 a 15%) e começa pelo 'pra sempre', que assusta. Fale do que se sabe hoje e do próximo passo."
+      - id: minimizar
+        texto: "Isso deve ser nervoso de estar no médico. Se o senhor não sente nada, não precisa se preocupar."
+        resposta: "Ah, que bom! Eu falei pra Rosa que não era nada."
+        nota: 0
+        feedback: "Minimizar é o pior caminho: a hipertensão quase nunca dá sintomas, e o pai dele morreu de infarto aos 52. Com essa fala ele não faz as medidas em casa (repare no retorno)."
+  - id: pra-sempre
+    quando: { consulta: retorno, minuto: 0, apos: "diagnostico:has" }
+    texto: "Então é pressão alta mesmo, né, doutor? Vou ter que tomar remédio pra sempre? Meu pai também era assim, e morreu do coração novo…"
+    peso: 4
+    ref: dbha-2025
+    opcoes:
+      - id: acolher
+        texto: "Entendo a sua preocupação, ainda mais pelo que aconteceu com o seu pai. A pressão alta não tem cura, mas tem controle: com o remédio todo dia e as mudanças que o senhor já começou, o risco de infarto e derrame cai bastante. E vamos ajustando juntos, a cada quatro semanas, até chegar na meta."
+        resposta: "Tá certo, doutor. Se é pra não acabar como meu pai, eu tomo direitinho."
+        nota: 1
+        feedback: "Excelente: acolhe o medo (a história do pai), explica a doença em linguagem simples (controle, não cura), mostra o benefício e combina o seguimento. Esse tipo de conversa melhora a adesão."
+      - id: tecnica
+        texto: "O senhor tem HA estágio 1 com risco cardiovascular alto. A meta é PA menor que 130 por 80, com associação de BRA e bloqueador de canal de cálcio, e reavaliação em 4 semanas."
+        resposta: "Tá… BRA… e esse canal aí, é o quê, doutor?"
+        nota: 0.5
+        feedback: "Correto tecnicamente, mas em jargão: o paciente não entendeu e o medo dele não foi acolhido. Traduza: 'pressão alta', 'dois remédios para a pressão', 'meta de 13 por 8'."
+      - id: promessa
+        texto: "Fica tranquilo: se tomar direitinho, em uns meses a pressão normaliza e o senhor para o remédio."
+        resposta: "Ah, então é por pouco tempo! Melhor assim."
+        nota: 0
+        feedback: "Promessa falsa: a hipertensão é crônica e o tratamento é contínuo. Quando a pressão normalizar, ele vai achar que pode parar o remédio, e é aí que a doença volta."
+
+diagnostico:
+  principal: has
+  diferenciais: [pa-elevada-sem-diagnostico, has-secundaria]
+
+rubrica:
+  # --- impressão e anamnese (1ª consulta) ---
+  - id: impressao-estavel
+    tipo: desejavel
+    categoria: impressao
+    peso: 2
+    condicao: { acao: "impressao:estavel" }
+    feedback: "Paciente estável, sem sinais de alarme: dá para fazer uma consulta completa, sem pressa de urgência."
+    ref: dbha-2025
+  - id: queixa
+    tipo: obrigatorio
+    categoria: anamnese
+    peso: 2
+    condicao: { acao: "perguntar:QP.motivo", ate_consulta: inicial }
+    feedback: "Comece pelo motivo da consulta: ele veio por uma medida da farmácia, que serve só como triagem."
+    ref: dbha-2025
+  - id: medidas-previas
+    tipo: desejavel
+    categoria: anamnese
+    peso: 1
+    condicao: { acao: "perguntar:HDA.pa_medidas_previas" }
+    feedback: "Saber as medidas anteriores (empresa, farmácia) ajuda a ver há quanto tempo a PA está alta."
+    ref: dbha-2025
+  - id: sintomas-loa
+    tipo: desejavel
+    categoria: anamnese
+    peso: 2
+    condicao:
+      alguma:
+        - { acao: "perguntar:ISDA.cefaleia", ate_consulta: inicial }
+        - { acao: "perguntar:ISDA.dor_toracica", ate_consulta: inicial }
+        - { acao: "perguntar:ISDA.dispneia", ate_consulta: inicial }
+        - { acao: "perguntar:ISDA.visao", ate_consulta: inicial }
+        - { acao: "perguntar:ISDA.deficit_neurologico", ate_consulta: inicial }
+    feedback: "Pesquise sintomas de lesão de órgão-alvo e de doença cardiovascular (dor no peito, falta de ar, déficit neurológico, alteração visual) (Quadro 4.1)."
+    ref: dbha-2025
+  - id: remedios
+    tipo: obrigatorio
+    categoria: anamnese
+    peso: 4
+    condicao:
+      alguma:
+        - { acao: "perguntar:AP.medicacoes", ate_consulta: inicial }
+        - { acao: "perguntar:AP.anti_inflamatorio", ate_consulta: inicial }
+    feedback: "Pergunte sempre pelos remédios: ele usa diclofenaco 2 a 3 vezes por semana, e anti-inflamatório sobe a pressão e atrapalha o controle."
+    ref: dbha-2025
+    dica: "Antes de pensar só em hipertensão primária, pergunte o que ele toma: alguns remédios sobem a pressão."
+  - id: historia-familiar
+    tipo: obrigatorio
+    categoria: anamnese
+    peso: 3
+    condicao:
+      alguma:
+        - { acao: "perguntar:AF.doencas", ate_consulta: inicial }
+        - { acao: "perguntar:AF.cardiopatia_precoce", ate_consulta: inicial }
+        - { acao: "perguntar:AF.has", ate_consulta: inicial }
+    feedback: "O pai morreu de infarto aos 52 anos: doença cardiovascular prematura em parente de 1º grau é fator de risco (Quadro 4.6)."
+    ref: dbha-2025
+  - id: tabagismo
+    tipo: obrigatorio
+    categoria: anamnese
+    peso: 3
+    condicao:
+      alguma:
+        - { acao: "perguntar:HV.tabagismo", ate_consulta: inicial }
+        - { acao: "perguntar:HV.tabagismo_carga", ate_consulta: inicial }
+    feedback: "Um maço por dia há 36 anos: o tabagismo é fator de risco e a cessação é a medida que mais protege o coração."
+    ref: dbha-2025
+  - id: alcool
+    tipo: desejavel
+    categoria: anamnese
+    peso: 2
+    condicao: { alguma: [{ acao: "perguntar:HV.etilismo" }, { acao: "perguntar:HV.etilismo_quantidade" }] }
+    feedback: "6 a 8 latas no sábado é consumo episódico abusivo, que a diretriz pede para evitar."
+    ref: dbha-2025
+  - id: sal
+    tipo: obrigatorio
+    categoria: anamnese
+    peso: 3
+    condicao:
+      alguma:
+        - { acao: "perguntar:HV.sal", ate_consulta: inicial }
+        - { acao: "perguntar:HV.alimentacao", ate_consulta: inicial }
+        - { acao: "perguntar:HV.ultraprocessados", ate_consulta: inicial }
+    feedback: "Tempero pronto, PF, salgado e miojo: muito sódio. A meta é menos de 2 g de sódio por dia (5 g de sal)."
+    ref: dbha-2025
+  - id: atividade
+    tipo: desejavel
+    categoria: anamnese
+    peso: 2
+    condicao: { acao: "perguntar:HV.atividade_fisica" }
+    feedback: "Ele é sedentário: a atividade aeróbica regular baixa a PA em cerca de 7/5 mmHg."
+    ref: dbha-2025
+  - id: comorbidades
+    tipo: desejavel
+    categoria: anamnese
+    peso: 2
+    condicao: { alguma: [{ acao: "perguntar:AP.doencas" }, { acao: "perguntar:AP.diabetes" }, { acao: "perguntar:AP.renal" }] }
+    feedback: "Diabetes, doença renal ou cardiovascular mudam o risco e a meta: sempre pergunte."
+    ref: dbha-2025
+  - id: sono
+    tipo: desejavel
+    categoria: anamnese
+    peso: 2
+    condicao: { alguma: [{ acao: "perguntar:ISDA.ronco" }, { acao: "perguntar:ISDA.apneia_testemunhada" }, { acao: "perguntar:ISDA.sonolencia_diurna" }] }
+    feedback: "Ronco alto, pausas respiratórias e sono ao volante sugerem apneia do sono, que sobe a PA. E ele é motorista: é também uma questão de segurança."
+    ref: dbha-2025
+  - id: como-foi-o-mes
+    tipo: desejavel
+    categoria: anamnese
+    peso: 2
+    condicao:
+      alguma:
+        - { acao: "perguntar:AP.adesao", consulta: retorno }
+        - { acao: "perguntar:HV.sal", consulta: retorno }
+        - { acao: "perguntar:HV.atividade_fisica", consulta: retorno }
+        - { acao: "perguntar:HV.tabagismo", consulta: retorno }
+    feedback: "No retorno, pergunte como foram as mudanças combinadas: reforça o que deu certo e mostra onde ele precisa de ajuda."
+    ref: dbha-2025
+
+  # --- exame físico ---
+  - id: pa-dois-bracos
+    tipo: obrigatorio
+    categoria: exame-fisico
+    peso: 4
+    condicao: { acao: "examinar:cardio.pa_bracos", ate_consulta: inicial }
+    feedback: "Na primeira avaliação, meça a PA nos dois braços e siga no de maior valor. Diferença acima de 15 mmHg sugere doença arterial."
+    ref: dbha-2025
+  - id: pa-tecnica
+    tipo: obrigatorio
+    categoria: exame-fisico
+    peso: 6
+    condicao: { acao: "examinar:cardio.pa_tecnica", ate_consulta: inicial }
+    feedback: "A PA da triagem (uma medida, logo ao chegar) não serve para diagnóstico. Com técnica: repouso de 5 min, 3 medidas e média das duas últimas (155/97 = estágio 1)."
+    ref: dbha-2025
+    dica: "A pressão da triagem foi uma medida só, logo que ele chegou. Ela vale para diagnóstico?"
+  - id: antropometria
+    tipo: obrigatorio
+    categoria: exame-fisico
+    peso: 3
+    condicao: { acao: "examinar:geral.antropometria", ate_consulta: inicial }
+    feedback: "Peso, altura, IMC e cintura: IMC 31 (obesidade) e cintura de 106 cm entram no risco e nas metas."
+    ref: dbha-2025
+  - id: exame-cv
+    tipo: desejavel
+    categoria: exame-fisico
+    peso: 2
+    condicao:
+      alguma:
+        - { acao: "examinar:cardio.ausculta" }
+        - { acao: "examinar:cardio.pulsos" }
+        - { acao: "examinar:cardio.ictus" }
+        - { acao: "examinar:pescoco.carotidas" }
+    feedback: "O exame cardiovascular (ausculta, ictus, pulsos, carótidas) procura lesão de órgão-alvo e causas secundárias."
+    ref: dbha-2025
+  - id: fundo-de-olho
+    tipo: desejavel
+    categoria: exame-fisico
+    peso: 1
+    condicao: { acao: "examinar:olhos.fundoscopia" }
+    feedback: "O fundo de olho faz parte do exame do hipertenso: a retinopatia é lesão de órgão-alvo."
+    ref: dbha-2025
+  - id: pa-retorno
+    tipo: obrigatorio
+    categoria: exame-fisico
+    peso: 4
+    condicao: { acao: "examinar:cardio.pa_tecnica", consulta: retorno }
+    feedback: "A segunda medida com técnica, em outra ocasião, é o que confirma o diagnóstico no consultório."
+    ref: dbha-2025
+
+  # --- exames da 1ª consulta (Quadro 4.3) ---
+  - id: funcao-renal-potassio
+    tipo: obrigatorio
+    categoria: exames
+    peso: 3
+    condicao: { acao: "pedir-exame:funcao-renal-eletrolitos", ate_consulta: inicial }
+    feedback: "Creatinina (com TFGe) e potássio são de rotina, e o potássio importa antes de começar IECA, BRA ou diurético."
+    ref: dbha-2025
+  - id: urina
+    tipo: obrigatorio
+    categoria: exames
+    peso: 2
+    condicao: { acao: "pedir-exame:urina-1", ate_consulta: inicial }
+    feedback: "Análise de urina faz parte da rotina do hipertenso."
+    ref: dbha-2025
+  - id: albuminuria
+    tipo: obrigatorio
+    categoria: exames
+    peso: 2
+    condicao: { acao: "pedir-exame:albuminuria", ate_consulta: inicial }
+    feedback: "A relação albumina/creatinina urinária (≥ 30 mg/g) detecta lesão renal precoce e entra na estratificação."
+    ref: dbha-2025
+  - id: glicemia
+    tipo: obrigatorio
+    categoria: exames
+    peso: 2
+    condicao:
+      alguma:
+        - { acao: "pedir-exame:glicemia-jejum", ate_consulta: inicial }
+        - { acao: "pedir-exame:hemoglobina-glicada", ate_consulta: inicial }
+    feedback: "Glicemia de jejum e HbA1c: ele é obeso, sedentário e tem mãe diabética."
+    ref: dbha-2025
+  - id: lipidios
+    tipo: obrigatorio
+    categoria: exames
+    peso: 2
+    condicao: { acao: "pedir-exame:perfil-lipidico", ate_consulta: inicial }
+    feedback: "O perfil lipídico entra no risco cardiovascular: no retorno, LDL 156 e HDL 38."
+    ref: dbha-2025
+  - id: acido-urico
+    tipo: desejavel
+    categoria: exames
+    peso: 1
+    condicao: { acao: "pedir-exame:acido-urico", ate_consulta: inicial }
+    feedback: "O ácido úrico está na lista de rotina da diretriz."
+    ref: dbha-2025
+  - id: ecg
+    tipo: obrigatorio
+    categoria: exames
+    peso: 3
+    condicao: { acao: "pedir-exame:ecg-12", ate_consulta: inicial }
+    feedback: "O ECG procura hipertrofia ventricular esquerda (Sokolow-Lyon > 35 mm, Cornell > 28 mm no homem)."
+    ref: dbha-2025
+  - id: mrpa-mapa
+    tipo: obrigatorio
+    categoria: exames
+    peso: 4
+    condicao:
+      alguma:
+        - { acao: "pedir-exame:mrpa", ate_consulta: inicial }
+        - { acao: "pedir-exame:mapa", ate_consulta: inicial }
+    feedback: "No estágio 1, MRPA ou MAPA confirmam a HA sustentada e afastam o avental branco (forte, evidência alta)."
+    ref: dbha-2025
+    dica: "Como você vai saber se a pressão dele é alta também fora do consultório?"
+
+  # --- diagnóstico ---
+  - id: diagnostico
+    tipo: obrigatorio
+    categoria: diagnostico
+    peso: 5
+    condicao: { acao: "diagnostico:has" }
+    feedback: "PA ≥ 140/90 em duas ocasiões e MRPA ≥ 130/80: hipertensão arterial estágio 1. Com 5 fatores de risco (homem, tabagismo, obesidade, pai com infarto precoce e dislipidemia), o risco é alto."
+    ref: dbha-2025
+
+  # --- conduta na 1ª consulta ---
+  - id: orientar-sal
+    tipo: obrigatorio
+    categoria: conduta
+    peso: 3
+    condicao: { acao: "orientar:reduzir-sal", ate_consulta: inicial }
+    feedback: "As medidas não medicamentosas valem para todos com PA ≥ 120/80, desde já: sal abaixo de 5 g por dia."
+    ref: dbha-2025
+    dica: "Ele ainda não tem diagnóstico fechado, mas já tem o que mudar no dia a dia. Você orientou?"
+  - id: orientar-atividade
+    tipo: obrigatorio
+    categoria: conduta
+    peso: 2
+    condicao: { acao: "orientar:atividade-fisica", ate_consulta: inicial }
+    feedback: "Pelo menos 150 min por semana de atividade aeróbica moderada."
+    ref: dbha-2025
+  - id: orientar-dieta-peso
+    tipo: desejavel
+    categoria: conduta
+    peso: 2
+    condicao: { alguma: [{ acao: "orientar:dieta-dash" }, { acao: "orientar:perda-peso" }] }
+    feedback: "Dieta DASH e perda de peso (IMC 31) estão entre as medidas de maior efeito."
+    ref: dbha-2025
+  - id: orientar-cigarro
+    tipo: obrigatorio
+    categoria: conduta
+    peso: 3
+    condicao: { acao: "orientar:cessar-tabagismo", ate_consulta: inicial }
+    feedback: "Aconselhe a parar de fumar em toda consulta e ofereça apoio (grupo da UBS, medicação)."
+    ref: dbha-2025
+  - id: orientar-alcool
+    tipo: desejavel
+    categoria: conduta
+    peso: 1
+    condicao: { acao: "orientar:reduzir-alcool" }
+    feedback: "No máximo 2 doses por dia para homens, sem consumo abusivo no fim de semana."
+    ref: dbha-2025
+  - id: suspender-aine
+    tipo: desejavel
+    categoria: conduta
+    peso: 3
+    condicao: { acao: "orientar:evitar-aine" }
+    feedback: "O diclofenaco frequente pode estar contribuindo para a PA alta. Oriente a evitar e ofereça outra estratégia para a dor."
+    ref: dbha-2025
+  - id: orientar-mrpa
+    tipo: desejavel
+    categoria: conduta
+    peso: 1
+    condicao: { acao: "orientar:medir-pa-casa", ate_consulta: inicial }
+    feedback: "A MRPA só vale com a técnica certa: sentado, 2 medidas de manhã e 2 à noite, por 5 a 7 dias."
+    ref: dbha-2025
+  - id: remedio-antes-de-confirmar
+    tipo: desnecessario
+    categoria: conduta
+    peso: 2
+    condicao:
+      alguma:
+        - { acao: "prescrever:losartana", consulta: inicial }
+        - { acao: "prescrever:enalapril", consulta: inicial }
+        - { acao: "prescrever:captopril", consulta: inicial }
+        - { acao: "prescrever:anlodipino", consulta: inicial }
+        - { acao: "prescrever:hidroclorotiazida", consulta: inicial }
+        - { acao: "prescrever:clortalidona", consulta: inicial }
+        - { acao: "prescrever:atenolol", consulta: inicial }
+    feedback: "Remédio na 1ª consulta, com estágio 1 sem lesão de órgão-alvo e sem confirmação: não é perigoso, mas você perde a chance de saber se ele é hipertenso de verdade (a MRPA saiu com remédio)."
+    ref: dbha-2025
+
+  # --- conduta no retorno ---
+  - id: iniciar-tratamento
+    tipo: obrigatorio
+    categoria: conduta
+    peso: 5
+    condicao:
+      alguma:
+        - { acao: "prescrever:losartana" }
+        - { acao: "prescrever:enalapril" }
+        - { acao: "prescrever:captopril" }
+        - { acao: "prescrever:anlodipino" }
+        - { acao: "prescrever:hidroclorotiazida" }
+        - { acao: "prescrever:clortalidona" }
+    feedback: "HA confirmada (PA ≥ 140/90): o tratamento medicamentoso está indicado, junto com as mudanças de hábito."
+    ref: dbha-2025
+  - id: associacao-dupla
+    tipo: obrigatorio
+    categoria: conduta
+    peso: 8
+    condicao:
+      todas:
+        - { alguma: [{ acao: "prescrever:losartana" }, { acao: "prescrever:enalapril" }, { acao: "prescrever:captopril" }] }
+        - { alguma: [{ acao: "prescrever:anlodipino" }, { acao: "prescrever:hidroclorotiazida" }, { acao: "prescrever:clortalidona" }] }
+    feedback: "Estágio 1 de risco alto: comece com associação de duas classes preferenciais em dose baixa, IECA ou BRA + BCC ou tiazídico (forte, evidência moderada). A monoterapia fica para baixo risco, frágeis e muito idosos."
+    ref: dbha-2025
+    dica: "Para o risco dele, um remédio só costuma bastar?"
+  - id: ieca-com-bra
+    tipo: desnecessario
+    categoria: seguranca
+    peso: 6
+    condicao:
+      todas:
+        - { alguma: [{ acao: "prescrever:enalapril" }, { acao: "prescrever:captopril" }] }
+        - { acao: "prescrever:losartana" }
+    feedback: "IECA + BRA juntos é contraindicado: mais hiperpotassemia e lesão renal, sem benefício."
+    ref: dbha-2025
+  - id: betabloqueador-sem-indicacao
+    tipo: desnecessario
+    categoria: conduta
+    peso: 2
+    condicao: { acao: "prescrever:atenolol" }
+    feedback: "Betabloqueador só com indicação específica (IC, FA, arritmia, doença coronariana…). Ele não tem nenhuma."
+    ref: dbha-2025
+  - id: orientar-adesao
+    tipo: desejavel
+    categoria: conduta
+    peso: 2
+    condicao: { acao: "orientar:adesao" }
+    feedback: "Remédio todo dia, mesmo sem sintomas, e sem parar por conta própria: a adesão é o principal motivo de PA não controlada."
+    ref: dbha-2025
+  - id: sinais-de-alarme
+    tipo: desejavel
+    categoria: conduta
+    peso: 1
+    condicao: { acao: "orientar:sinais-alarme" }
+    feedback: "Ensine quando procurar a urgência: dor no peito, falta de ar, déficit neurológico."
+    ref: dbha-2025
+  - id: seguimento-na-ubs
+    tipo: obrigatorio
+    categoria: conduta
+    peso: 3
+    condicao: { acao: "destino:seguimento-ubs" }
+    feedback: "Seguimento na UBS, com reavaliação a cada 4 semanas até a meta (< 130/80), conferindo a adesão em toda consulta."
+    ref: dbha-2025
+  - id: encaminhar-sem-indicacao
+    tipo: desnecessario
+    categoria: conduta
+    peso: 2
+    condicao: { acao: "destino:encaminhamento-especialidade" }
+    feedback: "HA estágio 1 sem lesão de órgão-alvo e sem suspeita de causa secundária é cuidado da atenção primária; o encaminhamento ocupa uma vaga sem necessidade."
+    ref: dbha-2025
+
+pontos_chave:
+  - "Medida da farmácia ou da triagem não fecha diagnóstico: meça com técnica (repouso, 3 medidas, dois braços) e confirme em outra consulta ou com MRPA/MAPA."
+  - "Todo hipertenso faz a rotina de risco e lesão de órgão-alvo: creatinina e potássio, urina, albuminúria, glicemia, lipídios, ácido úrico e ECG."
+  - "Estágio 1 de risco alto: associação de duas classes preferenciais (IECA ou BRA + BCC ou tiazídico) em dose baixa, meta < 130/80 e retorno em 4 semanas."
+  - "Mudança de hábitos desde a 1ª consulta: sal < 5 g/dia, DASH, 150 min/semana de atividade, peso, cigarro e álcool. E pergunte pelos remédios que sobem a pressão."
+
+caminho_ideal:
+  - { acao: "impressao:estavel", achados: [Obesidade abdominal, Tranquilo e sem desconforto, Cheiro de cigarro] }
+  - perguntar:QP.motivo
+  - perguntar:HDA.pa_medidas_previas
+  - perguntar:ISDA.cefaleia
+  - perguntar:ISDA.dor_toracica
+  - perguntar:AP.doencas
+  - { acao: "perguntar:AP.medicacoes", nota: "Diclofenaco 2 a 3 vezes por semana: anti-inflamatório sobe a PA." }
+  - perguntar:AF.doencas
+  - perguntar:HV.tabagismo
+  - perguntar:HV.etilismo
+  - perguntar:HV.sal
+  - perguntar:HV.atividade_fisica
+  - perguntar:ISDA.ronco
+  - examinar:cardio.pa_bracos
+  - { acao: "examinar:cardio.pa_tecnica", nota: "Média das 2 últimas: 155/97 → estágio 1." }
+  - { acao: "falar:pa.confirmar", nota: "PA alta hoje, mas o diagnóstico precisa de confirmação." }
+  - examinar:geral.antropometria
+  - examinar:cardio.ausculta
+  - examinar:olhos.fundoscopia
+  - pedir-exame:funcao-renal-eletrolitos
+  - pedir-exame:urina-1
+  - pedir-exame:albuminuria
+  - pedir-exame:glicemia-jejum
+  - pedir-exame:hemoglobina-glicada
+  - pedir-exame:perfil-lipidico
+  - pedir-exame:acido-urico
+  - pedir-exame:ecg-12
+  - { acao: "pedir-exame:mrpa", nota: "Confirma a HA sustentada e afasta o avental branco." }
+  - orientar:reduzir-sal
+  - orientar:dieta-dash
+  - orientar:atividade-fisica
+  - orientar:perda-peso
+  - orientar:cessar-tabagismo
+  - orientar:reduzir-alcool
+  - orientar:evitar-aine
+  - orientar:medir-pa-casa
+  - { acao: "agendar:retorno", nota: "Retorno em 4 semanas, com exames e MRPA." }
+  - perguntar:AP.adesao
+  - { acao: "examinar:cardio.pa_tecnica", nota: "2ª ocasião: 147/93. Com a MRPA de 142/91, o diagnóstico está confirmado." }
+  - diagnostico:has
+  - falar:pra-sempre.acolher
+  - { acao: "prescrever:losartana", dose: 50, unidade: mg, via: vo, frequencia: 1x-dia, duracao: continuo }
+  - { acao: "prescrever:anlodipino", dose: 5, unidade: mg, via: vo, frequencia: 1x-dia, duracao: continuo }
+  - orientar:adesao
+  - orientar:sinais-alarme
+  - { acao: "destino:seguimento-ubs", nota: "Reavaliar em 4 semanas até a meta < 130/80." }

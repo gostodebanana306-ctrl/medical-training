@@ -325,7 +325,7 @@
 
 - id: HV.alimentacao
   rotulo: Alimentação
-  exemplos: ["como é sua alimentação", "come muito sal", "come fritura", "come verdura", "dieta"]
+  exemplos: ["como é sua alimentação", "o que você come no dia a dia", "come fritura", "come verdura", "dieta", "como são as refeições"]
   resposta_padrao: "Como de tudo um pouco."
 - id: HV.estresse
   rotulo: Estresse / saúde mental
@@ -344,3 +344,285 @@
   rotulo: Ficou alguma dúvida?
   exemplos: ["tem alguma dúvida", "entendeu tudo", "quer perguntar alguma coisa", "ficou alguma dúvida", "posso explicar de novo"]
   resposta_padrao: "Não, doutor. Entendi."
+
+# --- ciclo 2: hipertensão, risco cardiovascular, hábitos e contexto (UBS) ---
+- id: HDA.pa_medidas_previas
+  rotulo: Medidas de pressão anteriores
+  exemplos: ["já mediu a pressão antes", "como estava a pressão das outras vezes", "já tinha dado pressão alta antes", "costuma medir a pressão", "qual foi a pressão na farmácia", "quanto deu a pressão"]
+  resposta_padrao: "Não costumo medir, não."
+- id: ISDA.epistaxe
+  rotulo: Sangramento pelo nariz
+  exemplos: ["sangra pelo nariz", "teve sangramento nasal", "o nariz sangra", "epistaxe"]
+  resposta_padrao: "Não, nunca sangrou."
+- id: ISDA.nicturia
+  rotulo: Urinar à noite (noctúria)
+  exemplos: ["levanta de noite para urinar", "acorda para fazer xixi", "quantas vezes urina de madrugada", "noctúria"]
+  resposta_padrao: "Levanto uma vez, às vezes."
+- id: ISDA.urina_espuma
+  rotulo: Urina com espuma
+  exemplos: ["a urina faz espuma", "urina espumosa", "xixi com muita espuma", "espuma no vaso"]
+  resposta_padrao: "Nunca reparei espuma."
+- id: ISDA.claudicacao
+  rotulo: Dor nas pernas ao caminhar
+  exemplos: ["dor na perna quando caminha", "a panturrilha dói andando e passa quando para", "precisa parar de andar por dor nas pernas", "claudicação"]
+  resposta_padrao: "Não, ando normal."
+- id: ISDA.disfuncao_eretil
+  rotulo: Disfunção erétil
+  exemplos: ["tem dificuldade de ereção", "problema de ereção", "disfunção erétil", "como está a vida sexual", "impotência"]
+  resposta_padrao: "Não, tudo certo."
+- id: ISDA.ronco
+  rotulo: Ronco
+  exemplos: ["ronca", "ronca muito", "ronca alto de noite", "sua esposa reclama de ronco", "ronco"]
+  resposta_padrao: "Não que me falem."
+- id: ISDA.apneia_testemunhada
+  rotulo: Pausas na respiração durante o sono
+  exemplos: ["para de respirar dormindo", "alguém já viu você parar de respirar de noite", "acorda engasgado", "apneia do sono", "pausas na respiração dormindo"]
+  resposta_padrao: "Nunca me falaram disso."
+- id: ISDA.sonolencia_diurna
+  rotulo: Sonolência durante o dia
+  exemplos: ["sente muito sono de dia", "cochila durante o dia", "dorme no trânsito ou vendo tv", "sonolência diurna", "acorda cansado"]
+  resposta_padrao: "Sono de dia, não."
+- id: ISDA.crises_adrenergicas
+  rotulo: Crises de dor de cabeça, suor e palpitação
+  exemplos: ["tem crises de dor de cabeça com suor e coração acelerado", "crises de suor e palpitação", "episódios de pressão muito alta com tremor", "crise de sudorese"]
+  resposta_padrao: "Não, nunca tive essas crises."
+- id: ISDA.fraqueza_caibras
+  rotulo: Fraqueza muscular ou câimbras
+  exemplos: ["sente fraqueza nos músculos", "tem câimbra", "câimbras frequentes", "fraqueza nas pernas"]
+  resposta_padrao: "Câimbra, não."
+- id: ISDA.ganho_peso
+  rotulo: Ganho de peso
+  exemplos: ["engordou", "ganhou peso nos últimos anos", "aumentou o peso", "está mais pesado", "ganho de peso"]
+  resposta_padrao: "Peso igual."
+- id: ISDA.poliuria_polidipsia
+  rotulo: Muita sede e muito xixi
+  exemplos: ["sente muita sede", "urina muito", "boca seca e muita sede", "está bebendo muita água", "poliúria"]
+  resposta_padrao: "Não, normal."
+- id: ISDA.tireoide
+  rotulo: Sintomas de tireoide
+  exemplos: ["sente muito calor ou frio", "tremor nas mãos", "intestino mudou e emagreceu", "problema de tireoide", "coração acelerado e calorão"]
+  resposta_padrao: "Nada disso."
+- id: ISDA.astenia
+  rotulo: Cansaço
+  exemplos: ["anda cansado", "sente fraqueza no corpo", "falta de energia", "cansaço para tudo", "indisposição"]
+  resposta_padrao: "Cansaço normal do dia a dia."
+- id: ISDA.humor
+  rotulo: Humor (tristeza, ansiedade)
+  exemplos: ["tem se sentido triste", "anda desanimado", "perdeu o prazer nas coisas", "sente angústia", "tem chorado"]
+  resposta_padrao: "Tô bem de cabeça, doutor."
+- id: ISDA.memoria
+  rotulo: Memória
+  exemplos: ["tem esquecido as coisas", "a memória está boa", "esquecimento", "anda confuso"]
+  resposta_padrao: "Memória boa."
+- id: ISDA.dor_articular
+  rotulo: Dor nas articulações ou nas costas
+  exemplos: ["sente dor nas juntas", "dor nas costas", "dor na coluna", "dor no joelho", "dor articular"]
+  resposta_padrao: "Nada que incomode."
+- id: ISDA.pele
+  rotulo: Alterações na pele
+  exemplos: ["tem manchas na pele", "coceira no corpo", "ferida que não cicatriza", "estrias arroxeadas", "lesão na pele"]
+  resposta_padrao: "Pele normal."
+- id: ISDA.intestino
+  rotulo: Hábito intestinal
+  exemplos: ["o intestino funciona bem", "tem prisão de ventre", "evacua todo dia", "fezes com sangue", "constipação"]
+  resposta_padrao: "Intestino normal."
+- id: AP.tireoide
+  rotulo: Doença da tireoide
+  exemplos: ["tem problema de tireoide", "já tratou a tireoide", "hipotireoidismo", "hipertireoidismo"]
+  resposta_padrao: "Não tenho."
+- id: AP.gota
+  rotulo: Gota / ácido úrico
+  exemplos: ["já teve gota", "ácido úrico alto", "crise de gota", "dor forte no dedão do pé"]
+  resposta_padrao: "Nunca tive."
+- id: AP.apneia
+  rotulo: Diagnóstico de apneia do sono
+  exemplos: ["já fez exame do sono", "polissonografia", "tem diagnóstico de apneia", "usa cpap"]
+  resposta_padrao: "Nunca fiz exame do sono."
+- id: AP.anti_inflamatorio
+  rotulo: Uso de anti-inflamatórios
+  exemplos: ["toma anti-inflamatório", "usa diclofenaco ou nimesulida", "toma remédio para dor com frequência", "ibuprofeno", "usa remédio pra dor nas costas"]
+  resposta_padrao: "Não costumo tomar."
+- id: AP.descongestionante
+  rotulo: Descongestionante nasal
+  exemplos: ["usa descongestionante de nariz", "spray nasal", "remédio para desentupir o nariz", "nafazolina", "sorine"]
+  resposta_padrao: "Não uso."
+- id: AP.corticoide
+  rotulo: Uso de corticoide
+  exemplos: ["toma corticoide", "prednisona", "usa bomba de corticoide", "tomou injeção de corticoide"]
+  resposta_padrao: "Não."
+- id: AP.suplementos
+  rotulo: Suplementos, termogênicos ou anabolizantes
+  exemplos: ["toma suplemento", "usa termogênico", "remédio para emagrecer", "anabolizante", "chá ou produto natural"]
+  resposta_padrao: "Não uso nada disso."
+- id: AP.exames_previos
+  rotulo: Exames anteriores
+  exemplos: ["já fez exame de sangue", "fez exames recentemente", "já mediu o colesterol", "quando fez o último exame", "tem exames antigos"]
+  resposta_padrao: "Faz tempo que não faço exame."
+- id: AP.psiquiatrica
+  rotulo: Doença psiquiátrica
+  exemplos: ["já tratou depressão", "tem ansiedade diagnosticada", "faz tratamento psiquiátrico", "toma remédio controlado"]
+  resposta_padrao: "Não."
+- id: AP.hepatica
+  rotulo: Doença do fígado
+  exemplos: ["tem problema no fígado", "hepatite", "cirrose", "gordura no fígado"]
+  resposta_padrao: "Do fígado, não."
+- id: AF.has
+  rotulo: Pressão alta na família
+  exemplos: ["alguém na família tem pressão alta", "seus pais são hipertensos", "sua mãe tem pressão alta", "irmãos com pressão alta"]
+  resposta_padrao: "Não sei dizer."
+- id: AF.diabetes
+  rotulo: Diabetes na família
+  exemplos: ["alguém da família tem diabetes", "seus pais têm açúcar no sangue", "diabetes na família", "sua mãe é diabética"]
+  resposta_padrao: "Que eu saiba, não."
+- id: AF.cardiopatia_precoce
+  rotulo: Doença do coração cedo na família
+  exemplos: ["com que idade seu pai infartou", "alguém infartou novo na família", "morte súbita na família", "parente que morreu do coração jovem"]
+  resposta_padrao: "Não que eu saiba."
+- id: AF.avc
+  rotulo: Derrame (AVC) na família
+  exemplos: ["alguém teve derrame na família", "avc na família", "seu pai teve derrame", "parente com avc"]
+  resposta_padrao: "Não lembro de ninguém."
+- id: AF.renal
+  rotulo: Doença renal na família
+  exemplos: ["alguém da família tem problema nos rins", "parente que faz hemodiálise", "rim policístico na família"]
+  resposta_padrao: "Não."
+- id: AF.cancer
+  rotulo: Câncer na família
+  exemplos: ["alguém teve câncer na família", "câncer na família", "tumor em parente"]
+  resposta_padrao: "Não que eu saiba."
+- id: HV.sal
+  rotulo: Consumo de sal
+  exemplos: ["come muito sal", "põe sal na comida pronta", "usa tempero pronto", "caldo knorr", "gosta de comida salgada", "consumo de sal"]
+  resposta_padrao: "Sal normal, eu acho."
+- id: HV.ultraprocessados
+  rotulo: Comida industrializada e fora de casa
+  exemplos: ["come muita comida pronta", "come na rua", "come embutido salsicha e presunto", "salgadinho e lanche", "come miojo", "comida congelada"]
+  resposta_padrao: "De vez em quando."
+- id: HV.frutas_verduras
+  rotulo: Frutas e verduras
+  exemplos: ["come fruta", "come salada", "quantas frutas come por dia", "come legumes"]
+  resposta_padrao: "Às vezes."
+- id: HV.bebidas_acucaradas
+  rotulo: Refrigerante e doces
+  exemplos: ["toma refrigerante", "come muito doce", "suco de caixinha", "açúcar no café"]
+  resposta_padrao: "De vez em quando."
+- id: HV.cafe
+  rotulo: Café e energéticos
+  exemplos: ["toma muito café", "quantas xícaras de café", "bebe energético", "cafeína"]
+  resposta_padrao: "Umas duas xícaras por dia."
+- id: HV.tabagismo_carga
+  rotulo: Quanto e há quanto tempo fuma
+  exemplos: ["quantos cigarros por dia", "fuma há quanto tempo", "quantos maços", "com que idade começou a fumar", "carga tabágica"]
+  resposta_padrao: "Não fumo."
+- id: HV.parar_fumar
+  rotulo: Vontade de parar de fumar
+  exemplos: ["já tentou parar de fumar", "quer parar de fumar", "pensa em largar o cigarro", "já conseguiu ficar sem fumar"]
+  resposta_padrao: "Não fumo."
+- id: HV.cigarro_eletronico
+  rotulo: Cigarro eletrônico ou narguilé
+  exemplos: ["usa cigarro eletrônico", "vape", "pod", "fuma narguilé"]
+  resposta_padrao: "Não."
+- id: HV.etilismo_quantidade
+  rotulo: Quantidade de álcool
+  exemplos: ["quantas latas de cerveja", "quantas doses por semana", "bebe todo dia", "fica bêbado", "bebe muito no fim de semana"]
+  resposta_padrao: "Pouco, doutor."
+- id: SOC.moradia
+  rotulo: Com quem mora
+  exemplos: ["mora com quem", "quem mora com o senhor", "mora sozinho", "tem família em casa"]
+  resposta_padrao: "Moro com a minha família."
+- id: SOC.trabalho
+  rotulo: Rotina de trabalho
+  exemplos: ["como é seu trabalho", "quantas horas trabalha por dia", "trabalha de noite", "tem folga", "jornada de trabalho"]
+  resposta_padrao: "Trabalho o dia todo."
+- id: SOC.renda
+  rotulo: Renda e condições
+  exemplos: ["como está a situação financeira", "consegue comprar remédio", "a renda dá para as contas", "tem dificuldade com dinheiro"]
+  resposta_padrao: "Dá pra levar."
+- id: SOC.apoio
+  rotulo: Rede de apoio
+  exemplos: ["tem alguém que te ajude", "conta com a família", "tem apoio em casa", "quem cuida do senhor"]
+  resposta_padrao: "Tenho a família."
+- id: SOC.lazer
+  rotulo: Lazer
+  exemplos: ["o que faz no tempo livre", "tem lazer", "o que gosta de fazer", "fim de semana faz o quê"]
+  resposta_padrao: "Fico em casa vendo TV."
+- id: SOC.religiao
+  rotulo: Religião e espiritualidade
+  exemplos: ["tem religião", "frequenta igreja", "espiritualidade", "tem fé"]
+  resposta_padrao: "Sou católico, mas não vou muito à missa."
+- id: COM.entendimento
+  rotulo: O que entende sobre a doença
+  exemplos: ["o que o senhor sabe sobre pressão alta", "o que entende da sua doença", "já ouviu falar dessa doença", "o que acha que causa isso"]
+  resposta_padrao: "Sei pouco, doutor."
+- id: COM.crencas_remedio
+  rotulo: O que pensa sobre tomar remédio
+  exemplos: ["o que acha de tomar remédio", "tem medo de remédio", "toparia tomar remédio todo dia", "acha que remédio vicia"]
+  resposta_padrao: "Se precisar, eu tomo."
+- id: COM.disposicao_mudanca
+  rotulo: Disposição para mudar hábitos
+  exemplos: ["está disposto a mudar a alimentação", "acha que consegue mudar os hábitos", "topa começar a caminhar", "o que acha que consegue mudar"]
+  resposta_padrao: "Posso tentar, doutor."
+- id: GO.anticoncepcional
+  rotulo: Anticoncepcional
+  exemplos: ["usa anticoncepcional", "toma pílula", "método contraceptivo", "injeção para não engravidar"]
+  resposta_padrao: "Não se aplica, doutor."
+- id: GO.pre_eclampsia
+  rotulo: Pressão alta na gravidez
+  exemplos: ["teve pressão alta na gravidez", "pré-eclâmpsia", "eclâmpsia", "teve convulsão na gestação"]
+  resposta_padrao: "Não se aplica, doutor."
+- id: GO.menopausa
+  rotulo: Menopausa
+  exemplos: ["já entrou na menopausa", "ainda menstrua", "parou de menstruar", "calorões da menopausa"]
+  resposta_padrao: "Não se aplica, doutor."
+- id: GO.gestacoes
+  rotulo: Gestações anteriores
+  exemplos: ["quantas gestações teve", "quantos filhos", "teve aborto", "partos normais ou cesárea"]
+  resposta_padrao: "Não se aplica, doutor."
+- id: ID.cor_raca
+  rotulo: Cor / raça autodeclarada
+  exemplos: ["qual a sua cor", "como o senhor se declara, branco pardo ou preto", "raça", "cor da pele"]
+  resposta_padrao: "Pardo, doutor."
+- id: HV.agua
+  rotulo: Ingestão de água
+  exemplos: ["bebe bastante água", "quantos copos de água por dia", "toma água durante o dia"]
+  resposta_padrao: "Bebo pouca água."
+- id: AP.horario_remedios
+  rotulo: Como e quando toma os remédios
+  exemplos: ["em que horário toma o remédio", "como você toma os remédios", "toma de manhã ou de noite", "quem separa os remédios"]
+  resposta_padrao: "Não tomo remédio."
+- id: AP.efeitos_colaterais
+  rotulo: Efeitos colaterais dos remédios
+  exemplos: ["o remédio deu algum efeito ruim", "sentiu tosse ou inchaço com o remédio", "teve reação ao remédio", "efeito colateral"]
+  resposta_padrao: "Nenhum efeito ruim."
+- id: AP.covid
+  rotulo: Covid-19
+  exemplos: ["já teve covid", "pegou covid", "ficou internado com covid", "coronavírus"]
+  resposta_padrao: "Tive uma vez, fraquinho."
+- id: SOC.transporte
+  rotulo: Como chega à unidade
+  exemplos: ["como veio até aqui", "mora longe do posto", "consegue vir às consultas", "transporte"]
+  resposta_padrao: "Venho a pé, é perto."
+- id: SOC.saneamento
+  rotulo: Água e esgoto em casa
+  exemplos: ["tem água encanada", "tem esgoto em casa", "saneamento", "a água de casa é tratada"]
+  resposta_padrao: "Tem água e esgoto, sim."
+- id: SOC.animais
+  rotulo: Animais em casa
+  exemplos: ["tem animais em casa", "tem cachorro ou gato", "cria algum bicho", "tem passarinho"]
+  resposta_padrao: "Tenho um cachorro."
+- id: SOC.exposicao_ocupacional
+  rotulo: Exposição no trabalho
+  exemplos: ["trabalha com poeira", "mexe com produto químico", "exposição no trabalho", "usa equipamento de proteção"]
+  resposta_padrao: "Nada disso."
+- id: ISDA.pes
+  rotulo: Feridas ou alterações nos pés
+  exemplos: ["tem ferida no pé", "machucado nos pés que demora a sarar", "calos nos pés", "unha encravada"]
+  resposta_padrao: "Pés bons."
+- id: ISDA.formigamento
+  rotulo: Formigamento ou dormência
+  exemplos: ["sente formigamento nos pés", "dormência nas mãos", "queimação nos pés", "perdeu sensibilidade"]
+  resposta_padrao: "Formigamento, não."
+- id: ISDA.audicao
+  rotulo: Audição e zumbido
+  exemplos: ["está ouvindo bem", "tem zumbido no ouvido", "ouve um chiado", "perdeu audição"]
+  resposta_padrao: "Ouço bem."

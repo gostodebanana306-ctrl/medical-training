@@ -10,9 +10,10 @@ import exameFisico from '../../conteudo/catalogos/exame-fisico.yaml'
 import medicamentos from '../../conteudo/catalogos/medicamentos.yaml'
 import procedimentos from '../../conteudo/catalogos/procedimentos.yaml'
 import diagnosticos from '../../conteudo/catalogos/diagnosticos.yaml'
+import orientacoes from '../../conteudo/catalogos/orientacoes.yaml'
 
 const casos = import.meta.glob<unknown>('/conteudo/casos/**/*.yaml', { eager: true, import: 'default' })
 
 export function carregarConteudo(): ResultadoValidacao {
-  return validarConteudo({ ontologia, exames, exameFisico, medicamentos, procedimentos, diagnosticos, casos })
+  return validarConteudo({ ontologia, exames, exameFisico, medicamentos, procedimentos, diagnosticos, orientacoes, casos })
 }

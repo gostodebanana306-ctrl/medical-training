@@ -11,6 +11,7 @@ export const NOME_DESTINO: Record<(typeof DESTINOS)[number], string> = {
   hemodinamica: 'Hemodinâmica',
   'centro-cirurgico': 'Centro cirúrgico',
   'encaminhamento-especialidade': 'Encaminhar ao especialista',
+  'seguimento-ubs': 'Seguimento na UBS',
 }
 
 export const NOME_VIA: Record<string, string> = {

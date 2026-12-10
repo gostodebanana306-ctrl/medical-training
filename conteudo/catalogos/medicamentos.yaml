@@ -89,3 +89,62 @@
   doses:
     - { indicacao: "Dor anginosa refratária ao nitrato, a cada 5 a 15 min", via: iv, min: 2, max: 4, unidade: mg, ref: ms-sca }
   disponivel: { ubs: false, upa: true, sala-vermelha: true }
+
+# --- anti-hipertensivos orais (ficha: evidencias/has.md, H8) ---
+# Receita para casa: min/max por tomada; diaria_min/diaria_max = dose × tomadas por dia.
+- id: losartana
+  nome: Losartana
+  sinonimos: [losartana potássica, bra, cozaar]
+  vias: [vo]
+  apresentacoes: ["Comprimido 50 mg"]
+  doses:
+    - { indicacao: "Hipertensão arterial", via: vo, min: 25, max: 100, unidade: mg, diaria_min: 50, diaria_max: 100, frequencias: [1x-dia, 2x-dia], uso_continuo: true, ref: dbha-2025 }
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }
+- id: enalapril
+  nome: Enalapril
+  sinonimos: [maleato de enalapril, ieca, renitec]
+  vias: [vo]
+  apresentacoes: ["Comprimido 5 mg", "Comprimido 10 mg", "Comprimido 20 mg"]
+  doses:
+    - { indicacao: "Hipertensão arterial", via: vo, min: 5, max: 40, unidade: mg, diaria_min: 5, diaria_max: 40, frequencias: [1x-dia, 2x-dia], uso_continuo: true, ref: dbha-2025 }
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }
+- id: captopril
+  nome: Captopril
+  sinonimos: [ieca, capoten]
+  vias: [vo, sl]
+  apresentacoes: ["Comprimido 25 mg"]
+  doses:
+    - { indicacao: "Hipertensão arterial (uso crônico)", via: vo, min: 12.5, max: 50, unidade: mg, diaria_min: 25, diaria_max: 150, frequencias: [2x-dia, 3x-dia], uso_continuo: true, ref: dbha-2025 }
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }
+- id: anlodipino
+  nome: Anlodipino
+  sinonimos: [anlodipina, besilato de anlodipino, bcc, norvasc]
+  vias: [vo]
+  apresentacoes: ["Comprimido 5 mg", "Comprimido 10 mg"]
+  doses:
+    - { indicacao: "Hipertensão arterial", via: vo, min: 2.5, max: 10, unidade: mg, diaria_min: 2.5, diaria_max: 10, frequencias: [1x-dia], uso_continuo: true, ref: dbha-2025 }
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }
+- id: hidroclorotiazida
+  nome: Hidroclorotiazida
+  sinonimos: [hctz, tiazídico, diurético]
+  vias: [vo]
+  apresentacoes: ["Comprimido 12,5 mg", "Comprimido 25 mg"]
+  doses:
+    - { indicacao: "Hipertensão arterial", via: vo, min: 12.5, max: 50, unidade: mg, diaria_min: 12.5, diaria_max: 50, frequencias: [1x-dia], uso_continuo: true, ref: dbha-2025 }
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }
+- id: clortalidona
+  nome: Clortalidona
+  sinonimos: [tiazídico, diurético]
+  vias: [vo]
+  apresentacoes: ["Comprimido 12,5 mg", "Comprimido 25 mg"]
+  doses:
+    - { indicacao: "Hipertensão arterial", via: vo, min: 12.5, max: 25, unidade: mg, diaria_min: 12.5, diaria_max: 25, frequencias: [1x-dia], uso_continuo: true, ref: dbha-2025 }
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }
+- id: atenolol
+  nome: Atenolol
+  sinonimos: [betabloqueador, bb]
+  vias: [vo]
+  apresentacoes: ["Comprimido 25 mg", "Comprimido 50 mg", "Comprimido 100 mg"]
+  doses:
+    - { indicacao: "Hipertensão com indicação específica de betabloqueador", via: vo, min: 25, max: 100, unidade: mg, diaria_min: 50, diaria_max: 100, frequencias: [1x-dia, 2x-dia], uso_continuo: true, ref: dbha-2025 }
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }

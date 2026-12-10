@@ -14,5 +14,13 @@
 - { id: neuro.glasgow, sistema: Neurológico, nome: Escala de coma de Glasgow, achado_normal: "Glasgow 15 (O4 V5 M6)." }
 - { id: neuro.pupilas, sistema: Neurológico, nome: Pupilas, achado_normal: "Pupilas isocóricas e fotorreagentes." }
 - { id: ext.edema, sistema: Extremidades, nome: Pesquisa de edema, achado_normal: "Sem edema de membros inferiores." }
-- { id: cardio.pa_bracos, sistema: Cardiovascular, nome: PA nos dois braços, achado_normal: "PA simétrica nos dois membros superiores (diferença < 20 mmHg)." }
+- { id: cardio.pa_bracos, sistema: Cardiovascular, nome: PA nos dois braços, achado_normal: "PA semelhante nos dois membros superiores (diferença < 15 mmHg)." }
 - { id: resp.crepitacoes, sistema: Respiratório, nome: Pesquisa de crepitações (Killip), achado_normal: "Sem estertores crepitantes (Killip I)." }
+- { id: cardio.pa_tecnica, sistema: Cardiovascular, nome: "PA com técnica (repouso, 3 medidas)", achado_normal: "Após 5 min de repouso sentado, 3 medidas com 1 min de intervalo: PA normal (média das 2 últimas < 120/80 mmHg)." }
+- { id: cardio.pa_ortostatica, sistema: Cardiovascular, nome: PA deitado e em pé (ortostática), achado_normal: "Sem queda da PA ao ficar em pé (queda < 20/10 mmHg em 1 e 3 min)." }
+- { id: geral.antropometria, sistema: Geral, nome: "Peso, altura, IMC e cintura", achado_normal: "IMC normal (18,5–24,9 kg/m²) e circunferência da cintura dentro do esperado." }
+- { id: pescoco.carotidas, sistema: Cabeça e pescoço, nome: Palpação e ausculta das carótidas, achado_normal: "Pulsos carotídeos simétricos, sem sopros." }
+- { id: pescoco.tireoide, sistema: Cabeça e pescoço, nome: Palpação da tireoide, achado_normal: "Tireoide de volume normal, sem nódulos palpáveis." }
+- { id: olhos.fundoscopia, sistema: Cabeça e pescoço, nome: Fundo de olho (oftalmoscopia), achado_normal: "Papilas nítidas, sem estreitamento arteriolar, cruzamentos patológicos, hemorragias ou exsudatos." }
+- { id: abd.sopro_renal, sistema: Abdome, nome: Ausculta de sopro abdominal (artérias renais), achado_normal: "Sem sopros abdominais." }
+- { id: cardio.ictus, sistema: Cardiovascular, nome: Palpação do ictus cordis, achado_normal: "Ictus no 5º espaço intercostal, na linha hemiclavicular esquerda, 1 polpa digital." }

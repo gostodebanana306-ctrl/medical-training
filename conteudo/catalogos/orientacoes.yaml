@@ -1,0 +1,44 @@
+# Catálogo de orientações ao paciente: medidas não medicamentosas, uso de remédios e sinais de alarme.
+# `fala` é o resumo do que o médico diz; o caso pode definir como o paciente reage (campo `orientacoes`).
+
+# --- hipertensão e risco cardiovascular (ficha: evidencias/has.md) ---
+- id: reduzir-sal
+  nome: Reduzir o sal
+  sinonimos: [sal, sódio, dieta hipossódica, tempero pronto]
+  fala: "Vamos diminuir o sal: no máximo uma colher de chá por dia (5 g), somando tudo. Evite tempero pronto, caldo em cubo, embutidos, enlatados e salgadinhos."
+- id: dieta-dash
+  nome: Alimentação tipo DASH
+  sinonimos: [dash, dieta, alimentação saudável, frutas e verduras, potássio]
+  fala: "Coma mais frutas, verduras, legumes, feijão e grãos, e laticínios magros; menos gordura, fritura e doce. Esse jeito de comer baixa a pressão."
+- id: atividade-fisica
+  nome: Atividade física regular
+  sinonimos: [exercício, caminhada, atividade física, sedentarismo]
+  fala: "Atividade física aeróbica moderada, como caminhada rápida: pelo menos 150 minutos por semana, por exemplo 30 minutos em 5 dias."
+- id: perda-peso
+  nome: Perder peso
+  sinonimos: [emagrecer, peso, obesidade, imc]
+  fala: "Perder peso aos poucos ajuda muito a pressão. Cada quilo a menos conta; a meta é chegar a um IMC abaixo de 25."
+- id: cessar-tabagismo
+  nome: Parar de fumar (com apoio)
+  sinonimos: [cigarro, tabagismo, fumar, parar de fumar]
+  fala: "Parar de fumar é a medida que mais protege o seu coração. A UBS tem grupo de apoio e, se precisar, remédio para ajudar. Quer tentar?"
+- id: reduzir-alcool
+  nome: Diminuir o álcool
+  sinonimos: [álcool, bebida, cerveja, etilismo]
+  fala: "Se for beber, no máximo 2 doses por dia para homem (1 para mulher), e nada de beber muito de uma vez no fim de semana."
+- id: evitar-aine
+  nome: Evitar anti-inflamatórios
+  sinonimos: [anti-inflamatório, diclofenaco, nimesulida, ibuprofeno, aine]
+  fala: "Evite anti-inflamatório (diclofenaco, nimesulida, ibuprofeno) por conta própria: ele sobe a pressão e pode fazer mal ao rim. Para dor, conversamos sobre outra opção."
+- id: medir-pa-casa
+  nome: Como medir a pressão em casa (MRPA)
+  sinonimos: [mrpa, medir em casa, aparelho de pressão, monitorização residencial]
+  fala: "Para as medidas em casa: aparelho de braço, sentado e descansado há 5 minutos, 2 medidas de manhã e 2 à noite, por 5 a 7 dias. Anote tudo e traga no retorno."
+- id: adesao
+  nome: Tomar o remédio todo dia
+  sinonimos: [adesão, tomar remédio, não parar o remédio]
+  fala: "O remédio é para tomar todo dia, no mesmo horário, mesmo sem sentir nada. Não pare por conta própria; se tiver algum efeito ruim, volte para conversarmos."
+- id: sinais-alarme
+  nome: Sinais de alarme (quando procurar atendimento)
+  sinonimos: [sinais de alarme, quando voltar, emergência]
+  fala: "Procure atendimento na hora se tiver dor no peito, falta de ar, fraqueza ou formigamento de um lado do corpo, boca torta ou fala enrolada, ou pressão muito alta (180 por 110) passando mal."

@@ -44,6 +44,7 @@ export const DESTINOS = [
   'hemodinamica',
   'centro-cirurgico',
   'encaminhamento-especialidade',
+  'seguimento-ubs',
 ] as const
 
 /** Tipos de ação que o usuário pode fazer; cada ação é escrita "tipo:alvo". */
@@ -56,6 +57,9 @@ export const TIPOS_ACAO = [
   'diagnostico', // alvo: id do catálogo de diagnósticos
   'destino', // alvo: um dos DESTINOS
   'impressao', // alvo: uma das IMPRESSOES
+  'orientar', // alvo: id do catálogo de orientações (medidas não medicamentosas, sinais de alarme)
+  'falar', // alvo: "momento.opcao" — escolha de fala num momento de comunicação do caso
+  'agendar', // alvo: id da próxima consulta do caso (encerra a atual e pula para o retorno)
 ] as const
 export type TipoAcao = (typeof TIPOS_ACAO)[number]
 
@@ -107,6 +111,19 @@ export const ManobraSchema = z.strictObject({
 
 export const UNIDADES_DOSE = ['mg', 'mcg', 'g', 'UI', 'mL', 'mg/kg', 'mcg/kg', 'mcg/kg/min', 'puffs', 'gotas'] as const
 export const VIAS = ['vo', 'sl', 'iv', 'im', 'sc', 'inalatoria', 'nasal', 'retal', 'topica'] as const
+/** Frequências de uma receita para casa. */
+export const FREQUENCIAS = ['1x-dia', '2x-dia', '3x-dia', '4x-dia', '6x-dia', 'se-necessario', 'dose-unica'] as const
+export type Frequencia = (typeof FREQUENCIAS)[number]
+/** Tomadas por dia de cada frequência (para conferir a dose diária); "se necessário" não tem dose diária fixa. */
+export const TOMADAS_DIA: Record<Frequencia, number | undefined> = {
+  '1x-dia': 1,
+  '2x-dia': 2,
+  '3x-dia': 3,
+  '4x-dia': 4,
+  '6x-dia': 6,
+  'se-necessario': undefined,
+  'dose-unica': 1,
+}
 
 export const MedicamentoSchema = z.strictObject({
   id: slug,
@@ -129,6 +146,12 @@ export const MedicamentoSchema = z.strictObject({
         idade_max: z.number().int().positive().optional(),
         peso_min: z.number().nonnegative().optional(),
         peso_max: z.number().positive().optional(),
+        /** Receita para casa: frequências aceitas e faixa da dose diária (dose × tomadas). */
+        frequencias: z.array(z.enum(FREQUENCIAS)).optional(),
+        diaria_min: z.number().positive().optional(),
+        diaria_max: z.number().positive().optional(),
+        /** Remédio de uso contínuo: receita com duração em dias fica fora do esperado. */
+        uso_continuo: z.boolean().optional(),
         ref: z.string(),
       }),
     )
@@ -143,6 +166,15 @@ export const ProcedimentoSchema = z.strictObject({
   disponivel: disponibilidade,
 })
 
+/** Orientações ao paciente (medidas não medicamentosas, sinais de alarme): o que o médico fala, resumido. */
+export const OrientacaoSchema = z.strictObject({
+  id: slug,
+  nome: z.string().min(1),
+  fala: z.string().min(10),
+  sinonimos: z.array(z.string()).default([]),
+})
+export type Orientacao = z.infer<typeof OrientacaoSchema>
+
 export const DiagnosticoSchema = z.strictObject({
   id: slug,
   nome: z.string().min(1),
@@ -153,14 +185,22 @@ export const DiagnosticoSchema = z.strictObject({
 // ---------------------------------------------------------------- caso
 
 export type Condicao =
-  | { acao: string; ate_minuto?: number }
+  | {
+      acao: string
+      /** Prazo: depois dele o item vale metade. */
+      ate_minuto?: number
+      /** Prazo em consultas: feito numa consulta posterior a esta, vale metade. */
+      ate_consulta?: string
+      /** Só conta se feito nesta consulta. */
+      consulta?: string
+    }
   | { todas: Condicao[] }
   | { alguma: Condicao[] }
   | { nao: Condicao }
 
 export const CondicaoSchema: z.ZodType<Condicao> = z.lazy(() =>
   z.union([
-    z.strictObject({ acao, ate_minuto: z.number().int().positive().optional() }),
+    z.strictObject({ acao, ate_minuto: z.number().int().positive().optional(), ate_consulta: slug.optional(), consulta: slug.optional() }),
     z.strictObject({ todas: z.array(CondicaoSchema).min(2) }),
     z.strictObject({ alguma: z.array(CondicaoSchema).min(2) }),
     z.strictObject({ nao: CondicaoSchema }),
@@ -181,16 +221,27 @@ export const SinaisSchema = z.strictObject({
 })
 export type Sinais = z.infer<typeof SinaisSchema>
 
+/**
+ * Quando algo do caso acontece (evento ou momento de fala).
+ * O minuto conta do início da consulta (`consulta`, padrão: a primeira); com
+ * `apos`, conta daquela ação (se ela foi numa consulta anterior, vale o início desta).
+ */
+export const GatilhoSchema = z.strictObject({
+  minuto: z.number().int().nonnegative(),
+  /** Ação que dispara (ex.: resposta a um remédio). */
+  apos: acao.optional(),
+  /** Só acontece se esta condição estiver cumprida na hora. */
+  se: CondicaoSchema.optional(),
+  /** NÃO acontece se esta condição já tiver sido cumprida. */
+  a_menos_que: CondicaoSchema.optional(),
+  /** Consulta em que acontece (casos com retorno). */
+  consulta: slug.optional(),
+})
+export type Gatilho = z.infer<typeof GatilhoSchema>
+
 export const EventoSchema = z.strictObject({
   id: slug,
-  quando: z.strictObject({
-    /** Minuto do caso em que o evento acontece; com `apos`, minutos depois daquela ação. */
-    minuto: z.number().int().nonnegative(),
-    /** Ação que dispara o evento (ex.: resposta a um remédio). Sem ela, o minuto conta da chegada. */
-    apos: acao.optional(),
-    /** O evento NÃO acontece se esta condição já tiver sido cumprida. */
-    a_menos_que: CondicaoSchema.optional(),
-  }),
+  quando: GatilhoSchema,
   sinais: SinaisSchema.partial().optional(),
   fala: z.strictObject({ personagem: z.string(), texto: z.string() }).optional(),
   /** A partir do evento, estas respostas, achados e resultados substituem os do caso. */
@@ -199,6 +250,48 @@ export const EventoSchema = z.strictObject({
   exames: z.record(slug, z.string().min(1)).optional(),
 })
 export type Evento = z.infer<typeof EventoSchema>
+
+/**
+ * Momento de comunicação: o paciente diz algo e o usuário escolhe como responder.
+ * Cada momento vale `peso` pontos em "comunicação", multiplicados pela `nota` da opção.
+ */
+export const MomentoFalaSchema = z.strictObject({
+  id: slug,
+  quando: GatilhoSchema,
+  personagem: z.string().default('paciente'),
+  texto: z.string().min(5),
+  peso: z.number().int().min(1).max(20),
+  ref: z.string(),
+  opcoes: z
+    .array(
+      z.strictObject({
+        id: slug,
+        /** O que o médico diz. */
+        texto: z.string().min(5),
+        /** Como o paciente reage. */
+        resposta: z.string().min(2),
+        /** 0 a 1: fração do peso que esta resposta vale. */
+        nota: z.number().min(0).max(1),
+        /** Comentário da preceptora no debriefing. */
+        feedback: z.string().min(10),
+      }),
+    )
+    .min(2)
+    .max(4),
+})
+export type MomentoFala = z.infer<typeof MomentoFalaSchema>
+
+/** Consulta de um caso com retorno. A primeira tem dias = 0; as outras, dias depois da anterior. */
+export const ConsultaSchema = z.strictObject({
+  id: slug,
+  rotulo: z.string().min(1),
+  dias: z.number().int().nonnegative(),
+  /** Primeira fala do paciente ao entrar (nas consultas depois da primeira). */
+  fala_abertura: z.string().optional(),
+  /** Anotações da triagem de enfermagem que aparecem na ficha (ex.: "PA 162/100 mmHg (1 medida, ao chegar)"). */
+  triagem: z.array(z.string()).default([]),
+})
+export type Consulta = z.infer<typeof ConsultaSchema>
 
 export const ItemRubricaSchema = z.strictObject({
   id: slug,
@@ -225,6 +318,9 @@ export const PassoIdealSchema = z.union([
     dose: z.number().positive().optional(),
     unidade: z.enum(UNIDADES_DOSE).optional(),
     via: z.enum(VIAS).optional(),
+    frequencia: z.enum(FREQUENCIAS).optional(),
+    /** Dias de tratamento, ou "continuo". */
+    duracao: z.union([z.number().int().positive(), z.literal('continuo')]).optional(),
     achados: z.array(z.string()).optional(),
     nota: z.string().optional(),
   }),
@@ -281,6 +377,12 @@ export const CasoSchema = z.strictObject({
   exames: z.record(slug, z.strictObject({ resultado: z.string().min(1), tempo_min: z.number().int().nonnegative().optional() })).default({}),
   estado_inicial: SinaisSchema,
   eventos: z.array(EventoSchema).default([]),
+  /** Casos com retorno: a lista de consultas, na ordem (mínimo 2). */
+  consultas: z.array(ConsultaSchema).min(2).optional(),
+  /** Como o paciente reage a cada orientação (id do catálogo → fala); sem ela, uma resposta genérica. */
+  orientacoes: z.record(slug, z.string().min(2)).default({}),
+  /** Momentos de comunicação com escolha de fala. */
+  falas: z.array(MomentoFalaSchema).default([]),
   diagnostico: z.strictObject({ principal: slug, diferenciais: z.array(slug).default([]) }),
   rubrica: z.array(ItemRubricaSchema).min(1),
   /** Sequência que tira 100: o jogador robô joga e o debriefing mostra. Obrigatório fora dos exemplos. */

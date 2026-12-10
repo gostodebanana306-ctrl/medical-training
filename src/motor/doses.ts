@@ -2,9 +2,10 @@
  * Conferência de dose contra as faixas do catálogo de medicamentos.
  * As faixas vêm das fichas de evidências (pasta /evidencias) e passam por revisão médica.
  */
-import type { Medicamento } from './esquemas'
+import { TOMADAS_DIA, type Frequencia, type Medicamento } from './esquemas'
 
-export type Prescricao = { dose: number; unidade: string; via: string }
+/** Dose, unidade e via; numa receita para casa, também frequência e duração (dias ou "continuo"). */
+export type Prescricao = { dose: number; unidade: string; via: string; frequencia?: Frequencia; duracao?: number | 'continuo' }
 export type Paciente = { idade: number; peso_kg?: number }
 
 export type ConferenciaDose =
@@ -34,7 +35,25 @@ function numero(n: number): string {
   return n.toLocaleString('pt-BR', { maximumFractionDigits: 2 })
 }
 
+export const NOME_FREQUENCIA: Record<Frequencia, string> = {
+  '1x-dia': '1x ao dia',
+  '2x-dia': '2x ao dia (12/12 h)',
+  '3x-dia': '3x ao dia (8/8 h)',
+  '4x-dia': '4x ao dia (6/6 h)',
+  '6x-dia': '6x ao dia (4/4 h)',
+  'se-necessario': 'se necessário',
+  'dose-unica': 'dose única',
+}
+
 export function descreverFaixa(f: Faixa, p: Paciente): string {
+  if (f.diaria_min !== undefined || f.diaria_max !== undefined || f.frequencias) {
+    const diaria =
+      f.diaria_min !== undefined && f.diaria_max !== undefined
+        ? `${numero(f.diaria_min)} a ${numero(f.diaria_max)} ${f.unidade}/dia`
+        : `${numero(f.min)} a ${numero(f.max)} ${f.unidade} por tomada`
+    const freq = f.frequencias ? `, ${f.frequencias.map((x) => NOME_FREQUENCIA[x]).join(' ou ')}` : ''
+    return `${diaria} ${f.via.toUpperCase()}${freq}${f.uso_continuo ? ', uso contínuo' : ''} — ${f.indicacao}`
+  }
   const faixa = f.min === f.max ? numero(f.min) : `${numero(f.min)} a ${numero(f.max)}`
   const porPeso = f.unidade.endsWith('/kg') && p.peso_kg !== undefined
   const total = porPeso
@@ -43,7 +62,22 @@ export function descreverFaixa(f: Faixa, p: Paciente): string {
   return `${faixa} ${f.unidade} ${f.via.toUpperCase()}${total} — ${f.indicacao}`
 }
 
+/** Frequência, dose diária e duração de uma receita (só confere o que a faixa e a receita informam). */
+function receitaCerta(f: Faixa, rx: Prescricao): boolean {
+  if (!rx.frequencia) return true
+  if (f.frequencias && !f.frequencias.includes(rx.frequencia)) return false
+  const tomadas = TOMADAS_DIA[rx.frequencia]
+  if (tomadas !== undefined && rx.unidade === f.unidade) {
+    const diaria = rx.dose * tomadas
+    if (f.diaria_min !== undefined && diaria < f.diaria_min - 1e-9) return false
+    if (f.diaria_max !== undefined && diaria > f.diaria_max + 1e-9) return false
+  }
+  if (f.uso_continuo && rx.duracao !== undefined && rx.duracao !== 'continuo') return false
+  return true
+}
+
 function dentro(f: Faixa, rx: Prescricao, p: Paciente): boolean {
+  if (!receitaCerta(f, rx)) return false
   if (rx.unidade === f.unidade) return rx.dose >= f.min - 1e-9 && rx.dose <= f.max + 1e-9
   // faixa em X/kg e prescrição no total (X): converte pelo peso
   if (f.unidade === `${rx.unidade}/kg` && p.peso_kg) {

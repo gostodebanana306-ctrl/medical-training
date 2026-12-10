@@ -4,7 +4,7 @@
  * O debriefing da preceptora é montado a partir daqui.
  */
 import type { Condicao, ItemRubrica } from './esquemas'
-import { cumpre, nomeDoAlvo, separar, type Contexto, type Estado, type Registro } from './simulacao'
+import { cumpre, consultasDo, descreverReceita, duracaoTotal, nomeDoAlvo, opcaoDeFala, separar, type Contexto, type Estado, type Registro } from './simulacao'
 
 export type StatusItem =
   /** obrigatório/desejável feito dentro do prazo */
@@ -20,6 +20,19 @@ export type StatusItem =
 export type ItemAvaliado = { item: ItemRubrica; status: StatusItem; pontos: number }
 
 export type AlertaDose = { minuto: number; medicamento: string; dada: string; problema: string }
+
+type OpcaoAvaliada = { texto: string; feedback: string; nota: number }
+
+/** Um momento de comunicação: o que o paciente disse, o que você respondeu e a melhor resposta. */
+export type FalaAvaliada = {
+  id: string
+  texto: string
+  peso: number
+  pontos: number
+  /** Ausente se o momento não aconteceu ou ficou sem resposta. */
+  escolhida?: OpcaoAvaliada
+  melhor: OpcaoAvaliada
+}
 
 export type Avaliacao = {
   nota: number
@@ -43,6 +56,8 @@ export type Avaliacao = {
   categorias: { categoria: ItemRubrica['categoria']; obtidos: number; possiveis: number }[]
   /** Metas de tempo (itens com `marco`): meta em minutos e quando o usuário cumpriu. */
   marcos: { rotulo: string; meta?: number; minuto?: number }[]
+  /** Momentos de comunicação com escolha de fala. */
+  falas: FalaAvaliada[]
 }
 
 /** Pontos descontados por prescrição com dose ou via inadequada. */
@@ -55,14 +70,30 @@ export const TETO_COM_ERRO_CRITICO = 40
 export function avaliar(estado: Estado, ctx: Contexto): Avaliacao {
   const { caso } = ctx
   const reg = estado.registros
+  const consultas = consultasDo(caso)
 
   const itens: ItemAvaliado[] = caso.rubrica.map((item) => {
-    const feito = cumpre(item.condicao, reg)
+    const feito = cumpre(item.condicao, reg, { consultas })
     if (item.tipo === 'desnecessario') return { item, status: feito ? 'cometido' : 'evitado', pontos: feito ? -item.peso : 0 }
     if (item.tipo === 'erro-critico') return { item, status: feito ? 'cometido' : 'evitado', pontos: 0 }
     if (feito) return { item, status: 'cumprido', pontos: item.peso }
-    if (cumpre(item.condicao, reg, { ignorarPrazo: true })) return { item, status: 'atrasado', pontos: item.peso / 2 }
+    if (cumpre(item.condicao, reg, { ignorarPrazo: true, consultas })) return { item, status: 'atrasado', pontos: item.peso / 2 }
     return { item, status: 'nao-cumprido', pontos: 0 }
+  })
+
+  const falas: FalaAvaliada[] = caso.falas.map((f) => {
+    const r = reg.find((x) => x.acao.startsWith(`falar:${f.id}.`))
+    const escolhida = r ? opcaoDeFala(r.acao, caso).opcao : undefined
+    const melhor = [...f.opcoes].sort((a, b) => b.nota - a.nota)[0]
+    const resumo = (o: typeof melhor): OpcaoAvaliada => ({ texto: o.texto, feedback: o.feedback, nota: o.nota })
+    return {
+      id: f.id,
+      texto: f.texto,
+      peso: f.peso,
+      pontos: escolhida ? f.peso * escolhida.nota : 0,
+      escolhida: escolhida ? resumo(escolhida) : undefined,
+      melhor: resumo(melhor),
+    }
   })
 
   const doses: AlertaDose[] = reg.flatMap((r) => {
@@ -73,14 +104,15 @@ export function avaliar(estado: Estado, ctx: Contexto): Avaliacao {
       {
         minuto: r.minuto,
         medicamento: nomeDoAlvo(r.acao, ctx),
-        dada: `${rx.dose.toLocaleString('pt-BR')} ${rx.unidade} ${rx.via.toUpperCase()}`,
+        dada: descreverReceita('', rx).trim(),
         problema: c.esperado,
       },
     ]
   })
 
-  const pontosPossiveis = caso.rubrica.filter((i) => i.tipo === 'obrigatorio' || i.tipo === 'desejavel').reduce((s, i) => s + i.peso, 0)
-  const positivos = itens.filter((i) => i.pontos > 0).reduce((s, i) => s + i.pontos, 0)
+  const pontosPossiveis =
+    caso.rubrica.filter((i) => i.tipo === 'obrigatorio' || i.tipo === 'desejavel').reduce((s, i) => s + i.peso, 0) + falas.reduce((s, f) => s + f.peso, 0)
+  const positivos = itens.filter((i) => i.pontos > 0).reduce((s, i) => s + i.pontos, 0) + falas.reduce((s, f) => s + f.pontos, 0)
   const penalidades =
     -itens.filter((i) => i.pontos < 0).reduce((s, i) => s + i.pontos, 0) + doses.length * PENALIDADE_DOSE + estado.dicasUsadas * PENALIDADE_DICA
   const errosCriticos = itens.filter((i) => i.item.tipo === 'erro-critico' && i.status === 'cometido')
@@ -110,16 +142,17 @@ export function avaliar(estado: Estado, ctx: Contexto): Avaliacao {
       distratoresMarcados: distratores.filter((d) => marcados.includes(d)),
     },
     diagnostico: { dados, principal: caso.diagnostico.principal, acertou: dados.includes(caso.diagnostico.principal) },
-    duracaoMin: estado.minuto,
+    duracaoMin: duracaoTotal(estado, ctx),
     dicasUsadas: estado.dicasUsadas,
-    categorias: porCategoria(itens),
+    categorias: porCategoria(itens, falas),
     marcos: caso.rubrica
       .filter((i) => i.marco)
       .map((i) => ({ rotulo: i.marco!, meta: prazo(i.condicao), minuto: quandoCumpriu(i.condicao, reg) })),
+    falas,
   }
 }
 
-function porCategoria(itens: ItemAvaliado[]): Avaliacao['categorias'] {
+function porCategoria(itens: ItemAvaliado[], falas: FalaAvaliada[]): Avaliacao['categorias'] {
   const mapa = new Map<ItemRubrica['categoria'], { obtidos: number; possiveis: number }>()
   for (const i of itens) {
     if (i.item.tipo !== 'obrigatorio' && i.item.tipo !== 'desejavel') continue
@@ -127,6 +160,14 @@ function porCategoria(itens: ItemAvaliado[]): Avaliacao['categorias'] {
     c.obtidos += i.pontos
     c.possiveis += i.item.peso
     mapa.set(i.item.categoria, c)
+  }
+  if (falas.length) {
+    const c = mapa.get('comunicacao') ?? { obtidos: 0, possiveis: 0 }
+    for (const f of falas) {
+      c.obtidos += f.pontos
+      c.possiveis += f.peso
+    }
+    mapa.set('comunicacao', c)
   }
   return [...mapa].map(([categoria, v]) => ({ categoria, ...v }))
 }

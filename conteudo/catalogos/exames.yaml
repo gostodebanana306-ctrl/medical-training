@@ -67,3 +67,68 @@
   disponivel: { ubs: true, upa: true, sala-vermelha: true }
   tempo_min: { ubs: 10080, upa: 90, sala-vermelha: 60 }
   resultado_normal: "Ureia 32 · creatinina 0,9 · Na 139 · K 4,2"
+
+# --- avaliação do hipertenso (ficha: evidencias/has.md, Quadro 4.3) ---
+- id: albuminuria
+  nome: Relação albumina/creatinina urinária (RAC)
+  sinonimos: [albuminúria, microalbuminúria, rac, relação albumina creatinina, proteinúria]
+  categoria: laboratorio
+  disponivel: { ubs: true, upa: false, sala-vermelha: false }
+  tempo_min: { ubs: 10080, upa: 0, sala-vermelha: 0 }
+  resultado_normal: "RAC 12 mg/g (normal: < 30 mg/g)"
+- id: glicemia-jejum
+  nome: Glicemia de jejum
+  sinonimos: [glicose, glicemia, glicemia em jejum]
+  categoria: laboratorio
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }
+  tempo_min: { ubs: 10080, upa: 60, sala-vermelha: 60 }
+  resultado_normal: "92 mg/dL"
+- id: hemoglobina-glicada
+  nome: Hemoglobina glicada (HbA1c)
+  sinonimos: [hba1c, a1c, glicada]
+  categoria: laboratorio
+  disponivel: { ubs: true, upa: false, sala-vermelha: false }
+  tempo_min: { ubs: 10080, upa: 0, sala-vermelha: 0 }
+  resultado_normal: "5,4%"
+- id: perfil-lipidico
+  nome: Perfil lipídico (colesterol total, HDL, LDL, triglicerídeos)
+  sinonimos: [colesterol, lipidograma, ldl, hdl, triglicerídeos, triglicérides]
+  categoria: laboratorio
+  disponivel: { ubs: true, upa: false, sala-vermelha: false }
+  tempo_min: { ubs: 10080, upa: 0, sala-vermelha: 0 }
+  resultado_normal: "CT 180 · HDL 50 · LDL 110 · TG 100 mg/dL"
+- id: acido-urico
+  nome: Ácido úrico
+  sinonimos: [urato, ácido úrico]
+  categoria: laboratorio
+  disponivel: { ubs: true, upa: false, sala-vermelha: false }
+  tempo_min: { ubs: 10080, upa: 0, sala-vermelha: 0 }
+  resultado_normal: "5,0 mg/dL"
+- id: tsh
+  nome: TSH
+  sinonimos: [tireoide, hormônio tireoestimulante, função tireoidiana]
+  categoria: laboratorio
+  disponivel: { ubs: true, upa: false, sala-vermelha: false }
+  tempo_min: { ubs: 10080, upa: 0, sala-vermelha: 0 }
+  resultado_normal: "2,1 mUI/L"
+- id: mrpa
+  nome: MRPA (monitorização residencial da PA, 5 a 7 dias)
+  sinonimos: [mrpa, pressão em casa, medida residencial, monitorização residencial]
+  categoria: grafico
+  disponivel: { ubs: true, upa: false, sala-vermelha: false }
+  tempo_min: { ubs: 10080, upa: 0, sala-vermelha: 0 }
+  resultado_normal: "Média das medidas válidas: 118/76 mmHg (normal: < 130/80)."
+- id: mapa
+  nome: MAPA (monitorização ambulatorial da PA de 24 h)
+  sinonimos: [mapa, holter de pressão, monitorização ambulatorial, pressão 24 horas]
+  categoria: grafico
+  disponivel: { ubs: true, upa: false, sala-vermelha: false }
+  tempo_min: { ubs: 10080, upa: 0, sala-vermelha: 0 }
+  resultado_normal: "Média de 24 h 118/74 mmHg; vigília 122/78; sono 106/64 (descenso noturno presente)."
+- id: ecocardiograma
+  nome: Ecocardiograma transtorácico
+  sinonimos: [eco, ecocardiograma, ecocardio]
+  categoria: imagem
+  disponivel: { ubs: true, upa: false, sala-vermelha: true }
+  tempo_min: { ubs: 10080, upa: 0, sala-vermelha: 60 }
+  resultado_normal: "Câmaras de dimensões normais, sem hipertrofia ventricular esquerda, FEVE 65%."

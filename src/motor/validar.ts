@@ -12,6 +12,7 @@ import {
   ManobraSchema,
   MedicamentoSchema,
   OntologiaSchema,
+  OrientacaoSchema,
   ProcedimentoSchema,
   type Caso,
   type Condicao,
@@ -25,6 +26,7 @@ export type ConteudoBruto = {
   medicamentos: unknown
   procedimentos: unknown
   diagnosticos: unknown
+  orientacoes: unknown
   /** caminho do arquivo → conteúdo */
   casos: Record<string, unknown>
 }
@@ -36,6 +38,7 @@ export type Conteudo = {
   medicamentos: z.infer<typeof MedicamentoSchema>[]
   procedimentos: z.infer<typeof ProcedimentoSchema>[]
   diagnosticos: z.infer<typeof DiagnosticoSchema>[]
+  orientacoes: z.infer<typeof OrientacaoSchema>[]
   casos: Caso[]
 }
 
@@ -62,11 +65,15 @@ function idsRepetidos(origem: string, ids: string[], erros: string[]) {
   }
 }
 
+function folhas(c: Condicao): Extract<Condicao, { acao: string }>[] {
+  if ('acao' in c) return [c]
+  if ('todas' in c) return c.todas.flatMap(folhas)
+  if ('alguma' in c) return c.alguma.flatMap(folhas)
+  return folhas(c.nao)
+}
+
 function acoesDaCondicao(c: Condicao): string[] {
-  if ('acao' in c) return [c.acao]
-  if ('todas' in c) return c.todas.flatMap(acoesDaCondicao)
-  if ('alguma' in c) return c.alguma.flatMap(acoesDaCondicao)
-  return acoesDaCondicao(c.nao)
+  return folhas(c).map((f) => f.acao)
 }
 
 export function validarConteudo(bruto: ConteudoBruto): ResultadoValidacao {
@@ -78,6 +85,7 @@ export function validarConteudo(bruto: ConteudoBruto): ResultadoValidacao {
   const medicamentos = analisar('catálogo de medicamentos', z.array(MedicamentoSchema), bruto.medicamentos, erros) ?? []
   const procedimentos = analisar('catálogo de procedimentos', z.array(ProcedimentoSchema), bruto.procedimentos, erros) ?? []
   const diagnosticos = analisar('catálogo de diagnósticos', z.array(DiagnosticoSchema), bruto.diagnosticos, erros) ?? []
+  const orientacoes = analisar('catálogo de orientações', z.array(OrientacaoSchema), bruto.orientacoes, erros) ?? []
 
   idsRepetidos('ontologia', ontologia.map((i) => i.id), erros)
   idsRepetidos('exames', exames.map((i) => i.id), erros)
@@ -85,6 +93,7 @@ export function validarConteudo(bruto: ConteudoBruto): ResultadoValidacao {
   idsRepetidos('medicamentos', medicamentos.map((i) => i.id), erros)
   idsRepetidos('procedimentos', procedimentos.map((i) => i.id), erros)
   idsRepetidos('diagnósticos', diagnosticos.map((i) => i.id), erros)
+  idsRepetidos('orientações', orientacoes.map((i) => i.id), erros)
 
   const alvos: Record<TipoAcao, Set<string>> = {
     perguntar: new Set(ontologia.map((i) => i.id)),
@@ -95,6 +104,10 @@ export function validarConteudo(bruto: ConteudoBruto): ResultadoValidacao {
     diagnostico: new Set(diagnosticos.map((i) => i.id)),
     destino: new Set<string>(DESTINOS),
     impressao: new Set<string>(IMPRESSOES),
+    orientar: new Set(orientacoes.map((i) => i.id)),
+    // por caso, abaixo
+    falar: new Set<string>(),
+    agendar: new Set<string>(),
   }
 
   const casos: Caso[] = []
@@ -122,13 +135,41 @@ export function validarConteudo(bruto: ConteudoBruto): ResultadoValidacao {
     const refs = new Set(caso.referencias.map((r) => r.id))
     idsRepetidos(`${arquivo} → rubrica`, caso.rubrica.map((r) => r.id), erros)
     idsRepetidos(`${arquivo} → eventos`, caso.eventos.map((r) => r.id), erros)
+    idsRepetidos(`${arquivo} → falas`, caso.falas.map((r) => r.id), erros)
 
-    const condicoes: { onde: string; c: Condicao }[] = [
-      ...caso.rubrica.map((r) => ({ onde: `rubrica "${r.id}"`, c: r.condicao })),
-      ...caso.eventos.flatMap((ev) => (ev.quando.a_menos_que ? [{ onde: `evento "${ev.id}"`, c: ev.quando.a_menos_que }] : [])),
-    ]
+    // consultas (casos com retorno)
+    const idsConsultas = caso.consultas?.map((c) => c.id) ?? []
+    if (caso.consultas) {
+      idsRepetidos(`${arquivo} → consultas`, idsConsultas, erros)
+      if (caso.consultas[0].dias !== 0) e('consultas: a primeira consulta precisa ter dias: 0')
+      for (const c of caso.consultas.slice(1)) if (c.dias < 1) e(`consultas: "${c.id}" precisa acontecer pelo menos 1 dia depois da anterior`)
+    }
+    const alvosCaso = {
+      ...alvos,
+      falar: new Set(caso.falas.flatMap((f) => f.opcoes.map((o) => `${f.id}.${o.id}`))),
+      agendar: new Set(idsConsultas.slice(1)),
+    }
+    const consultaExiste = (id: string | undefined, onde: string) => {
+      if (id !== undefined && !idsConsultas.includes(id)) e(`${onde}: a consulta "${id}" não existe em consultas`)
+    }
+
+    for (const id of Object.keys(caso.orientacoes))
+      if (!alvos.orientar.has(id)) e(`orientacoes: "${id}" não existe no catálogo de orientações`)
+    for (const f of caso.falas) {
+      idsRepetidos(`${arquivo} → fala "${f.id}"`, f.opcoes.map((o) => o.id), erros)
+      if (!f.opcoes.some((o) => o.nota === 1)) e(`fala "${f.id}": pelo menos uma opção precisa ter nota 1`)
+      if (!refs.has(f.ref)) e(`fala "${f.id}": a referência "${f.ref}" não está em referencias`)
+    }
+
+    const gatilhos = [...caso.eventos.map((ev) => ({ onde: `evento "${ev.id}"`, q: ev.quando })), ...caso.falas.map((f) => ({ onde: `fala "${f.id}"`, q: f.quando }))]
+    const condicoes: { onde: string; c: Condicao }[] = caso.rubrica.map((r) => ({ onde: `rubrica "${r.id}"`, c: r.condicao }))
+    for (const { onde, q } of gatilhos) {
+      consultaExiste(q.consulta, onde)
+      if (q.apos) condicoes.push({ onde: `${onde} (apos)`, c: { acao: q.apos } })
+      if (q.se) condicoes.push({ onde: `${onde} (se)`, c: q.se })
+      if (q.a_menos_que) condicoes.push({ onde: `${onde} (a_menos_que)`, c: q.a_menos_que })
+    }
     for (const ev of caso.eventos) {
-      if (ev.quando.apos) condicoes.push({ onde: `evento "${ev.id}" (apos)`, c: { acao: ev.quando.apos } })
       for (const id of Object.keys(ev.anamnese ?? {}))
         if (!alvos.perguntar.has(id)) e(`evento "${ev.id}": a intenção "${id}" não existe na ontologia`)
       for (const id of Object.keys(ev.exame_fisico ?? {}))
@@ -145,9 +186,15 @@ export function validarConteudo(bruto: ConteudoBruto): ResultadoValidacao {
       if (!caso.pontos_chave || caso.pontos_chave.length < 2) e('faltam os pontos_chave (2 a 4 frases para levar para casa)')
     }
     for (const { onde, c } of condicoes) {
+      for (const f of folhas(c)) {
+        consultaExiste(f.consulta, onde)
+        consultaExiste(f.ate_consulta, onde)
+      }
       for (const a of acoesDaCondicao(c)) {
-        const [tipo, alvo] = a.split(':') as [TipoAcao, string]
-        if (!alvos[tipo].has(alvo)) e(`${onde}: a ação "${a}" aponta para "${alvo}", que não existe`)
+        const i = a.indexOf(':')
+        const tipo = a.slice(0, i) as TipoAcao
+        const alvo = a.slice(i + 1)
+        if (!alvosCaso[tipo].has(alvo)) e(`${onde}: a ação "${a}" aponta para "${alvo}", que não existe`)
       }
     }
     for (const r of caso.rubrica) if (!refs.has(r.ref)) e(`rubrica "${r.id}": a referência "${r.ref}" não está em referencias`)
@@ -158,5 +205,5 @@ export function validarConteudo(bruto: ConteudoBruto): ResultadoValidacao {
   idsRepetidos('casos', casos.map((c) => c.id), erros)
 
   if (erros.length) return { ok: false, erros }
-  return { ok: true, conteudo: { ontologia, exames, exameFisico, medicamentos, procedimentos, diagnosticos, casos } }
+  return { ok: true, conteudo: { ontologia, exames, exameFisico, medicamentos, procedimentos, diagnosticos, orientacoes, casos } }
 }
