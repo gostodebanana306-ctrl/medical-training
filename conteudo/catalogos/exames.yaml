@@ -1,0 +1,55 @@
+# Catálogo de exames complementares.
+# disponivel: em quais cenários o exame pode ser pedido.
+# tempo_min: minutos simulados até o resultado. Na UBS, exames de laboratório
+# voltam só no retorno (10080 min = 7 dias).
+# Exames não definidos num caso retornam o resultado_normal.
+
+- id: glicemia-capilar
+  nome: Glicemia capilar
+  sinonimos: [dextro, hgt, glicemia de ponta de dedo]
+  categoria: beira-leito
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }
+  tempo_min: { ubs: 2, upa: 2, sala-vermelha: 2 }
+  resultado_normal: "98 mg/dL"
+- id: ecg-12
+  nome: Eletrocardiograma de 12 derivações
+  sinonimos: [ecg, eletro, eletrocardiograma]
+  categoria: grafico
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }
+  tempo_min: { ubs: 15, upa: 10, sala-vermelha: 5 }
+  resultado_normal: "Ritmo sinusal, sem alterações agudas."
+- id: hemograma
+  nome: Hemograma completo
+  sinonimos: [hemo, hemograma]
+  categoria: laboratorio
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }
+  tempo_min: { ubs: 10080, upa: 90, sala-vermelha: 60 }
+  resultado_normal: "Dentro dos valores de referência."
+- id: troponina
+  nome: Troponina
+  sinonimos: [trop, troponina ultrassensível, marcador de necrose]
+  categoria: laboratorio
+  disponivel: { ubs: false, upa: true, sala-vermelha: true }
+  tempo_min: { ubs: 0, upa: 60, sala-vermelha: 60 }
+  resultado_normal: "Abaixo do percentil 99 (negativa)."
+- id: raio-x-torax
+  nome: Radiografia de tórax (PA e perfil)
+  sinonimos: [rx de tórax, raio x do pulmão, radiografia de tórax]
+  categoria: imagem
+  disponivel: { ubs: false, upa: true, sala-vermelha: true }
+  tempo_min: { ubs: 0, upa: 45, sala-vermelha: 30 }
+  resultado_normal: "Sem alterações."
+- id: gasometria-arterial
+  nome: Gasometria arterial
+  sinonimos: [gaso, gasometria]
+  categoria: laboratorio
+  disponivel: { ubs: false, upa: true, sala-vermelha: true }
+  tempo_min: { ubs: 0, upa: 20, sala-vermelha: 10 }
+  resultado_normal: "pH 7,40 · pCO2 40 · pO2 95 · HCO3 24 · lactato 1,0"
+- id: urina-1
+  nome: Urina tipo 1 (EAS)
+  sinonimos: [eas, urina 1, sumário de urina]
+  categoria: laboratorio
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }
+  tempo_min: { ubs: 10080, upa: 90, sala-vermelha: 60 }
+  resultado_normal: "Sem alterações."

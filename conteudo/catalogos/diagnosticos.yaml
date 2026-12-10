@@ -1,0 +1,5 @@
+# Catálogo de diagnósticos (subconjunto da CID-10 com sinônimos para a busca).
+- { id: resfriado-comum, nome: Resfriado comum, cid10: J00, sinonimos: [nasofaringite aguda, gripe leve] }
+- { id: faringite-aguda, nome: Faringite aguda, cid10: J02.9, sinonimos: [faringoamigdalite, dor de garganta] }
+- { id: influenza, nome: Influenza, cid10: J11, sinonimos: [gripe] }
+- { id: rinite-alergica, nome: Rinite alérgica, cid10: J30.4, sinonimos: [alergia nasal] }

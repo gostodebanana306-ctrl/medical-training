@@ -1,0 +1,88 @@
+# ⚠ EXEMPLO DE FORMATO — não é um caso clínico revisado.
+# Serve para mostrar a estrutura de um caso e testar o motor.
+# Os casos reais nascem de uma ficha de evidências (pasta /evidencias) e passam por revisão médica.
+
+id: exemplo-formato
+versao: 1
+titulo: "Exemplo de formato: nariz escorrendo"
+cenario: ubs
+niveis: [academico]
+status: exemplo
+
+objetivos:
+  - Mostrar a estrutura completa de um caso.
+
+referencias:
+  - id: exemplo
+    documento: "Exemplo de formato (sem valor clínico)"
+    ano: 2026
+
+paciente:
+  nome: Paciente Exemplo
+  idade: 30
+  sexo: F
+  ocupacao: professora
+  personalidade: [colaborativa]
+  avatar: exemplo
+
+impressao_inicial:
+  esperada: estavel
+  fala_abertura: "Oi, doutor. Tô com o nariz escorrendo desde anteontem."
+  achados: [Bom estado geral, Corada]
+  distratores: [Dispneia, Sudorese]
+
+anamnese:
+  respostas:
+    QP.motivo: "É esse nariz escorrendo e uns espirros."
+    HDA.inicio: "Começou anteontem."
+    ISDA.coriza: "Escorre o dia todo, bem clarinho."
+    ISDA.febre: "Não tive febre, medi ontem."
+    ID.ocupacao: "Sou professora."
+
+exame_fisico:
+  cabeca.oroscopia: "Leve hiperemia de orofaringe, sem exsudato."
+
+exames: {}
+
+estado_inicial: { fc: 78, pas: 118, pad: 76, fr: 14, spo2: 98, temp: 36.8, ritmo: sinusal, dor: 0, glasgow: 15 }
+
+diagnostico:
+  principal: resfriado-comum
+  diferenciais: [rinite-alergica, influenza]
+
+rubrica:
+  - id: impressao-estavel
+    tipo: obrigatorio
+    categoria: impressao
+    peso: 10
+    condicao: { acao: "impressao:estavel" }
+    feedback: "Exemplo: a primeira impressão deveria ser de paciente estável."
+    ref: exemplo
+  - id: perguntou-febre
+    tipo: obrigatorio
+    categoria: anamnese
+    peso: 20
+    condicao: { acao: "perguntar:ISDA.febre" }
+    feedback: "Exemplo: perguntar sobre febre ajuda a diferenciar quadros virais."
+    ref: exemplo
+  - id: examinou-orofaringe
+    tipo: desejavel
+    categoria: exame-fisico
+    peso: 10
+    condicao: { acao: "examinar:cabeca.oroscopia" }
+    feedback: "Exemplo: a oroscopia completa o exame direcionado."
+    ref: exemplo
+  - id: diagnostico-correto
+    tipo: obrigatorio
+    categoria: diagnostico
+    peso: 30
+    condicao: { acao: "diagnostico:resfriado-comum" }
+    feedback: "Exemplo: o quadro é compatível com resfriado comum."
+    ref: exemplo
+  - id: hemograma-desnecessario
+    tipo: desnecessario
+    categoria: exames
+    peso: 5
+    condicao: { acao: "pedir-exame:hemograma" }
+    feedback: "Exemplo: exames laboratoriais não mudam a conduta aqui."
+    ref: exemplo

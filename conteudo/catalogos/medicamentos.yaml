@@ -1,0 +1,13 @@
+# Catálogo de medicamentos.
+# As faixas de dose (doses) só entram junto com a ficha de evidências do tema
+# e passam pela revisão médica. Cada dose aponta para a referência (ref).
+- id: dipirona
+  nome: Dipirona
+  sinonimos: [metamizol, novalgina]
+  vias: [vo, iv, im]
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }
+- id: paracetamol
+  nome: Paracetamol
+  sinonimos: [acetaminofeno, tylenol]
+  vias: [vo]
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }

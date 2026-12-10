@@ -1,0 +1,136 @@
+# Ontologia de anamnese: o catálogo único de "perguntas padronizadas".
+# Cada caso só escreve as respostas às intenções que importam para ele;
+# as demais recebem a resposta_padrao daqui.
+# Quanto mais formas de perguntar em `exemplos` (técnicas e populares), melhor o motor entende.
+# Esta é a semente inicial; ela cresce a cada caso (meta: 400 a 600 intenções).
+
+- id: ID.idade
+  rotulo: Idade
+  exemplos: ["qual sua idade", "quantos anos o senhor tem", "quantos anos você tem", "idade"]
+  resposta_padrao: "Tá na ficha, doutor."
+- id: ID.ocupacao
+  rotulo: Profissão / ocupação
+  exemplos: ["o que você faz da vida", "qual sua profissão", "trabalha com o quê", "em que você trabalha", "ocupação"]
+  resposta_padrao: "Eu trabalho, doutor."
+
+- id: QP.motivo
+  rotulo: Motivo da consulta
+  exemplos: ["o que traz você aqui", "o que aconteceu", "qual o problema", "como posso ajudar", "o que está sentindo", "qual a queixa"]
+  resposta_padrao: "Não tô me sentindo bem, doutor."
+
+- id: HDA.inicio
+  rotulo: Início dos sintomas
+  exemplos: ["quando começou", "desde quando", "começou quando", "há quanto tempo começou", "quando isso iniciou"]
+  resposta_padrao: "Faz pouco tempo."
+- id: HDA.evolucao
+  rotulo: Evolução desde o início
+  exemplos: ["piorou ou melhorou", "como evoluiu", "está piorando", "foi aumentando", "mudou desde que começou"]
+  resposta_padrao: "Tá do mesmo jeito."
+- id: HDA.localizacao
+  rotulo: Localização da dor
+  exemplos: ["onde dói", "onde é a dor", "mostra onde dói", "em que lugar sente a dor", "localização da dor"]
+  resposta_padrao: "Não tô com dor, doutor."
+- id: HDA.irradiacao
+  rotulo: Irradiação da dor
+  exemplos: ["a dor vai pra algum lugar", "irradia", "espalha pra outro lugar", "dói em outro lugar junto", "corre pro braço"]
+  resposta_padrao: "Não, fica só ali."
+- id: HDA.carater
+  rotulo: Tipo / caráter da dor
+  exemplos: ["como é a dor", "que tipo de dor", "é pontada ou aperto", "é queimação", "descreve a dor", "caráter da dor"]
+  resposta_padrao: "Não sei explicar direito."
+- id: HDA.intensidade
+  rotulo: Intensidade (0 a 10)
+  exemplos: ["de zero a dez quanto dói", "nota da dor", "a dor é forte", "intensidade da dor", "quanto está doendo"]
+  resposta_padrao: "Não é forte, não."
+- id: HDA.fatores_melhora
+  rotulo: Fatores de melhora
+  exemplos: ["o que melhora", "alguma coisa alivia", "melhora com repouso", "tomou algo que melhorou", "o que faz passar"]
+  resposta_padrao: "Nada fez diferença."
+- id: HDA.fatores_piora
+  rotulo: Fatores de piora
+  exemplos: ["o que piora", "piora com esforço", "alguma coisa faz piorar", "piora quando respira fundo", "piora ao se mexer"]
+  resposta_padrao: "Nada piora, não."
+- id: HDA.episodios_previos
+  rotulo: Episódios prévios
+  exemplos: ["já teve isso antes", "é a primeira vez", "já aconteceu outras vezes", "sentiu isso no passado"]
+  resposta_padrao: "É a primeira vez."
+
+- id: ISDA.febre
+  rotulo: Febre
+  exemplos: ["teve febre", "está com febre", "mediu a temperatura", "sentiu calafrio", "esquentou o corpo"]
+  resposta_padrao: "Febre não."
+- id: ISDA.tosse
+  rotulo: Tosse
+  exemplos: ["está com tosse", "tem tossido", "tosse com catarro", "tosse seca", "está tossindo"]
+  resposta_padrao: "Tosse não."
+- id: ISDA.dispneia
+  rotulo: Falta de ar
+  exemplos: ["tem falta de ar", "sente cansaço pra respirar", "dificuldade de respirar", "fôlego curto", "dispneia"]
+  resposta_padrao: "Não, respiro bem."
+- id: ISDA.dor_toracica
+  rotulo: Dor no peito
+  exemplos: ["dor no peito", "sente aperto no peito", "dor torácica", "pressão no peito", "dói o peito"]
+  resposta_padrao: "No peito não."
+- id: ISDA.palpitacoes
+  rotulo: Palpitações
+  exemplos: ["sente o coração disparar", "palpitação", "coração acelerado", "batedeira", "coração batendo forte"]
+  resposta_padrao: "Não reparei nada no coração."
+- id: ISDA.nausea_vomito
+  rotulo: Náusea e vômito
+  exemplos: ["teve enjoo", "vomitou", "náusea", "ânsia de vômito", "está enjoado"]
+  resposta_padrao: "Enjoo não."
+- id: ISDA.sudorese
+  rotulo: Suor frio / sudorese
+  exemplos: ["suou frio", "está suando", "teve sudorese", "transpirou muito", "suor frio"]
+  resposta_padrao: "Não suei, não."
+- id: ISDA.cefaleia
+  rotulo: Dor de cabeça
+  exemplos: ["dor de cabeça", "sente dor na cabeça", "cefaleia", "a cabeça dói", "dor na nuca"]
+  resposta_padrao: "Dor de cabeça não."
+- id: ISDA.coriza
+  rotulo: Coriza / congestão nasal
+  exemplos: ["nariz escorrendo", "coriza", "nariz entupido", "congestão nasal", "espirrando"]
+  resposta_padrao: "Nariz tá normal."
+- id: ISDA.dor_garganta
+  rotulo: Dor de garganta
+  exemplos: ["dor de garganta", "dói pra engolir", "garganta inflamada", "arranhando a garganta", "odinofagia"]
+  resposta_padrao: "Garganta tá boa."
+
+- id: AP.doencas
+  rotulo: Doenças prévias
+  exemplos: ["tem alguma doença", "tem pressão alta ou diabetes", "algum problema de saúde", "doenças crônicas", "faz tratamento de alguma coisa"]
+  resposta_padrao: "Que eu saiba, não tenho nada."
+- id: AP.medicacoes
+  rotulo: Medicações em uso
+  exemplos: ["toma algum remédio", "usa alguma medicação", "quais remédios usa", "remédio de uso contínuo", "medicamentos em uso"]
+  resposta_padrao: "Não tomo nada, não."
+- id: AP.alergias
+  rotulo: Alergias
+  exemplos: ["tem alergia", "alergia a algum remédio", "é alérgico a alguma coisa", "alergia medicamentosa"]
+  resposta_padrao: "Que eu saiba, nenhuma."
+- id: AP.cirurgias
+  rotulo: Cirurgias e internações
+  exemplos: ["já fez cirurgia", "já operou", "já ficou internado", "cirurgias prévias", "internações anteriores"]
+  resposta_padrao: "Nunca operei."
+
+- id: AF.doencas
+  rotulo: Antecedentes familiares
+  exemplos: ["alguém na família tem doença", "pais tem alguma doença", "histórico familiar", "doença na família", "infarto na família"]
+  resposta_padrao: "Não que eu saiba."
+
+- id: HV.tabagismo
+  rotulo: Tabagismo
+  exemplos: ["você fuma", "é fumante", "fuma cigarro", "já fumou", "tabagismo"]
+  resposta_padrao: "Não fumo."
+- id: HV.etilismo
+  rotulo: Consumo de álcool
+  exemplos: ["bebe álcool", "toma bebida alcoólica", "bebe cerveja", "quanto bebe", "etilismo"]
+  resposta_padrao: "Só socialmente, de vez em quando."
+- id: HV.drogas
+  rotulo: Outras drogas
+  exemplos: ["usa alguma droga", "usa cocaína", "usa maconha", "drogas ilícitas", "já usou droga"]
+  resposta_padrao: "Não, doutor."
+- id: HV.atividade_fisica
+  rotulo: Atividade física
+  exemplos: ["faz exercício", "pratica atividade física", "faz caminhada", "é sedentário", "academia"]
+  resposta_padrao: "Exercício quase nada."

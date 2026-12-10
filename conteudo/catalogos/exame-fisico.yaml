@@ -1,0 +1,16 @@
+# Catálogo de manobras de exame físico. O caso define só os achados alterados;
+# o restante retorna achado_normal.
+- { id: geral.estado_geral, sistema: Geral, nome: Estado geral, achado_normal: "Bom estado geral, lúcido e orientado." }
+- { id: geral.coloracao, sistema: Geral, nome: Coloração e hidratação, achado_normal: "Corado, hidratado, acianótico, anictérico." }
+- { id: cabeca.oroscopia, sistema: Cabeça e pescoço, nome: Oroscopia, achado_normal: "Orofaringe sem hiperemia ou exsudato." }
+- { id: cabeca.otoscopia, sistema: Cabeça e pescoço, nome: Otoscopia, achado_normal: "Membranas timpânicas íntegras e translúcidas." }
+- { id: pescoco.linfonodos, sistema: Cabeça e pescoço, nome: Palpação de linfonodos, achado_normal: "Sem linfonodomegalias palpáveis." }
+- { id: cardio.ausculta, sistema: Cardiovascular, nome: Ausculta cardíaca, achado_normal: "Ritmo cardíaco regular em 2 tempos, bulhas normofonéticas, sem sopros." }
+- { id: cardio.pulsos, sistema: Cardiovascular, nome: Pulsos periféricos, achado_normal: "Pulsos periféricos palpáveis e simétricos." }
+- { id: resp.inspecao, sistema: Respiratório, nome: Inspeção do tórax, achado_normal: "Tórax simétrico, expansibilidade preservada, sem uso de musculatura acessória." }
+- { id: resp.ausculta, sistema: Respiratório, nome: Ausculta pulmonar, achado_normal: "Murmúrio vesicular presente bilateralmente, sem ruídos adventícios." }
+- { id: abd.inspecao, sistema: Abdome, nome: Inspeção abdominal, achado_normal: "Abdome plano, sem abaulamentos ou cicatrizes." }
+- { id: abd.palpacao, sistema: Abdome, nome: Palpação abdominal, achado_normal: "Abdome flácido, indolor à palpação, sem massas ou visceromegalias." }
+- { id: neuro.glasgow, sistema: Neurológico, nome: Escala de coma de Glasgow, achado_normal: "Glasgow 15 (O4 V5 M6)." }
+- { id: neuro.pupilas, sistema: Neurológico, nome: Pupilas, achado_normal: "Pupilas isocóricas e fotorreagentes." }
+- { id: ext.edema, sistema: Extremidades, nome: Pesquisa de edema, achado_normal: "Sem edema de membros inferiores." }

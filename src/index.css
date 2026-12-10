@@ -1,0 +1,27 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+
+/* Direção visual escolhida: A + B (interface leve da A, personagens semi-realistas da B). */
+:root {
+  --fundo: #f4f7f6;
+  --superficie: #ffffff;
+  --tinta: #10231f;
+  --suave: #4a5d58;
+  --primaria: #0e7c6b;
+  --borda: #cfe3dd;
+  font-family: Nunito, system-ui, sans-serif;
+  color: var(--tinta);
+  background: var(--fundo);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.pagina { max-width: 520px; margin: 0 auto; padding: 20px 16px 40px; display: flex; flex-direction: column; gap: 16px; }
+.topo h1 { margin: 0; font-size: 26px; font-weight: 800; }
+.marca { margin: 0 0 4px; font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--primaria); }
+.cenario { background: var(--superficie); border-radius: 24px; border-left: 0; border-top: 6px solid; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.cenario-cabeca { display: flex; justify-content: space-between; align-items: center; }
+.selo { font-weight: 800; font-size: 15px; padding: 6px 12px; border-radius: 999px; }
+.contagem, .descricao, .vazio { color: var(--suave); font-size: 14px; margin: 0; }
+.lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.caso { width: 100%; min-height: 56px; text-align: left; border: 2px solid var(--borda); background: var(--superficie); border-radius: 16px; padding: 10px 14px; font: inherit; color: inherit; display: flex; flex-direction: column; gap: 2px; cursor: pointer; }
+.caso span { color: var(--suave); font-size: 13px; }
+.erros { color: #9a3a22; font-family: ui-monospace, monospace; font-size: 13px; }

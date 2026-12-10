@@ -1,0 +1,4 @@
+# Catálogo de procedimentos e ordens à equipe.
+- { id: monitorizacao, nome: Monitorização multiparamétrica, disponivel: { ubs: false, upa: true, sala-vermelha: true } }
+- { id: oxigenio, nome: Oxigênio suplementar, disponivel: { ubs: true, upa: true, sala-vermelha: true } }
+- { id: acesso-venoso, nome: Acesso venoso periférico, disponivel: { ubs: true, upa: true, sala-vermelha: true } }

@@ -1,0 +1,244 @@
+/**
+ * Esquemas (formato) de todo o conteúdo do simulador.
+ *
+ * Casos, ontologia de anamnese e catálogos são arquivos YAML em /conteudo.
+ * Estes esquemas garantem que cada arquivo tem a forma certa: um erro de
+ * digitação num campo vira erro de validação, e não um caso quebrado em silêncio.
+ * As checagens entre arquivos (ex.: "este exame existe no catálogo?") ficam em
+ * validar.ts.
+ */
+import { z } from 'zod'
+
+// ---------------------------------------------------------------- básicos
+
+export const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'use minúsculas, números e hífens (ex.: ecg-12)')
+export const idIntencao = z
+  .string()
+  .regex(/^[A-Z]+(\.[a-z0-9_]+)+$/, 'formato GRUPO.item (ex.: HDA.dor_irradiacao)')
+export const idManobra = z.string().regex(/^[a-z]+\.[a-z0-9_]+$/, 'formato sistema.manobra (ex.: cardio.ausculta)')
+
+export const CENARIOS = ['ubs', 'upa', 'sala-vermelha'] as const
+export const cenario = z.enum(CENARIOS)
+export const NIVEIS = ['academico', 'padrao', 'plantao'] as const
+export const IMPRESSOES = ['estavel', 'potencialmente-grave', 'grave'] as const
+export const RITMOS = [
+  'sinusal',
+  'taquicardia-sinusal',
+  'bradicardia-sinusal',
+  'fa',
+  'flutter',
+  'tsv',
+  'tv',
+  'fv',
+  'aesp',
+  'assistolia',
+] as const
+export const DESTINOS = [
+  'alta',
+  'alta-com-retorno',
+  'observacao',
+  'internacao',
+  'uti',
+  'transferencia',
+  'hemodinamica',
+  'centro-cirurgico',
+  'encaminhamento-especialidade',
+] as const
+
+/** Tipos de ação que o usuário pode fazer; cada ação é escrita "tipo:alvo". */
+export const TIPOS_ACAO = [
+  'perguntar', // alvo: id da ontologia de anamnese
+  'examinar', // alvo: id do catálogo de exame físico
+  'pedir-exame', // alvo: id do catálogo de exames
+  'prescrever', // alvo: id do catálogo de medicamentos
+  'procedimento', // alvo: id do catálogo de procedimentos
+  'diagnostico', // alvo: id do catálogo de diagnósticos
+  'destino', // alvo: um dos DESTINOS
+  'impressao', // alvo: uma das IMPRESSOES
+] as const
+export type TipoAcao = (typeof TIPOS_ACAO)[number]
+
+export const acao = z
+  .string()
+  .regex(new RegExp(`^(${TIPOS_ACAO.join('|')}):[A-Za-z0-9._-]+$`), 'formato tipo:alvo (ex.: pedir-exame:ecg-12)')
+
+// ---------------------------------------------------------------- ontologia
+
+export const GRUPOS_ANAMNESE = ['ID', 'QP', 'HDA', 'ISDA', 'AP', 'AF', 'HV', 'GO', 'SOC', 'COM'] as const
+
+export const IntencaoSchema = z.strictObject({
+  id: idIntencao,
+  rotulo: z.string().min(1),
+  /** Formas de perguntar: quanto mais variadas (técnicas e populares), melhor o motor entende. */
+  exemplos: z.array(z.string().min(2)).min(3),
+  /** Resposta quando o caso não define nada para esta intenção. */
+  resposta_padrao: z.string().min(1),
+})
+export type Intencao = z.infer<typeof IntencaoSchema>
+export const OntologiaSchema = z.array(IntencaoSchema).min(1)
+
+// ---------------------------------------------------------------- catálogos
+
+const disponibilidade = z.strictObject({
+  ubs: z.boolean(),
+  upa: z.boolean(),
+  'sala-vermelha': z.boolean(),
+})
+
+export const ExameSchema = z.strictObject({
+  id: slug,
+  nome: z.string().min(1),
+  sinonimos: z.array(z.string()).default([]),
+  categoria: z.enum(['laboratorio', 'imagem', 'grafico', 'beira-leito']),
+  disponivel: disponibilidade,
+  /** Tempo simulado até o resultado, em minutos, por cenário. */
+  tempo_min: z.strictObject({ ubs: z.number().int().nonnegative(), upa: z.number().int().nonnegative(), 'sala-vermelha': z.number().int().nonnegative() }),
+  resultado_normal: z.string().min(1),
+})
+export type Exame = z.infer<typeof ExameSchema>
+
+export const ManobraSchema = z.strictObject({
+  id: idManobra,
+  sistema: z.string().min(1),
+  nome: z.string().min(1),
+  achado_normal: z.string().min(1),
+})
+
+export const MedicamentoSchema = z.strictObject({
+  id: slug,
+  nome: z.string().min(1),
+  sinonimos: z.array(z.string()).default([]),
+  vias: z.array(z.enum(['vo', 'sl', 'iv', 'im', 'sc', 'inalatoria', 'nasal', 'retal', 'topica'])).min(1),
+  /** Faixas de dose entram junto com a ficha de evidências de cada tema e a revisão médica. */
+  doses: z
+    .array(
+      z.strictObject({
+        indicacao: z.string(),
+        via: z.string(),
+        min: z.number().positive(),
+        max: z.number().positive(),
+        unidade: z.enum(['mg', 'mcg', 'g', 'UI', 'mL', 'mg/kg', 'mcg/kg', 'mcg/kg/min', 'puffs', 'gotas']),
+        ref: z.string(),
+      }),
+    )
+    .default([]),
+  disponivel: disponibilidade,
+})
+
+export const ProcedimentoSchema = z.strictObject({
+  id: slug,
+  nome: z.string().min(1),
+  disponivel: disponibilidade,
+})
+
+export const DiagnosticoSchema = z.strictObject({
+  id: slug,
+  nome: z.string().min(1),
+  cid10: z.string().regex(/^[A-Z]\d{2}(\.\d)?$/).optional(),
+  sinonimos: z.array(z.string()).default([]),
+})
+
+// ---------------------------------------------------------------- caso
+
+export type Condicao =
+  | { acao: string; ate_minuto?: number }
+  | { todas: Condicao[] }
+  | { alguma: Condicao[] }
+  | { nao: Condicao }
+
+export const CondicaoSchema: z.ZodType<Condicao> = z.lazy(() =>
+  z.union([
+    z.strictObject({ acao, ate_minuto: z.number().int().positive().optional() }),
+    z.strictObject({ todas: z.array(CondicaoSchema).min(2) }),
+    z.strictObject({ alguma: z.array(CondicaoSchema).min(2) }),
+    z.strictObject({ nao: CondicaoSchema }),
+  ]),
+)
+
+export const SinaisSchema = z.strictObject({
+  fc: z.number().int().min(0).max(300),
+  pas: z.number().int().min(0).max(300),
+  pad: z.number().int().min(0).max(200),
+  fr: z.number().int().min(0).max(80),
+  spo2: z.number().int().min(0).max(100),
+  temp: z.number().min(25).max(44),
+  ritmo: z.enum(RITMOS),
+  dor: z.number().int().min(0).max(10),
+  glasgow: z.number().int().min(3).max(15),
+  glicemia: z.number().int().positive().optional(),
+})
+export type Sinais = z.infer<typeof SinaisSchema>
+
+export const EventoSchema = z.strictObject({
+  id: slug,
+  quando: z.strictObject({
+    minuto: z.number().int().nonnegative(),
+    /** O evento NÃO acontece se esta condição já tiver sido cumprida. */
+    a_menos_que: CondicaoSchema.optional(),
+  }),
+  sinais: SinaisSchema.partial().optional(),
+  fala: z.strictObject({ personagem: z.string(), texto: z.string() }).optional(),
+})
+
+export const ItemRubricaSchema = z.strictObject({
+  id: slug,
+  tipo: z.enum(['obrigatorio', 'desejavel', 'desnecessario', 'erro-critico']),
+  categoria: z.enum(['impressao', 'anamnese', 'exame-fisico', 'exames', 'diagnostico', 'conduta', 'tempo', 'seguranca', 'comunicacao']),
+  peso: z.number().int().min(0).max(100),
+  condicao: CondicaoSchema,
+  /** O que o preceptor diz no debriefing sobre este item. */
+  feedback: z.string().min(10),
+  /** id de uma entrada em `referencias` deste caso. */
+  ref: z.string(),
+})
+export type ItemRubrica = z.infer<typeof ItemRubricaSchema>
+
+export const CasoSchema = z.strictObject({
+  id: slug,
+  versao: z.number().int().positive(),
+  titulo: z.string().min(1),
+  cenario,
+  niveis: z.array(z.enum(NIVEIS)).min(1),
+  status: z.enum(['exemplo', 'rascunho', 'revisao', 'aprovado']),
+  revisao: z
+    .strictObject({ revisor: z.string(), data: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), notas: z.string().optional() })
+    .optional(),
+  objetivos: z.array(z.string().min(5)).min(1),
+  referencias: z
+    .array(
+      z.strictObject({
+        id: slug,
+        documento: z.string().min(3),
+        ano: z.number().int().min(1990).max(2100),
+        secao: z.string().optional(),
+        url: z.url().optional(),
+      }),
+    )
+    .min(1),
+  paciente: z.strictObject({
+    nome: z.string().min(1),
+    idade: z.number().int().min(0).max(120),
+    sexo: z.enum(['F', 'M']),
+    ocupacao: z.string().optional(),
+    personalidade: z.array(z.string()).default([]),
+    avatar: z.string().min(1),
+  }),
+  impressao_inicial: z.strictObject({
+    esperada: z.enum(IMPRESSOES),
+    fala_abertura: z.string().min(1),
+    /** Achados visíveis no primeiro contato que o usuário deveria notar. */
+    achados: z.array(z.string()).min(1),
+    /** Opções erradas oferecidas junto, para não entregar a resposta. */
+    distratores: z.array(z.string()).default([]),
+  }),
+  anamnese: z.strictObject({
+    respostas: z.record(idIntencao, z.string().min(1)),
+  }),
+  exame_fisico: z.record(idManobra, z.string().min(1)).default({}),
+  exames: z.record(slug, z.strictObject({ resultado: z.string().min(1), tempo_min: z.number().int().nonnegative().optional() })).default({}),
+  estado_inicial: SinaisSchema,
+  eventos: z.array(EventoSchema).default([]),
+  diagnostico: z.strictObject({ principal: slug, diferenciais: z.array(slug).default([]) }),
+  rubrica: z.array(ItemRubricaSchema).min(1),
+})
+export type Caso = z.infer<typeof CasoSchema>
