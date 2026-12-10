@@ -5,11 +5,13 @@
   nome: Dipirona
   sinonimos: [metamizol, novalgina]
   vias: [vo, iv, im]
+  apresentacoes: ["Comprimido 500 mg", "Ampola 500 mg/mL (2 mL)"]
   disponivel: { ubs: true, upa: true, sala-vermelha: true }
 - id: paracetamol
   nome: Paracetamol
   sinonimos: [acetaminofeno, tylenol]
   vias: [vo]
+  apresentacoes: ["Comprimido 500 mg", "Comprimido 750 mg"]
   disponivel: { ubs: true, upa: true, sala-vermelha: true }
 
 # --- síndrome coronariana aguda (ficha: evidencias/iam-csst.md) ---
@@ -17,6 +19,7 @@
   nome: Ácido acetilsalicílico (AAS)
   sinonimos: [aspirina, aas, ácido acetilsalicílico]
   vias: [vo]
+  apresentacoes: ["Comprimido 100 mg"]
   doses:
     - { indicacao: "SCA, dose de ataque (mastigado)", via: vo, min: 160, max: 325, unidade: mg, ref: ms-sca }
   disponivel: { ubs: true, upa: true, sala-vermelha: true }
@@ -24,6 +27,7 @@
   nome: Clopidogrel
   sinonimos: [plavix]
   vias: [vo]
+  apresentacoes: ["Comprimido 75 mg"]
   doses:
     - { indicacao: "IAMCSST com fibrinólise, < 75 anos (ataque)", via: vo, min: 300, max: 300, unidade: mg, idade_max: 75, ref: ms-sca }
     - { indicacao: "IAMCSST com fibrinólise, ≥ 75 anos (sem ataque)", via: vo, min: 75, max: 75, unidade: mg, idade_min: 75, ref: ms-sca }
@@ -32,6 +36,7 @@
   nome: Enoxaparina
   sinonimos: [clexane, heparina de baixo peso molecular, hbpm]
   vias: [iv, sc]
+  apresentacoes: ["Seringas preenchidas de 20, 40, 60, 80 e 100 mg"]
   doses:
     - { indicacao: "Adjuvante à fibrinólise, < 75 anos: bolo IV", via: iv, min: 30, max: 30, unidade: mg, idade_max: 75, ref: ms-sca }
     - { indicacao: "Adjuvante à fibrinólise, < 75 anos: 12/12 h", via: sc, min: 1, max: 1, unidade: mg/kg, idade_max: 75, ref: ms-sca }
@@ -41,11 +46,13 @@
   nome: Heparina não fracionada
   sinonimos: [hnf, heparina]
   vias: [iv, sc]
+  apresentacoes: ["Frasco 5.000 UI/mL"]
   disponivel: { ubs: false, upa: true, sala-vermelha: true }
 - id: tenecteplase
   nome: Tenecteplase (TNK)
   sinonimos: [tnk, metalyse, trombolítico, fibrinolítico]
   vias: [iv]
+  apresentacoes: ["Frasco-ampola 40 mg e 50 mg (pó para solução)"]
   doses:
     # bolo único IV por faixa de peso
     - { indicacao: "IAMCSST, < 60 kg", via: iv, min: 30, max: 30, unidade: mg, peso_max: 60, ref: ms-sca }
@@ -58,16 +65,19 @@
   nome: Alteplase (tPA)
   sinonimos: [tpa, actilyse, rtpa]
   vias: [iv]
+  apresentacoes: ["Frasco-ampola 50 mg (pó para solução)"]
   disponivel: { ubs: false, upa: false, sala-vermelha: true }
 - id: estreptoquinase
   nome: Estreptoquinase
   sinonimos: [sk, streptase]
   vias: [iv]
+  apresentacoes: ["Frasco-ampola 1.500.000 UI"]
   disponivel: { ubs: false, upa: false, sala-vermelha: true }
 - id: dinitrato-isossorbida
   nome: Dinitrato de isossorbida
   sinonimos: [isordil, nitrato, nitrato sublingual]
   vias: [sl, vo]
+  apresentacoes: ["Comprimido sublingual 5 mg"]
   doses:
     - { indicacao: "Dor anginosa, até 3 doses a cada 5 min", via: sl, min: 5, max: 5, unidade: mg, ref: ms-sca }
   disponivel: { ubs: true, upa: true, sala-vermelha: true }
@@ -75,6 +85,7 @@
   nome: Morfina
   sinonimos: [dimorf]
   vias: [iv, sc, im]
+  apresentacoes: ["Ampola 10 mg/mL (1 mL)"]
   doses:
     - { indicacao: "Dor anginosa refratária ao nitrato, a cada 5 a 15 min", via: iv, min: 2, max: 4, unidade: mg, ref: ms-sca }
   disponivel: { ubs: false, upa: true, sala-vermelha: true }

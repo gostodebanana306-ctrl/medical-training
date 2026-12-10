@@ -12,16 +12,26 @@ type Props = {
   monitor: boolean
   descricao: string
   altura?: number
+  /** Ocupa 100% da caixa (recortando as bordas) em vez de usar a altura fixa. */
+  preencher?: boolean
 }
 
-export function CenaPaciente({ avatar, sinais, monitor, descricao, altura = 300 }: Props) {
+export function CenaPaciente({ avatar, sinais, monitor, descricao, altura = 300, preencher }: Props) {
   if (avatar !== 'jose-58') return <CenaGenerica descricao={descricao} altura={altura} />
   const dorForte = sinais.dor >= 6
   const sudoreico = sinais.dor >= 5 || sinais.pas < 100
   const palido = sinais.pas < 100 || sinais.dor >= 5
   const largura = (altura * 390) / 372
   return (
-    <svg width={largura} height={altura} viewBox="0 0 390 372" role="img" aria-label={descricao} className="cena">
+    <svg
+      width={preencher ? '100%' : largura}
+      height={preencher ? '100%' : altura}
+      viewBox="0 0 390 372"
+      preserveAspectRatio="xMidYMid slice"
+      role="img"
+      aria-label={descricao}
+      className="cena"
+    >
       <defs>
         <linearGradient id="cena-parede" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#FBE9E6" />

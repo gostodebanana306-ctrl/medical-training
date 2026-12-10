@@ -1,22 +1,28 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { normalizar } from '../motor/texto'
+import { Icone } from './Icone'
 
 /** Painel que sobe de baixo (bottom sheet) com as opções de uma ação. */
 export function Folha({ titulo, aoFechar, children }: { titulo: string; aoFechar: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
+  const fechar = useRef(aoFechar)
   useEffect(() => {
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && aoFechar()
+    fechar.current = aoFechar
+  })
+  // só ao abrir: foca a folha (sem roubar o foco a cada nova renderização, como as do relógio)
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && fechar.current()
     window.addEventListener('keydown', esc)
-    ref.current?.focus()
+    if (!ref.current?.contains(document.activeElement)) ref.current?.focus()
     return () => window.removeEventListener('keydown', esc)
-  }, [aoFechar])
+  }, [])
   return (
     <div className="folha-fundo" onClick={aoFechar}>
       <div className="folha" role="dialog" aria-modal="true" aria-label={titulo} tabIndex={-1} ref={ref} onClick={(e) => e.stopPropagation()}>
         <div className="folha-cabeca">
           <h2>{titulo}</h2>
           <button type="button" className="fechar" aria-label="Fechar" onClick={aoFechar}>
-            ✕
+            <Icone nome="fechar" tamanho={18} />
           </button>
         </div>
         <div className="folha-conteudo">{children}</div>

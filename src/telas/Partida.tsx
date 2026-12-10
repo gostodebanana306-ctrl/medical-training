@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import type { Caso } from '../motor/esquemas'
+import type { Caso, Nivel } from '../motor/esquemas'
 import type { Conteudo } from '../motor/validar'
 import { agir, iniciar, type Contexto, type Estado } from '../motor/simulacao'
 import { avaliar } from '../motor/avaliar'
@@ -9,9 +9,9 @@ import { Debriefing } from './Debriefing'
 import { Folha } from '../componentes/Folha'
 
 /** Uma partida de um caso: impressão inicial → atendimento → debriefing. */
-export function Partida({ caso, conteudo, aoSair }: { caso: Caso; conteudo: Conteudo; aoSair: () => void }) {
+export function Partida({ caso, conteudo, nivel, aoSair }: { caso: Caso; conteudo: Conteudo; nivel: Nivel; aoSair: () => void }) {
   const ctx: Contexto = useMemo(() => ({ caso, conteudo }), [caso, conteudo])
-  const [estado, setEstado] = useState<Estado>(() => iniciar(caso))
+  const [estado, setEstado] = useState<Estado>(() => iniciar(caso, nivel))
   const [comecou, setComecou] = useState(false)
   const [confirmarSaida, setConfirmarSaida] = useState(false)
 
@@ -21,7 +21,7 @@ export function Partida({ caso, conteudo, aoSair }: { caso: Caso; conteudo: Cont
         caso={caso}
         aoVoltar={aoSair}
         aoConfirmar={(impressao, achados) => {
-          setEstado(agir(iniciar(caso), `impressao:${impressao}`, ctx, { achados }).estado)
+          setEstado(agir(iniciar(caso, nivel), `impressao:${impressao}`, ctx, { achados }).estado)
           setComecou(true)
         }}
       />
@@ -35,7 +35,7 @@ export function Partida({ caso, conteudo, aoSair }: { caso: Caso; conteudo: Cont
         avaliacao={avaliar(estado, ctx)}
         aoSair={aoSair}
         aoRepetir={() => {
-          setEstado(iniciar(caso))
+          setEstado(iniciar(caso, nivel))
           setComecou(false)
         }}
       />

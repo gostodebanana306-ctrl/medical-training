@@ -1,7 +1,18 @@
 import { useState } from 'react'
 import { carregarConteudo } from './conteudo/carregar'
-import { CENARIOS, type Caso } from './motor/esquemas'
+import { CENARIOS, NIVEIS, type Caso, type Nivel } from './motor/esquemas'
 import { Partida } from './telas/Partida'
+import { NOME_NIVEL } from './telas/rotulos'
+
+const CHAVE_NIVEL = 'mt:nivel'
+function nivelSalvo(): Nivel {
+  try {
+    const n = localStorage.getItem(CHAVE_NIVEL)
+    return (NIVEIS as readonly string[]).includes(n ?? '') ? (n as Nivel) : 'academico'
+  } catch {
+    return 'academico'
+  }
+}
 
 const resultado = carregarConteudo()
 
@@ -13,6 +24,15 @@ const INFO_CENARIO: Record<(typeof CENARIOS)[number], { nome: string; descricao:
 
 export default function App() {
   const [casoId, setCasoId] = useState<string>()
+  const [nivel, setNivelEstado] = useState<Nivel>(nivelSalvo)
+  const setNivel = (n: Nivel) => {
+    setNivelEstado(n)
+    try {
+      localStorage.setItem(CHAVE_NIVEL, n)
+    } catch {
+      /* sem armazenamento: só não lembra */
+    }
+  }
 
   if (!resultado.ok) {
     return (
@@ -30,7 +50,16 @@ export default function App() {
 
   const casos = resultado.conteudo.casos
   const caso = casos.find((c) => c.id === casoId)
-  if (caso) return <Partida key={caso.id} caso={caso} conteudo={resultado.conteudo} aoSair={() => setCasoId(undefined)} />
+  if (caso)
+    return (
+      <Partida
+        key={caso.id}
+        caso={caso}
+        conteudo={resultado.conteudo}
+        nivel={caso.niveis.includes(nivel) ? nivel : caso.niveis[0]}
+        aoSair={() => setCasoId(undefined)}
+      />
+    )
 
   return (
     <main className="pagina">
@@ -38,6 +67,16 @@ export default function App() {
         <p className="marca">Medical Training</p>
         <h1>Escolha um cenário</h1>
       </header>
+      <section className="escolha-nivel" aria-label="Nível de dificuldade">
+        <div className="abas" role="radiogroup">
+          {NIVEIS.map((n) => (
+            <button key={n} type="button" role="radio" aria-checked={nivel === n} onClick={() => setNivel(n)}>
+              {NOME_NIVEL[n].nome}
+            </button>
+          ))}
+        </div>
+        <p className="dica">{NOME_NIVEL[nivel].descricao}</p>
+      </section>
       {CENARIOS.map((c) => (
         <CartaoCenario key={c} cenario={c} casos={casos.filter((x) => x.cenario === c && x.status !== 'exemplo')} aoEscolher={setCasoId} />
       ))}

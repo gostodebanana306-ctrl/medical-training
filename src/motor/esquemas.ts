@@ -113,6 +113,8 @@ export const MedicamentoSchema = z.strictObject({
   nome: z.string().min(1),
   sinonimos: z.array(z.string()).default([]),
   vias: z.array(z.enum(VIAS)).min(1),
+  /** Como o remédio existe na unidade (ex.: "Comprimido 100 mg"); aparece na hora de prescrever. */
+  apresentacoes: z.array(z.string()).default([]),
   /** Faixas de dose entram junto com a ficha de evidências de cada tema e a revisão médica. */
   doses: z
     .array(

@@ -1,0 +1,114 @@
+import { formatarMinuto, nomeDoAlvo, separar, type Contexto, type Estado, type Registro } from '../motor/simulacao'
+
+const TIPO: Record<string, string> = {
+  impressao: 'Impressão',
+  perguntar: 'Anamnese',
+  examinar: 'Exame físico',
+  'pedir-exame': 'Exame pedido',
+  prescrever: 'Medicação',
+  procedimento: 'Procedimento',
+  diagnostico: 'Hipótese',
+  destino: 'Destino',
+}
+
+function descrever(r: Pick<Registro, 'acao' | 'detalhe'>, ctx: Contexto): string {
+  const [tipo, alvo] = separar(r.acao)
+  if (tipo === 'impressao') return { estavel: 'Estável', 'potencialmente-grave': 'Potencialmente grave', grave: 'Grave' }[alvo] ?? alvo
+  const nome = nomeDoAlvo(r.acao, ctx)
+  const rx = r.detalhe?.prescricao
+  return rx ? `${nome} ${rx.dose.toLocaleString('pt-BR')} ${rx.unidade} ${rx.via.toUpperCase()}` : nome
+}
+
+/** "O que já fiz": ordens em andamento, exames, medicações e a linha do tempo. */
+export function Prontuario({ estado, ctx, abrirResultado }: { estado: Estado; ctx: Contexto; abrirResultado: (id: string) => void }) {
+  const m = estado.minuto
+  const exames = estado.exames
+  const meds = estado.registros.filter((r) => r.acao.startsWith('prescrever:'))
+  const linha = estado.registros.filter((r) => !r.acao.startsWith('perguntar:'))
+  const perguntas = estado.registros.filter((r) => r.acao.startsWith('perguntar:')).length
+
+  return (
+    <div className="prontuario">
+      {estado.ordens.length > 0 && (
+        <section>
+          <h3>Em andamento</h3>
+          <ul>
+            {estado.ordens.map((o, i) => (
+              <li key={i} className="em-andamento">
+                <span>{descrever(o, ctx)}</span>
+                <small>{o.executaEm === undefined ? 'aguardando acesso venoso' : `~${Math.max(1, Math.ceil(o.executaEm - m))} min`}</small>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section>
+        <h3>Exames</h3>
+        {exames.length === 0 ? (
+          <p className="dica">Nenhum exame pedido.</p>
+        ) : (
+          <ul>
+            {exames.map((e) => {
+              const pronto = e.prontoEm <= m + 1e-9
+              const nome = ctx.conteudo.exames.find((x) => x.id === e.id)?.nome ?? e.id
+              return (
+                <li key={e.id}>
+                  {pronto ? (
+                    <button type="button" className="link-linha" onClick={() => abrirResultado(e.id)}>
+                      <span>{nome}</span>
+                      <small>ver resultado</small>
+                    </button>
+                  ) : (
+                    <>
+                      <span>{nome}</span>
+                      <small>sai em ~{Math.max(1, Math.ceil(e.prontoEm - m))} min</small>
+                    </>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </section>
+
+      <section>
+        <h3>Medicações administradas</h3>
+        {meds.length === 0 ? (
+          <p className="dica">Nenhuma ainda.</p>
+        ) : (
+          <ul>
+            {meds.map((r, i) => (
+              <li key={i}>
+                <span>{descrever(r, ctx)}</span>
+                <small>{formatarMinuto(r.minuto)}</small>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section>
+        <h3>Linha do tempo</h3>
+        <ol className="linha-tempo">
+          {linha.map((r, i) => (
+            <li key={i}>
+              <time>{formatarMinuto(r.minuto)}</time>
+              <span>
+                <small>{TIPO[separar(r.acao)[0]]}</small> {descrever(r, ctx)}
+              </span>
+            </li>
+          ))}
+          {perguntas > 0 && (
+            <li>
+              <time>·</time>
+              <span>
+                <small>Anamnese</small> {perguntas} pergunta(s) feitas
+              </span>
+            </li>
+          )}
+        </ol>
+      </section>
+    </div>
+  )
+}
