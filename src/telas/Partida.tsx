@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Caso, Nivel } from '../motor/esquemas'
 import type { Conteudo } from '../motor/validar'
 import { agir, iniciar, type Contexto, type Estado } from '../motor/simulacao'
@@ -7,6 +7,7 @@ import { ImpressaoInicial } from './ImpressaoInicial'
 import { Atendimento } from './Atendimento'
 import { Debriefing } from './Debriefing'
 import { Folha } from '../componentes/Folha'
+import { registrarResultado } from '../progresso'
 
 /** Uma partida de um caso: impressão inicial → atendimento → debriefing. */
 export function Partida({ caso, conteudo, nivel, aoSair }: { caso: Caso; conteudo: Conteudo; nivel: Nivel; aoSair: () => void }) {
@@ -14,6 +15,15 @@ export function Partida({ caso, conteudo, nivel, aoSair }: { caso: Caso; conteud
   const [estado, setEstado] = useState<Estado>(() => iniciar(caso, nivel))
   const [comecou, setComecou] = useState(false)
   const [confirmarSaida, setConfirmarSaida] = useState(false)
+  const avaliacao = useMemo(() => (estado.encerrado ? avaliar(estado, ctx) : undefined), [estado, ctx])
+
+  // guarda a nota uma vez por partida terminada (a repetição cria um novo estado)
+  const salvo = useRef<Estado>(undefined)
+  useEffect(() => {
+    if (!avaliacao || salvo.current === estado) return
+    salvo.current = estado
+    registrarResultado(caso.id, nivel, avaliacao.nota)
+  }, [avaliacao, estado, caso.id, nivel])
 
   if (!comecou)
     return (
@@ -27,12 +37,12 @@ export function Partida({ caso, conteudo, nivel, aoSair }: { caso: Caso; conteud
       />
     )
 
-  if (estado.encerrado)
+  if (avaliacao)
     return (
       <Debriefing
         ctx={ctx}
         estado={estado}
-        avaliacao={avaliar(estado, ctx)}
+        avaliacao={avaliacao}
         aoSair={aoSair}
         aoRepetir={() => {
           setEstado(iniciar(caso, nivel))
