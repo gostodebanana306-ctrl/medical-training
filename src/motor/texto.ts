@@ -10,13 +10,13 @@ export function normalizar(s: string): string {
     .trim()
 }
 
-/** Palavras que não ajudam a identificar a pergunta. */
+/** Palavras que não ajudam a identificar a pergunta. (Interrogativos como "como", "onde" e "quando" ficam: eles distinguem intenções.) */
 const PALAVRAS_VAZIAS = new Set(
   (
     'o a os as um uma uns umas de do da dos das e ou em no na nos nas por pelo pela para pra pro com sem que se ' +
     'voce vc senhor senhora sr sra seu sua seus suas meu minha eu ele ela isso isto esse essa aquele aquela ' +
-    'tem teve ter esta estao ta tava foi era e eh ja ai aqui la agora algum alguma alguns algumas qual quais ' +
-    'como quando onde porque por que muito pouco mais menos tambem entao me te lhe nao sim ne hoje doutor dr dra ' +
+    'tem teve ter esta estao ta tava foi era e eh ja ai aqui la agora algum alguma alguns algumas ' +
+    'porque por que muito pouco mais menos tambem entao me te lhe nao sim ne hoje doutor dr dra ' +
     'consegue pode poderia sabe sabia dizer fala falar conta contar'
   ).split(' '),
 )
@@ -30,6 +30,10 @@ const SINONIMOS: Record<string, string> = {
   medicacoes: 'medicacao',
   derrame: 'avc',
   isquemia: 'avc',
+  infartou: 'infarto',
+  infartar: 'infarto',
+  enfarte: 'infarto',
+  infarte: 'infarto',
   cigarro: 'fuma',
   fumante: 'fuma',
   fumar: 'fuma',
@@ -129,10 +133,14 @@ export function palavrasParecidas(a: string, b: string): number {
   return 0
 }
 
-/** Similaridade (0 a 1) entre dois conjuntos de palavras: coeficiente de Dice com casamento aproximado. */
-export function similaridade(a: string[], b: string[]): number {
+/**
+ * Similaridade (0 a 1) entre dois conjuntos de palavras: coeficiente de Dice com
+ * casamento aproximado, ponderado pelo peso de cada palavra (ex.: IDF).
+ */
+export function similaridade(a: string[], b: string[], peso: (t: string) => number = () => 1): number {
   if (!a.length || !b.length) return 0
   const somaMelhores = (x: string[], y: string[]) =>
-    x.reduce((soma, t) => soma + Math.max(...y.map((u) => palavrasParecidas(t, u))), 0)
-  return (somaMelhores(a, b) + somaMelhores(b, a)) / (a.length + b.length)
+    x.reduce((soma, t) => soma + peso(t) * Math.max(...y.map((u) => palavrasParecidas(t, u))), 0)
+  const total = (x: string[]) => x.reduce((soma, t) => soma + peso(t), 0)
+  return (somaMelhores(a, b) + somaMelhores(b, a)) / (total(a) + total(b))
 }

@@ -4,7 +4,7 @@
  * normalização + sinônimos + casamento aproximado com os exemplos de cada intenção.
  */
 import type { Intencao } from './esquemas'
-import { normalizar, similaridade, tokens } from './texto'
+import { normalizar, palavrasParecidas, similaridade, tokens } from './texto'
 
 export type Candidato = { intencao: Intencao; pontuacao: number }
 
@@ -21,25 +21,52 @@ export const LIMIAR_DUVIDA = 0.4
 /** Se as duas melhores intenções ficam muito próximas, pergunta em vez de chutar. */
 const MARGEM_MINIMA = 0.06
 
-type Indice = { intencao: Intencao; frases: string[][]; rotulo: string[] }[]
+type Indice = { itens: { intencao: Intencao; frases: string[][]; rotulo: string[] }[]; peso: (t: string) => number }
 
+/**
+ * Prepara a ontologia para busca. Cada palavra recebe um peso IDF: palavras que
+ * aparecem em poucas intenções ("família", "viagra") pesam mais do que as que
+ * aparecem em muitas ("dor", "tem").
+ */
 export function criarIndice(ontologia: Intencao[]): Indice {
-  return ontologia.map((intencao) => ({
+  const itens = ontologia.map((intencao) => ({
     intencao,
     frases: intencao.exemplos.map(tokens).filter((t) => t.length > 0),
     rotulo: tokens(intencao.rotulo),
   }))
+  const df = new Map<string, number>()
+  for (const it of itens) for (const t of new Set([...it.frases.flat(), ...it.rotulo])) df.set(t, (df.get(t) ?? 0) + 1)
+  const n = itens.length
+  const idf = (d: number) => Math.log(1 + n / d)
+  const vocabulario = [...df.keys()]
+  const mediana = idf(1 + Math.round(n / 20))
+  const cache = new Map<string, number>()
+  const peso = (t: string): number => {
+    let p = cache.get(t)
+    if (p !== undefined) return p
+    const d = df.get(t)
+    if (d) p = idf(d)
+    else {
+      // palavra fora do vocabulário: usa a parecida mais próxima (erro de digitação), senão um peso médio
+      const parecida = vocabulario.find((v) => palavrasParecidas(t, v) > 0)
+      p = parecida ? idf(df.get(parecida)!) : mediana
+    }
+    cache.set(t, p)
+    return p
+  }
+  return { itens, peso }
 }
 
 export function candidatos(pergunta: string, indice: Indice, quantos = 3): Candidato[] {
   const t = tokens(pergunta)
   const exata = normalizar(pergunta)
   if (!exata) return []
-  return indice
+  const { peso } = indice
+  return indice.itens
     .map(({ intencao, frases, rotulo }) => {
       if (intencao.exemplos.some((e) => normalizar(e) === exata)) return { intencao, pontuacao: 1 }
       if (!t.length) return { intencao, pontuacao: 0 }
-      const melhor = Math.max(similaridade(t, rotulo) * 0.9, ...frases.map((f) => similaridade(t, f)))
+      const melhor = Math.max(similaridade(t, rotulo, peso) * 0.9, ...frases.map((f) => similaridade(t, f, peso)))
       return { intencao, pontuacao: melhor }
     })
     .sort((a, b) => b.pontuacao - a.pontuacao)

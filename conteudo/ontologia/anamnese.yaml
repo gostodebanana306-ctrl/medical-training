@@ -110,12 +110,12 @@
   resposta_padrao: "Que eu saiba, nenhuma."
 - id: AP.cirurgias
   rotulo: Cirurgias e internações
-  exemplos: ["já fez cirurgia", "já operou", "já ficou internado", "cirurgias prévias", "internações anteriores"]
+  exemplos: ["já fez cirurgia", "já operou", "fez alguma operação", "cirurgias prévias", "operou recentemente"]
   resposta_padrao: "Nunca operei."
 
 - id: AF.doencas
   rotulo: Antecedentes familiares
-  exemplos: ["alguém na família tem doença", "pais tem alguma doença", "histórico familiar", "doença na família", "infarto na família"]
+  exemplos: ["alguém na família tem doença", "pais tem alguma doença", "histórico familiar", "doença na família", "infarto na família", "alguém da família tem problema de coração", "seu pai ou sua mãe tem alguma doença", "alguém da família morreu do coração"]
   resposta_padrao: "Não que eu saiba."
 
 - id: HV.tabagismo
@@ -168,3 +168,179 @@
   rotulo: Uso de remédio para ereção
   exemplos: ["usou remédio para ereção", "tomou viagra", "usa sildenafil", "tomou tadalafila", "remédio pra disfunção erétil"]
   resposta_padrao: "Não, doutor."
+
+# --- ampliação da Etapa 1: identificação, HDA detalhada, sintomas-chave de diferenciais, fatores de risco e comunicação ---
+- id: ID.nome
+  rotulo: Nome
+  exemplos: ["qual seu nome", "como o senhor se chama", "como posso te chamar", "seu nome completo"]
+  resposta_padrao: "Tá na ficha, doutor."
+- id: ID.estado_civil
+  rotulo: Com quem mora / estado civil
+  exemplos: ["é casado", "mora com quem", "tem esposa", "tem família aqui", "mora sozinho", "estado civil"]
+  resposta_padrao: "Moro com a família."
+- id: ID.procedencia
+  rotulo: Onde mora
+  exemplos: ["onde o senhor mora", "de onde você é", "mora em que bairro", "é daqui da cidade", "procedência"]
+  resposta_padrao: "Moro aqui perto."
+- id: ID.escolaridade
+  rotulo: Escolaridade
+  exemplos: ["estudou até que série", "qual sua escolaridade", "sabe ler", "fez faculdade", "até onde estudou"]
+  resposta_padrao: "Estudei até o fundamental."
+
+- id: HDA.relacao_esforco
+  rotulo: Relação com esforço
+  exemplos: ["começou fazendo esforço", "aparece quando faz força", "dói quando anda rápido", "estava fazendo o que quando começou", "dor aos esforços", "aparece subindo escada"]
+  resposta_padrao: "Não reparei se tem a ver com esforço."
+- id: HDA.posicao
+  rotulo: Muda com a posição
+  exemplos: ["muda quando deita", "melhora sentado inclinado pra frente", "piora deitado", "a posição muda a dor", "dói mais deitado de barriga pra cima"]
+  resposta_padrao: "Não muda com a posição."
+- id: HDA.relacao_alimentacao
+  rotulo: Relação com alimentação
+  exemplos: ["piora depois de comer", "tem relação com comida", "aparece depois das refeições", "melhora quando come", "comeu alguma coisa diferente"]
+  resposta_padrao: "Não tem nada a ver com comida."
+- id: HDA.duracao_episodio
+  rotulo: Duração de cada episódio
+  exemplos: ["quanto tempo dura a dor", "dura quantos minutos", "é contínua ou vai e volta", "passa sozinha depois de um tempo", "fica o tempo todo"]
+  resposta_padrao: "Fica um tempo e depois passa."
+- id: HDA.frequencia
+  rotulo: Frequência
+  exemplos: ["quantas vezes por dia", "com que frequência acontece", "toda semana", "acontece sempre", "quantas vezes já aconteceu"]
+  resposta_padrao: "De vez em quando."
+- id: HDA.tratamento_previo
+  rotulo: Tomou algo antes de vir
+  exemplos: ["tomou algum remédio para isso", "tomou alguma coisa antes de vir", "se automedicou", "tomou remédio em casa", "usou alguma medicação pra dor"]
+  resposta_padrao: "Não tomei nada, não."
+- id: HDA.atendimento_previo
+  rotulo: Já procurou atendimento por isso
+  exemplos: ["já foi ao médico por isso", "procurou outro serviço", "já passou em consulta por causa disso", "fez algum exame por isso", "já tratou isso antes"]
+  resposta_padrao: "Não, é a primeira vez que procuro."
+
+- id: ISDA.tontura
+  rotulo: Tontura
+  exemplos: ["sente tontura", "ficou tonto", "a cabeça rodando", "vertigem", "sensação de que vai desmaiar"]
+  resposta_padrao: "Tontura, não."
+- id: ISDA.edema
+  rotulo: Inchaço nas pernas
+  exemplos: ["as pernas incham", "tem inchaço", "pé inchado", "edema nas pernas", "tornozelo inchado"]
+  resposta_padrao: "Não incha, não."
+- id: ISDA.ortopneia
+  rotulo: Falta de ar ao deitar
+  exemplos: ["falta de ar quando deita", "dorme com quantos travesseiros", "precisa dormir sentado", "acorda sem ar à noite", "ortopneia"]
+  resposta_padrao: "Não, durmo normal."
+- id: ISDA.dor_panturrilha
+  rotulo: Dor ou inchaço em uma perna (panturrilha)
+  exemplos: ["dor na batata da perna", "uma perna inchada", "dor na panturrilha", "perna vermelha e inchada", "uma perna mais grossa que a outra"]
+  resposta_padrao: "Não, as pernas tão boas."
+- id: ISDA.hemoptise
+  rotulo: Tosse com sangue
+  exemplos: ["tossiu sangue", "escarro com sangue", "catarro com sangue", "hemoptise", "saiu sangue na tosse"]
+  resposta_padrao: "Não, nada de sangue."
+- id: ISDA.sibilancia
+  rotulo: Chiado no peito
+  exemplos: ["chiado no peito", "peito chiando", "sibilância", "faz barulho quando respira", "gatinho no peito"]
+  resposta_padrao: "Chiado, não."
+- id: ISDA.dor_abdominal
+  rotulo: Dor na barriga
+  exemplos: ["dor na barriga", "dor no estômago", "dor abdominal", "a barriga dói", "queimação no estômago"]
+  resposta_padrao: "Barriga tá boa."
+- id: ISDA.diarreia
+  rotulo: Diarreia / hábito intestinal
+  exemplos: ["teve diarreia", "como está o intestino", "fezes moles", "intestino solto", "evacuando normal"]
+  resposta_padrao: "Intestino normal."
+- id: ISDA.urina
+  rotulo: Queixas urinárias
+  exemplos: ["dor para urinar", "arde pra fazer xixi", "urina normal", "está urinando bem", "sangue na urina"]
+  resposta_padrao: "Xixi normal."
+- id: ISDA.deficit_neurologico
+  rotulo: Fraqueza ou dormência de um lado / fala enrolada
+  exemplos: ["fraqueza de um lado do corpo", "boca torta", "fala enrolada", "dormência no braço e na perna", "perdeu a força"]
+  resposta_padrao: "Não, nada disso."
+- id: ISDA.visao
+  rotulo: Alteração visual
+  exemplos: ["vista embaçada", "enxergando mal", "visão turva", "viu pontos brilhantes", "perdeu a visão"]
+  resposta_padrao: "Tô enxergando normal."
+- id: ISDA.perda_peso
+  rotulo: Perda de peso
+  exemplos: ["perdeu peso", "emagreceu sem querer", "a roupa ficou larga", "perda de peso", "emagrecimento"]
+  resposta_padrao: "Não reparei, não."
+- id: ISDA.apetite
+  rotulo: Apetite
+  exemplos: ["está comendo bem", "como está o apetite", "perdeu a fome", "tem fome", "apetite"]
+  resposta_padrao: "Tô comendo normal."
+- id: ISDA.sono
+  rotulo: Sono
+  exemplos: ["está dormindo bem", "como está o sono", "tem insônia", "acorda de noite", "dorme quantas horas"]
+  resposta_padrao: "Durmo bem."
+
+- id: AP.hipertensao
+  rotulo: Pressão alta
+  exemplos: ["tem pressão alta", "é hipertenso", "a pressão costuma ser alta", "toma remédio de pressão", "hipertensão"]
+  resposta_padrao: "Que eu saiba, não."
+- id: AP.diabetes
+  rotulo: Diabetes
+  exemplos: ["tem diabetes", "é diabético", "açúcar no sangue alto", "tem açúcar alto", "glicose alta"]
+  resposta_padrao: "Diabetes, não."
+- id: AP.dislipidemia
+  rotulo: Colesterol alto
+  exemplos: ["tem colesterol alto", "gordura no sangue", "triglicerídeos altos", "toma remédio pra colesterol", "dislipidemia"]
+  resposta_padrao: "Nunca me falaram."
+- id: AP.cardiopatia
+  rotulo: Doença do coração prévia
+  exemplos: ["já teve infarto", "tem problema no coração", "já colocou stent", "já fez cateterismo", "insuficiência cardíaca", "doença cardíaca"]
+  resposta_padrao: "Do coração, nunca tive nada."
+- id: AP.pulmonar
+  rotulo: Asma, bronquite ou DPOC
+  exemplos: ["tem asma", "tem bronquite", "tem enfisema", "dpoc", "usa bombinha"]
+  resposta_padrao: "Não, do pulmão nada."
+- id: AP.renal
+  rotulo: Doença nos rins
+  exemplos: ["tem problema nos rins", "doença renal", "faz hemodiálise", "rim fraco", "insuficiência renal"]
+  resposta_padrao: "Dos rins, não."
+- id: AP.internacoes
+  rotulo: Internações anteriores
+  exemplos: ["já ficou internado", "internações anteriores", "já foi hospitalizado", "ficou no hospital alguma vez", "quantas vezes foi internado"]
+  resposta_padrao: "Internado, nunca fiquei."
+- id: AP.adesao
+  rotulo: Uso correto dos remédios
+  exemplos: ["toma os remédios direitinho", "toma o remédio da pressão certinho", "esquece de tomar", "toma todo dia", "parou algum remédio", "está tomando certinho"]
+  resposta_padrao: "Tomo direitinho."
+- id: AP.vacinas
+  rotulo: Vacinas
+  exemplos: ["está com as vacinas em dia", "tomou vacina da gripe", "carteira de vacinação", "tomou a vacina", "vacinas"]
+  resposta_padrao: "Acho que tá em dia."
+- id: AP.ultima_consulta
+  rotulo: Último acompanhamento médico
+  exemplos: ["quando foi ao médico pela última vez", "faz acompanhamento", "tem médico no posto", "última consulta", "faz check up"]
+  resposta_padrao: "Faz um tempo que não vou."
+
+- id: GO.dum
+  rotulo: Última menstruação
+  exemplos: ["quando foi sua última menstruação", "menstruação atrasada", "quando menstruou", "dum", "data da última menstruação"]
+  resposta_padrao: "Isso não se aplica, doutor."
+- id: GO.gestacao
+  rotulo: Possibilidade de gravidez
+  exemplos: ["pode estar grávida", "está grávida", "usa anticoncepcional", "tem chance de gravidez", "fez teste de gravidez"]
+  resposta_padrao: "Não, doutor."
+
+- id: HV.alimentacao
+  rotulo: Alimentação
+  exemplos: ["como é sua alimentação", "come muito sal", "come fritura", "come verdura", "dieta"]
+  resposta_padrao: "Como de tudo um pouco."
+- id: HV.estresse
+  rotulo: Estresse / saúde mental
+  exemplos: ["anda estressado", "está nervoso com alguma coisa", "ansiedade", "muita preocupação", "como está o humor"]
+  resposta_padrao: "Normal, doutor."
+
+- id: COM.preocupacao
+  rotulo: O que o paciente acha que é / o que preocupa
+  exemplos: ["o que o senhor acha que é", "o que te preocupa", "tem medo de alguma coisa", "o que acha que está acontecendo", "qual sua maior preocupação"]
+  resposta_padrao: "Não sei, doutor. Por isso vim."
+- id: COM.expectativa
+  rotulo: O que espera do atendimento
+  exemplos: ["o que espera da consulta", "como posso te ajudar hoje", "o que gostaria que eu fizesse", "veio buscar o quê", "o que espera de mim"]
+  resposta_padrao: "Quero melhorar, doutor."
+- id: COM.duvidas
+  rotulo: Ficou alguma dúvida?
+  exemplos: ["tem alguma dúvida", "entendeu tudo", "quer perguntar alguma coisa", "ficou alguma dúvida", "posso explicar de novo"]
+  resposta_padrao: "Não, doutor. Entendi."

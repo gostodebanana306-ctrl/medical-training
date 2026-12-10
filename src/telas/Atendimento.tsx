@@ -7,7 +7,7 @@ import { CenaPaciente } from '../componentes/CenaPaciente'
 import { Monitor } from '../componentes/Monitor'
 import { Folha, ListaBusca } from '../componentes/Folha'
 
-export const NOME_DESTINO: Record<(typeof DESTINOS)[number], string> = {
+const NOME_DESTINO: Record<(typeof DESTINOS)[number], string> = {
   alta: 'Alta',
   'alta-com-retorno': 'Alta com retorno',
   observacao: 'Observação na unidade',

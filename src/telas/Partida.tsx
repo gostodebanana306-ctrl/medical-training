@@ -6,16 +6,14 @@ import { avaliar } from '../motor/avaliar'
 import { ImpressaoInicial } from './ImpressaoInicial'
 import { Atendimento } from './Atendimento'
 import { Debriefing } from './Debriefing'
+import { Folha } from '../componentes/Folha'
 
 /** Uma partida de um caso: impressão inicial → atendimento → debriefing. */
 export function Partida({ caso, conteudo, aoSair }: { caso: Caso; conteudo: Conteudo; aoSair: () => void }) {
   const ctx: Contexto = useMemo(() => ({ caso, conteudo }), [caso, conteudo])
   const [estado, setEstado] = useState<Estado>(() => iniciar(caso))
   const [comecou, setComecou] = useState(false)
-
-  const sair = () => {
-    if (!comecou || estado.encerrado || window.confirm('Sair do caso? O atendimento será perdido.')) aoSair()
-  }
+  const [confirmarSaida, setConfirmarSaida] = useState(false)
 
   if (!comecou)
     return (
@@ -43,5 +41,22 @@ export function Partida({ caso, conteudo, aoSair }: { caso: Caso; conteudo: Cont
       />
     )
 
-  return <Atendimento ctx={ctx} estado={estado} setEstado={setEstado} aoVoltar={sair} />
+  return (
+    <>
+      <Atendimento ctx={ctx} estado={estado} setEstado={setEstado} aoVoltar={() => setConfirmarSaida(true)} />
+      {confirmarSaida && (
+        <Folha titulo="Sair do caso?" aoFechar={() => setConfirmarSaida(false)}>
+          <p className="dica">O atendimento em andamento será perdido.</p>
+          <div className="linha">
+            <button type="button" className="botao-secundario" onClick={() => setConfirmarSaida(false)}>
+              Continuar o caso
+            </button>
+            <button type="button" className="botao-principal" onClick={aoSair}>
+              Sair
+            </button>
+          </div>
+        </Folha>
+      )}
+    </>
+  )
 }

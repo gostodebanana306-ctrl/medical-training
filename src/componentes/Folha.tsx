@@ -32,16 +32,14 @@ export function ListaBusca({ itens, aoEscolher, placeholder }: { itens: ItemList
   const [busca, setBusca] = useState('')
   const q = normalizar(busca)
   const filtrados = q ? itens.filter((i) => [i.nome, ...(i.sinonimos ?? [])].some((n) => normalizar(n).includes(q))) : itens
-  let grupoAnterior: string | undefined
   return (
     <>
       {itens.length > 6 && (
         <input className="busca" type="search" placeholder={placeholder} value={busca} onChange={(e) => setBusca(e.target.value)} aria-label={placeholder} />
       )}
       <ul className="lista-acoes">
-        {filtrados.map((i) => {
-          const cabeca = i.grupo && i.grupo !== grupoAnterior ? i.grupo : undefined
-          grupoAnterior = i.grupo
+        {filtrados.map((i, k) => {
+          const cabeca = i.grupo && i.grupo !== filtrados[k - 1]?.grupo ? i.grupo : undefined
           return (
             <li key={i.id}>
               {cabeca && <div className="lista-grupo">{cabeca}</div>}

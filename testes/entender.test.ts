@@ -57,3 +57,46 @@ describe('entendimento das perguntas', () => {
     expect(entender('', indice).tipo).toBe('nao-entendido')
   })
 })
+
+const CASOS_AMPLIADOS: [string, string][] = [
+  ['o senhor tem diabetes?', 'AP.diabetes'],
+  ['tem pressao alta?', 'AP.hipertensao'],
+  ['e o colesterol?', 'AP.dislipidemia'],
+  ['ja infartou antes?', 'AP.cardiopatia'],
+  ['ja ficou internado alguma vez?', 'AP.internacoes'],
+  ['toma o remedio da pressao certinho?', 'AP.adesao'],
+  ['tomou algum remedio antes de vir pra ca?', 'HDA.tratamento_previo'],
+  ['a dor começou fazendo esforço?', 'HDA.relacao_esforco'],
+  ['muda quando o senhor deita?', 'HDA.posicao'],
+  ['a dor vai e volta ou é contínua?', 'HDA.duracao_episodio'],
+  ['tem inchaço nas pernas?', 'ISDA.edema'],
+  ['a batata da perna doi?', 'ISDA.dor_panturrilha'],
+  ['ficou com a boca torta ou fraqueza de um lado?', 'ISDA.deficit_neurologico'],
+  ['tossiu sangue?', 'ISDA.hemoptise'],
+  ['o que o senhor acha que é?', 'COM.preocupacao'],
+  ['qual o seu nome?', 'ID.nome'],
+  ['mora com quem?', 'ID.estado_civil'],
+  ['usa droga?', 'HV.drogas'],
+  // regressões: interrogativos distinguem intenções; família ≠ antecedente pessoal
+  ['e essa dor, como que ela é?', 'HDA.carater'],
+  ['o pai do senhor tinha problema de coração?', 'AF.doencas'],
+]
+
+describe('entendimento · ontologia ampliada', () => {
+  it.each(CASOS_AMPLIADOS)('"%s" → %s', (pergunta, esperado) => {
+    const r = entender(pergunta, indice)
+    const top = candidatos(pergunta, indice).map((c) => `${c.intencao.id}=${c.pontuacao.toFixed(2)}`).join(' ')
+    if (r.tipo === 'entendido') expect(r.intencao.id, top).toBe(esperado)
+    else if (r.tipo === 'duvida') expect(r.opcoes.map((o) => o.intencao.id), top).toContain(esperado)
+    else expect.fail(`não entendido (${top})`)
+  })
+
+  it('a maioria das perguntas é entendida direto, sem "você quis dizer"', () => {
+    const todas = [...CASOS, ...CASOS_AMPLIADOS]
+    const diretas = todas.filter(([p, id]) => {
+      const r = entender(p, indice)
+      return r.tipo === 'entendido' && r.intencao.id === id
+    })
+    expect(diretas.length / todas.length).toBeGreaterThanOrEqual(0.8)
+  })
+})

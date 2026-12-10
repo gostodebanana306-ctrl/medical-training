@@ -470,6 +470,7 @@ variacoes:
   - jogador robô.
 - **Pronto quando:** dá para jogar o caso do início ao fim pelo celular, receber nota e debriefing, e o jogador robô passa.
 - **Validação:** você joga e mostra para 3 a 5 colegas.
+- **Andamento (10/12/2026):** motor, entendimento de texto (camada 1 com pesos IDF), 84 intenções, telas da sala vermelha e debriefing prontos; o caso V1 é jogável do início ao fim e o jogador robô passa (73 testes). Falta: ampliar a ontologia até cerca de 150 intenções, imagem real de ECG (PTB-XL) no lugar do laudo em texto, revisão médica da ficha e do caso, e a validação com colegas.
 
 ### Etapa 2 — Os três cenários (cerca de 3 semanas)
 - **Entregas:**
