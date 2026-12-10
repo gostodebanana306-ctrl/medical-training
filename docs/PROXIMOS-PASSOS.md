@@ -1,0 +1,150 @@
+# Próximos passos: melhorias e casos
+
+*Atualizado em 10/12/2026, depois do primeiro caso jogável (V1, IAM com supra).*
+*Complementa o `PLANEJAMENTO.md` (seção 9, Etapas 2 e 3) e reordena o trabalho em ciclos curtos.*
+
+## 1. Como vamos trabalhar daqui pra frente
+
+O trabalho vai em **ciclos curtos**. Em cada ciclo:
+1. eu entrego uma prévia jogável (o link de sempre);
+2. você joga e anota o que incomodou;
+3. o ciclo seguinte começa por essas anotações.
+
+**Regra de ouro:** antes de copiar o modelo para UBS e UPA, a experiência do V1 precisa estar boa. Corrigir a interface com 1 caso é barato; com 12 casos fica caro.
+
+---
+
+## 2. O que o V1 mostrou que precisa melhorar
+
+Problemas que eu mesmo notei ao jogar o caso:
+
+| # | Problema | Por que importa |
+|---|---|---|
+| 1 | Na tela de atendimento, o paciente vira uma miniatura e a conversa toma tudo | Perde-se a "impressão" do paciente, que é o diferencial do app |
+| 2 | O tempo só anda quando você age: não existe urgência | Na sala vermelha, o aprendizado central é tempo (porta-ECG, porta-agulha) |
+| 3 | Tudo o que você manda fazer (acesso, monitor) "trava" o seu tempo | Na vida real a equipe faz em paralelo enquanto você conversa |
+| 4 | Ícones em emoji e listas longas (diagnósticos, unidades de dose) | Parece protótipo; escolher a unidade entre 10 opções é chato |
+| 5 | Exame físico e laudos são só texto, e o ECG é um laudo escrito | O aluno precisa ver o ECG, não ler a conclusão |
+| 6 | O paciente responde igual à mesma pergunta repetida e não muda o exame quando piora | Quebra a sensação de paciente vivo |
+| 7 | O debriefing é uma lista longa de frases | Difícil enxergar onde errou e o que levar para casa |
+| 8 | Não há "O que já fiz", tutorial, progresso salvo nem níveis funcionando | Primeiro uso confuso e pouca razão para voltar |
+| 9 | O caso sempre se repete igual | Pouca rejogabilidade |
+
+---
+
+## 3. Melhorias, por frente
+
+Prioridade: **A** = entra no próximo ciclo · **B** = antes do teste com usuários (Etapa 3) · **C** = depois.
+
+### 3.1 Interface
+
+| Melhoria | O que muda | Prioridade |
+|---|---|---|
+| Nova tela de atendimento | O paciente fica grande no topo, recolhível; tocar no paciente amplia a cena. No celular: cena + monitor em cima, conversa embaixo. No tablet/computador: duas colunas | A |
+| Ícones próprios | Ícones desenhados (estetoscópio, tubo de ensaio, seringa…) no lugar dos emojis | A |
+| Monitor de verdade | Traçado contínuo na frequência real, curva de SpO₂, alarme visual (e sonoro, opcional) quando um valor fica crítico | A |
+| "O que já fiz" | Linha do tempo das suas ações e das ordens em andamento ("acesso venoso: em andamento, 2 min") | A |
+| Prescrição mais rápida | O medicamento já sugere a unidade e as vias do catálogo; mostra a apresentação ("AAS 100 mg comprimido"); painel "Prescrição atual" | A |
+| Laudos com cara de laudo | Exames de laboratório em tabela com valor de referência e alterados em destaque; documento de laudo para imagem | B |
+| ECG em imagem | Traçados reais do PTB-XL (licença CC BY 4.0, uso comercial com crédito), com zoom | B |
+| Decidir em dois passos | Primeiro a hipótese (busca e diferenciais recentes), depois o destino | A |
+| Tela inicial com cartões ilustrados | Cada caso com o rosto do paciente, cenário, duração estimada, nível e sua melhor nota | B |
+| Exame físico por mapa do corpo | Tocar no tórax para auscultar, no abdome para palpar; sons de ausculta quando houver licença livre | C |
+| Modo escuro | Útil na sala vermelha e à noite | C |
+
+### 3.2 Jogabilidade
+
+| Melhoria | O que muda | Prioridade |
+|---|---|---|
+| **Ordens à equipe em paralelo** | "Monitorizar", "acesso venoso", "ECG" viram ordens que a Enf. Carla executa enquanto você conversa ("Feito, doutor"). Seu tempo só anda com o que **você** faz | A |
+| **Níveis funcionando** | **Acadêmico:** por turnos, roteiro de anamnese e dicas. **Padrão:** relógio correndo (acelerado, com pausa), sem dicas. **Plantão:** relógio mais rápido, eventos mais duros e sem "Você quis dizer…?" | A |
+| Paciente mais vivo | Repetiu a pergunta? "Já falei, doutor." Com dor forte, responde curto. As respostas e o exame físico mudam quando ele melhora ou piora | A |
+| Complicações reais | No V1, sem monitor e sem reperfusão, ele pode fazer **FV** e você precisa desfibrilar (exige o modo PCR, ver 3.3) | B |
+| Pedir ajuda à preceptora | No acadêmico, até 3 dicas por caso, com pequeno desconto na nota | B |
+| **Debriefing visual** | Nota por categoria em barras; **sua linha do tempo × a ideal** (porta-ECG, porta-agulha); 3 pontos para levar para casa; "ver o caminho ideal" | A |
+| Variações do caso | O mesmo quadro com outro contexto muda a conduta. Ex.: V1 com hemodinâmica a 60 min → angioplastia primária, não fibrinólise | B |
+| Tutorial | Um caso curto e guiado ensina os controles na primeira vez | B |
+| Progresso salvo | Histórico, melhor nota por caso e mapa de competências (no aparelho; conta na nuvem só na Etapa 5) | B |
+| Voz | Perguntar falando (Web Speech, gratuito no Chrome/Android; no iPhone, parcial) | B |
+
+### 3.3 Motor (o que os próximos casos exigem)
+
+Cada caso novo puxa recursos do motor. Construir o recurso uma vez serve a vários casos:
+
+| Recurso do motor | Para que serve | Casos que usam |
+|---|---|---|
+| M1. Achados e respostas que mudam com eventos | O exame, o ECG e as falas mudam quando o paciente piora ou melhora | Todos (asma, sepse, IAM pós-lise) |
+| M2. Tendências contínuas e efeito por dose | Sinais que vão mudando aos poucos; o efeito depende da dose (ex.: volume em mL/kg, noradrenalina) | Sepse, asma, dengue, AVC |
+| M3. Ordens em paralelo | Equipe executa enquanto você age (item da jogabilidade) | Todos da UPA e sala vermelha |
+| M4. Reavaliação e exames seriados | Reavaliar após tratamento; troponina 0 e 1–3 h; ECG seriado; doses repetidas (3 nebulizações a cada 20 min) | Asma, SCA sem supra, dengue |
+| M5. Consultas múltiplas (retorno) | "Consulta 1 → retorno em 4 semanas", com resultados de exames e adesão dependendo do que você fez | HAS, DM2, dengue (UBS) |
+| M6. Receita e plano de alta | Dose, frequência e duração para casa; orientações; sinais de alarme para voltar | HAS, DM2, asma, cistite, dengue |
+| M7. Escolhas de fala | Momentos de comunicação com opções (explicar diagnóstico, riscos da fibrinólise, má notícia) que pontuam em "comunicação" | Todos, sobretudo UBS |
+| M8. Escalas e escores interativos | Você preenche (NIHSS, CURB-65, HEART, classificação da dengue) e o motor confere | AVC, pneumonia, SCA sem supra, dengue |
+| M9. Modo PCR | Desfibrilador, ciclos de 2 min, checagem de ritmo, adrenalina e amiodarona no tempo certo, 5H/5T | PCR (V3), complicação do V1 |
+| M10. Variações paramétricas | Gerar variantes de um caso (idade, peso, contexto) com a rubrica certa para cada uma | V1, HAS, asma |
+
+---
+
+## 4. Ordem dos casos
+
+### 4.1 Os 12 do MVP (Etapas 2 e 3)
+
+A ordem prioriza **reaproveitar fichas e recursos do motor**:
+
+| Ordem | Caso | Cenário | Por que nesta posição | Recursos novos |
+|---|---|---|---|---|
+| ✅ | **V1** IAM com supra | Sala vermelha | Feito (rascunho, aguardando revisão) | — |
+| 1 | **U1** HAS ("Seu Antônio") | UBS | Lote L1; abre a mecânica de retorno da UBS | M5, M6, M7 |
+| 2 | **P1** Crise asmática | UPA | Lote L1; abre reavaliação e alta da UPA | M1, M2, M4, M6 |
+| 3 | **P2** SCA sem supra | UPA | Reaproveita a ficha do IAM e os catálogos de dor torácica | M4 (troponina seriada), M8 (HEART) |
+| 4 | **U3** Dengue A/B | UBS | Uma ficha (MS 2024) rende dois casos | M8 (classificação), M5 |
+| 5 | **P4** Dengue grupo C | UPA | Mesma ficha do U3 | M2 (hidratação por peso) |
+| 6 | **V2** Choque séptico | Sala vermelha | Exige infusões e metas de tempo; base para vários casos graves | M2 (noradrenalina, volume) |
+| 7 | **U4** Cistite | UBS | Curto, ensina uso racional (não pedir urocultura) | M6 |
+| 8 | **U2** DM2 | UBS | Usa retorno e exames de rotina já prontos | M5, M6 |
+| 9 | **P3** Pneumonia | UPA | Escore e decisão de destino | M8 (CURB-65) |
+| 10 | **V4** AVC isquêmico | Sala vermelha | Janela de tempo e escala NIHSS | M8 (NIHSS), M2 |
+| 11 | **V3** PCR em FV/TV | Sala vermelha | Exige o modo PCR, que também vira complicação do V1 | M9 |
+
+### 4.2 Depois do MVP (Etapa 6, já catalogados no plano)
+
+Os próximos casos saem do catálogo de 45, escolhidos assim:
+- **mais pedidos** pelos testadores;
+- **variações baratas** de casos prontos: V1 com angioplastia disponível, V1 com paciente de 80 anos, P7 pseudocrise hipertensiva (reaproveita o U1), P14 FA (reaproveita o monitor);
+- **casos de prova de residência e OSCE**.
+
+### 4.3 O que cada caso precisa para ficar pronto
+
+Este checklist vira "Definição de pronto" no `PADRAO-DE-CASOS.md`:
+1. ficha de evidências com fontes lidas na íntegra;
+2. YAML validado;
+3. personagem ilustrado (cena da impressão inicial);
+4. jogador robô: o caminho ideal tira 100 e os erros típicos são pegos;
+5. sua revisão como primeira validação clínica;
+6. revisão do médico da equipe antes de virar "aprovado".
+
+---
+
+## 5. Ciclos propostos
+
+| Ciclo | Entrega | Você testa |
+|---|---|---|
+| **1. V1 polido** | Nova tela de atendimento; ícones; monitor animado; "O que já fiz"; prescrição mais rápida; decidir em 2 passos; ordens à equipe em paralelo (M3); paciente mais vivo (M1, básico); debriefing visual com linha do tempo; níveis acadêmico e padrão | Jogar o V1 nos 2 níveis e dizer se ficou bom de usar |
+| **2. UBS + U1 HAS** | Ficha HAS (Diretriz Brasileira 2025); tela da UBS (consultório); retorno (M5); receita (M6); escolhas de fala (M7); ontologia ~150 | Jogar o U1 com as 2 consultas |
+| **3. UPA + P1 asma** | Ficha asma (GINA e SBPT, versões vigentes); tela da UPA; reavaliação e doses repetidas (M4); tendências (M2); alta com receita | Jogar o P1; **mostrar os 3 casos a 3–5 colegas** (validação da Etapa 1) |
+| **4. Produto mínimo** | Tela inicial nova; tutorial; progresso salvo; voz; ECG em imagem; variação V1 com hemodinâmica | Primeiro teste "de fora" com colegas |
+| **5–8. Conteúdo do MVP** | Casos 3 a 11 da tabela 4.1, cerca de 2 a 3 por ciclo, com os recursos M8 e M9 | Revisar cada ficha e caso; o médico da equipe revisa em lote |
+| **9. Teste com usuários** | 15–30 testadores, questionário, registro anônimo de perguntas não entendidas | Recrutar testadores (Etapa 3) |
+
+---
+
+## 6. Decisões que preciso de você
+
+| Decisão | Minha recomendação |
+|---|---|
+| Relógio em tempo real nos níveis padrão e plantão? | Sim: acadêmico por turnos; padrão com relógio acelerado e botão de pausa; plantão sem pausa |
+| Trazer a voz para antes do teste com usuários? | Sim (ciclo 4): é gratuita e é um diferencial na anamnese |
+| Ordem dos casos da tabela 4.1 | Manter. Se quiser priorizar temas de prova, troque P3/V4 por outros do catálogo |
+| Revisão do médico da equipe | Revisar em lotes de 3–4 casos, a partir do ciclo 5, para não travar o ritmo |
+| Assinatura visual (nome e logo definitivos) | Decidir até o ciclo 4, antes de mostrar a pessoas de fora |

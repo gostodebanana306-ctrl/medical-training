@@ -444,6 +444,8 @@ variacoes:
 
 ## 9. Etapas de desenvolvimento
 
+> A ordem detalhada de melhorias e casos depois do V1 está em [`PROXIMOS-PASSOS.md`](PROXIMOS-PASSOS.md) (ciclos curtos com prévia jogável a cada ciclo).
+
 > Os prazos são estimativas e dependem do ritmo das nossas sessões. Cada etapa termina com algo **jogável e demonstrável**.
 
 ### Etapa 0 — Fundação (cerca de 1 semana)
