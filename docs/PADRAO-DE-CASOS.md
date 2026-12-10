@@ -45,7 +45,9 @@ Toda condição da rubrica e dos eventos usa ações escritas como `tipo:alvo`:
 | `perguntar` | intenção da ontologia | `perguntar:HDA.irradiacao` |
 | `examinar` | manobra do catálogo de exame físico | `examinar:cardio.ausculta` |
 | `pedir-exame` | exame do catálogo | `pedir-exame:ecg-12` |
-| `prescrever` | medicamento do catálogo | `prescrever:dipirona` |
+| `prescrever` | medicamento do catálogo (na unidade: ordem à equipe) | `prescrever:dipirona` |
+| `receitar` | medicamento do catálogo (receita para casa, vale na hora) | `receitar:prednisona` |
+| `reavaliar` | sempre `paciente`: sinais de agora e os achados de `reavaliacao` | `reavaliar:paciente` |
 | `procedimento` | procedimento do catálogo | `procedimento:monitorizacao` |
 | `diagnostico` | diagnóstico do catálogo | `diagnostico:resfriado-comum` |
 | `destino` | alta, observação, internação, transferência… | `destino:hemodinamica` |
@@ -56,13 +58,21 @@ Toda condição da rubrica e dos eventos usa ações escritas como `tipo:alvo`:
 
 Condições podem ser combinadas: `{ todas: [...] }`, `{ alguma: [...] }`, `{ nao: ... }`, e uma ação pode ter prazo: `{ acao: "pedir-exame:ecg-12", ate_minuto: 10 }`.
 
+Uma ação também pode ter:
+- `vezes: 3`: feita pelo menos 3 vezes (doses repetidas);
+- `depois_de: "prescrever:salbutamol"`: só conta se feita depois daquela ação (reavaliar depois do tratamento);
+- `espera_min: 60`, junto com `depois_de`: pelo menos 60 min depois da **última** vez que a outra ação aconteceu antes (alta 1 h depois da última dose).
+
 Em caso com várias consultas, a ação também pode ter:
 - `ate_consulta: inicial`: prazo em consultas (feito depois, vale metade, como `ate_minuto`);
 - `consulta: retorno`: só conta se feito naquela consulta (filtro rígido; feito em outra, não conta).
 
 Eventos aceitam, além de `minuto`, `apos` e `a_menos_que`:
 - `se`: uma condição que precisa ser verdadeira para o evento acontecer (ex.: só melhora a PA no retorno se o sal e a atividade física foram orientados);
-- `consulta`: em qual consulta o evento acontece (padrão: a primeira). O `minuto` é contado do início daquela consulta.
+- `consulta`: em qual consulta o evento acontece (padrão: a primeira). O `minuto` é contado do início daquela consulta;
+- `dose: 2`, junto com `apos`: conta a partir da 2ª vez que a ação aconteceu (a resposta a cada dose de broncodilatador).
+
+E o evento pode ter `ao_longo_de: 12`: os `sinais` vão do valor de agora ao novo valor aos poucos, em 12 min, em vez de pular (melhora com o tratamento, piora sem ele). Um evento novo sobre o mesmo sinal substitui a mudança em curso, partindo do valor daquele momento.
 
 ## 4. Tipos de item da rubrica e nota
 - `obrigatorio`: precisa ser feito; soma o peso.
@@ -84,8 +94,8 @@ Como a nota é calculada (`src/motor/avaliar.ts`):
 - Nível acadêmico: por turnos, com até 3 dicas (−2 pontos cada). Padrão e plantão: o relógio corre sozinho (1 s real = 6 e 10 s simulados).
 - O caso termina no destino escolhido ou aos 90 min.
 
-## 4.2 Receita (UBS)
-No cenário `ubs`, "Prescrever" vira **Receita**: o remédio é para casa, entra no registro na hora (não passa pela equipe) e precisa de dose, `frequencia` (`1x-dia`, `2x-dia`, `3x-dia`, `4x-dia`, `6x-dia`, `se-necessario`, `dose-unica`) e duração (dias ou `continuo`). No catálogo, o medicamento pode ter, por via: `frequencias` aceitas, `diaria_min`/`diaria_max` (dose × tomadas por dia) e `uso_continuo: true` (remédio de uso crônico receitado "por alguns dias" é alerta). No `caminho_ideal`, o passo de receita leva `dose`, `frequencia` e `duracao`.
+## 4.2 Receita (UBS e alta)
+A receita para casa é a ação `receitar`. Na UBS, "Prescrever" vira **Receita** (não existe medicação na unidade). Na UPA e na sala vermelha, a folha "Prescrever" tem três abas: **Na unidade** (`prescrever`, ordem à equipe), **Receita de alta** (`receitar`) e **Orientações** (`orientar`). A receita entra no registro na hora, não pode repetir o mesmo remédio na mesma consulta e precisa de dose, `frequencia` (`1x-dia`, `2x-dia`, `3x-dia`, `4x-dia`, `6x-dia`, `se-necessario`, `dose-unica`) e duração (dias ou `continuo`). No catálogo, o medicamento pode ter, por via: `frequencias` aceitas, `diaria_min`/`diaria_max` (dose × tomadas por dia) e `uso_continuo: true` (remédio de uso crônico receitado "por alguns dias" é alerta) e `dias_min`/`dias_max` (curso por tempo definido, ex.: corticoide oral por 5 a 7 dias). Remédios inalatórios usam as unidades `jatos` (spray) ou `inalacoes` (pó ou cápsula). No `caminho_ideal`, o passo de receita leva `dose`, `frequencia` e `duracao`.
 
 ## 4.3 Consultas e retorno
 - Um relógio só para o caso inteiro; cada consulta começa em 1440 min × dias acumulados. O cabeçalho mostra o tempo da consulta atual, e o prontuário mostra "Retorno · 05:00".
@@ -97,7 +107,12 @@ No cenário `ubs`, "Prescrever" vira **Receita**: o remédio é para casa, entra
 ## 4.4 Escolhas de fala
 Um momento de fala (`falas[]`) tem `id`, `quando` (o mesmo gatilho dos eventos: `apos`, `minuto`, `se`, `consulta`), `texto` (o que o paciente diz), `peso` (1 a 20), `ref` e 2 a 4 `opcoes` (`id`, `texto`, `resposta` do paciente, `nota` de 0 a 1, `feedback`). Pelo menos uma opção tem nota 1. A interface embaralha as opções. Os pontos (peso × nota) entram na categoria **Comunicação** e no total possível. A escolha vira a ação `falar:momento.opcao`, que pode disparar eventos (ex.: minimizar a PA faz o paciente não fazer a MRPA).
 
-## 4.5 Jogador robô
+## 4.5 Observação e reavaliação (UPA)
+- `duracao_max_min` (padrão 90) aumenta o tempo máximo do caso, para quem precisa observar o paciente (a asma usa 180).
+- `reavaliacao`: manobras mostradas na ação **Reavaliar** (botão no topo do exame físico, fora da UBS), junto com FR, SpO2 (em ar ambiente ou com O2), FC e PA de agora. Fora dela, o monitor só mostra a triagem até a monitorização.
+- O botão **Aguardar** passa 5, 10, 20 ou 30 min.
+
+## 4.6 Jogador robô
 O `caminho_ideal` de todo caso é jogado automaticamente nos três níveis (`testes/casos.test.ts`): precisa tirar 100, sem alertas. Cada caso também tem `testes/robo-<caso>.test.ts` com caminhos errados (erro crítico, atraso, dose errada) e as mecânicas próprias dele. Se alguém mudar o caso, o motor ou um catálogo e quebrar a lógica clínica, o teste falha.
 
 ## 5. Regras de redação

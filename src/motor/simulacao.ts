@@ -16,9 +16,10 @@
  * 1440 × (soma dos `dias` até ela). Assim a ordem dos registros continua
  * valendo entre consultas e o início de cada uma não depende do jogador.
  */
-import type { Caso, Condicao, Gatilho, ItemRubrica, MomentoFala, Nivel, Sinais, TipoAcao } from './esquemas'
+import type { Caso, Condicao, Destino, Gatilho, ItemRubrica, MomentoFala, Nivel, Sinais, TipoAcao } from './esquemas'
+import { NOME_DESTINO } from './esquemas'
 import type { Conteudo } from './validar'
-import { conferirDose, NOME_FREQUENCIA, type ConferenciaDose, type Prescricao } from './doses'
+import { conferirDose, nomeUnidade, NOME_FREQUENCIA, siglaVia, type ConferenciaDose, type Prescricao } from './doses'
 
 // ---------------------------------------------------------------- tipos
 
@@ -74,6 +75,8 @@ export type Estado = {
   /** Minutos gastos em cada consulta já encerrada. */
   duracoes: number[]
   sinais: Sinais
+  /** Sinais mudando aos poucos (o valor de agora já está em `sinais`). */
+  tendencias: Tendencia[]
   registros: Registro[]
   ordens: Ordem[]
   /** Eventos já processados (acontecidos ou evitados). */
@@ -91,6 +94,10 @@ export type Estado = {
   motivoFim?: 'destino' | 'tempo'
 }
 
+/** Um sinal vital indo aos poucos de um valor a outro (evento com `ao_longo_de`). */
+export type Tendencia = { sinal: SinalNumerico; de: number; para: number; inicio: number; fim: number }
+type SinalNumerico = Exclude<keyof Sinais, 'ritmo'>
+
 export type Contexto = { caso: Caso; conteudo: Conteudo }
 
 export type Resultado = { estado: Estado; resposta: string; recusada?: boolean }
@@ -104,6 +111,8 @@ export const CUSTO_MIN: Record<TipoAcao, number> = {
   examinar: 1,
   'pedir-exame': 0.25,
   prescrever: 0.25,
+  receitar: 0.25,
+  reavaliar: 1,
   procedimento: 0.25,
   diagnostico: 0,
   destino: 0,
@@ -118,8 +127,12 @@ const DURACAO_PROCEDIMENTO_PADRAO = 2
 /** Preparar e administrar um remédio (min). */
 export const DURACAO_ADMINISTRACAO = 1
 
-/** Depois deste tempo (em cada consulta) o caso termina sozinho. */
+/** Depois deste tempo (em cada consulta) o caso termina sozinho, salvo se o caso definir outro. */
 export const DURACAO_MAX_MIN = 90
+
+export function duracaoMaxima(caso: Caso): number {
+  return caso.duracao_max_min ?? DURACAO_MAX_MIN
+}
 export const MAX_DICAS = 3
 export const MINUTOS_POR_DIA = 1440
 
@@ -205,7 +218,15 @@ export function cumpre(c: Condicao, registros: Registro[], opcoes: OpcoesCumpre 
         limite = Math.min(limite, faixa.fim - 1e-6)
       }
     }
-    return registros.some((r) => r.acao === c.acao && r.minuto >= piso - 1e-9 && r.minuto <= limite + 1e-9)
+    const valeDepois = (r: Registro) => {
+      if (!c.depois_de) return true
+      // a última vez que a outra ação aconteceu antes desta
+      const antes = registros.filter((x) => x.acao === c.depois_de && x.minuto < r.minuto - 1e-9).map((x) => x.minuto)
+      if (!antes.length) return false
+      return r.minuto >= Math.max(...antes) + (c.espera_min ?? 0) - 1e-9
+    }
+    const feitas = registros.filter((r) => r.acao === c.acao && r.minuto >= piso - 1e-9 && r.minuto <= limite + 1e-9 && valeDepois(r)).length
+    return feitas >= (c.vezes ?? 1)
   }
   if ('todas' in c) return c.todas.every((x) => cumpre(x, registros, opcoes))
   if ('alguma' in c) return c.alguma.some((x) => cumpre(x, registros, opcoes))
@@ -227,6 +248,7 @@ export function iniciar(caso: Caso, nivel: Nivel = 'academico'): Estado {
     consulta: 0,
     duracoes: [],
     sinais: { ...caso.estado_inicial },
+    tendencias: [],
     registros: [],
     ordens: [],
     eventosOcorridos: [],
@@ -266,13 +288,18 @@ export function nomeDoAlvo(acao: string, ctx: Contexto): string {
     case 'pedir-exame':
       return achar(conteudo.exames)?.nome ?? alvo
     case 'prescrever':
+    case 'receitar':
       return achar(conteudo.medicamentos)?.nome ?? alvo
+    case 'reavaliar':
+      return 'Reavaliação'
     case 'procedimento':
       return achar(conteudo.procedimentos)?.nome ?? alvo
     case 'diagnostico':
       return achar(conteudo.diagnosticos)?.nome ?? alvo
     case 'orientar':
       return achar(conteudo.orientacoes)?.nome ?? alvo
+    case 'destino':
+      return NOME_DESTINO[alvo as Destino] ?? alvo
     case 'agendar':
       return ctx.caso.consultas?.find((c) => c.id === alvo)?.rotulo ?? alvo
     case 'falar':
@@ -310,7 +337,7 @@ export function monitorizado(estado: Estado): boolean {
   return estado.registros.some((r) => r.acao === 'procedimento:monitorizacao')
 }
 
-/** Na UBS a prescrição é uma receita para casa: vale na hora, sem ordem à equipe. */
+/** Na UBS só existe receita para casa (`receitar`); nos outros cenários, prescrever na unidade e, na alta, receitar. */
 export function prescreveReceita(ctx: Contexto): boolean {
   return ctx.caso.cenario === 'ubs'
 }
@@ -326,6 +353,18 @@ export function achadosDaConsulta(estado: Estado, ctx: Contexto, ids: string[]):
   })
 }
 
+/** "Reavaliação: FR 24 irpm, SpO2 95% em ar ambiente, FC 110 bpm, PA 120/80 mmHg. Ausculta pulmonar: …" */
+export function textoReavaliacao(estado: Estado, ctx: Contexto): string {
+  const v = estado.sinais
+  const o2 = feito(estado, 'procedimento:oxigenio') ? 'com O2' : 'em ar ambiente'
+  const partes = [`Reavaliação: FR ${v.fr} irpm, SpO2 ${v.spo2}% ${o2}, FC ${v.fc} bpm, PA ${v.pas}/${v.pad} mmHg.`]
+  for (const id of ctx.caso.reavaliacao) {
+    const manobra = ctx.conteudo.exameFisico.find((x) => x.id === id)
+    if (manobra) partes.push(`${manobra.nome}: ${atual(estado, ctx, 'exame_fisico', id) ?? manobra.achado_normal}`)
+  }
+  return partes.join(' ')
+}
+
 function feito(estado: Estado, acao: string): boolean {
   return estado.registros.some((r) => r.acao === acao)
 }
@@ -337,7 +376,7 @@ function viaDaOrdem(acao: string, detalhe: Detalhe | undefined, ctx: Contexto): 
 
 /** "Losartana 50 mg VO, 1x ao dia, uso contínuo" */
 export function descreverReceita(nome: string, rx: Prescricao): string {
-  const partes = [`${nome} ${rx.dose.toLocaleString('pt-BR')} ${rx.unidade} ${rx.via.toUpperCase()}`]
+  const partes = [`${nome} ${rx.dose.toLocaleString('pt-BR')} ${nomeUnidade(rx.unidade)} ${siglaVia(rx.via)}`]
   if (rx.frequencia) partes.push(NOME_FREQUENCIA[rx.frequencia])
   if (rx.duracao !== undefined) partes.push(rx.duracao === 'continuo' ? 'uso contínuo' : `por ${rx.duracao} dias`)
   return partes.join(', ')
@@ -426,14 +465,8 @@ export function agir(estado: Estado, acao: string, ctx: Contexto, detalhe?: Deta
       const med = conteudo.medicamentos.find((x) => x.id === alvo)
       if (!med) return recusar(s, 'Medicamento desconhecido.')
       if (!med.disponivel[caso.cenario]) return recusar(s, `Não há ${med.nome} nesta unidade.`)
+      if (prescreveReceita(ctx)) return recusar(s, 'Aqui não há medicação na unidade: faça uma receita.')
       const conferencia = detalhe?.prescricao ? conferirDose(med, detalhe.prescricao, caso.paciente) : undefined
-      if (prescreveReceita(ctx)) {
-        // receita para casa: conta na hora
-        resposta = `Receita: ${detalhe?.prescricao ? descreverReceita(med.nome, detalhe.prescricao) : med.nome}.`
-        registro = { ...registro, conferencia }
-        s = falar(s, { minuto: m, de: 'sistema', texto: resposta })
-        break
-      }
       const precisaAcesso = viaDaOrdem(acao, detalhe, ctx) === 'iv' && !feito(s, 'procedimento:acesso-venoso')
       const acessoPendente = s.ordens.find((o) => o.acao === 'procedimento:acesso-venoso')
       let executaEm: number | undefined = m + CUSTO_MIN.prescrever + DURACAO_ADMINISTRACAO
@@ -446,6 +479,22 @@ export function agir(estado: Estado, acao: string, ctx: Contexto, detalhe?: Deta
       s = { ...s, ordens: [...s.ordens, { acao, detalhe, conferencia, pedidaEm: m, executaEm }] }
       s = falar(s, { minuto: m, de: enf, texto: resposta })
       registro = undefined
+      break
+    }
+    case 'receitar': {
+      // receita para casa: conta na hora, sem ordem à equipe (o remédio é da farmácia, não da unidade)
+      const med = conteudo.medicamentos.find((x) => x.id === alvo)
+      if (!med) return recusar(s, 'Medicamento desconhecido.')
+      if (s.registros.some((r) => r.acao === acao && r.minuto >= inicio - 1e-9)) return recusar(s, `${med.nome} já está na receita.`)
+      const conferencia = detalhe?.prescricao ? conferirDose(med, detalhe.prescricao, caso.paciente) : undefined
+      resposta = `Receita: ${detalhe?.prescricao ? descreverReceita(med.nome, detalhe.prescricao) : med.nome}.`
+      registro = { ...registro, conferencia }
+      s = falar(s, { minuto: m, de: 'sistema', texto: resposta })
+      break
+    }
+    case 'reavaliar': {
+      resposta = textoReavaliacao(s, ctx)
+      s = falar(s, { minuto: m, de: 'sistema', texto: resposta })
       break
     }
     case 'procedimento': {
@@ -633,7 +682,7 @@ function quandoDispara(q: Gatilho, estado: Estado, ctx: Contexto): number | unde
   if (k !== estado.consulta) return undefined
   const base = consultas[k].inicio + q.minuto
   if (!q.apos) return base
-  const gatilho = estado.registros.find((r) => r.acao === q.apos)
+  const gatilho = estado.registros.filter((r) => r.acao === q.apos).sort((a, b) => a.minuto - b.minuto)[(q.dose ?? 1) - 1]
   return gatilho ? Math.max(base, gatilho.minuto + q.minuto) : undefined
 }
 
@@ -648,12 +697,12 @@ function textoConclusao(o: Ordem, ctx: Contexto): string {
   const nome = nomeDoAlvo(o.acao, ctx)
   const rx = o.detalhe?.prescricao
   if (o.acao.startsWith('prescrever:'))
-    return rx ? `${nome} ${rx.dose.toLocaleString('pt-BR')} ${rx.unidade} ${rx.via.toUpperCase()} administrado.` : `${nome} administrado.`
+    return rx ? `Feito: ${nome} ${rx.dose.toLocaleString('pt-BR')} ${nomeUnidade(rx.unidade)} ${siglaVia(rx.via)}.` : `Feito: ${nome}.`
   return `${nome}: feito.`
 }
 
 function avancar(estado: Estado, minutos: number, ctx: Contexto): Estado {
-  const limite = inicioDaConsulta(estado, ctx) + DURACAO_MAX_MIN
+  const limite = inicioDaConsulta(estado, ctx) + duracaoMaxima(ctx.caso)
   const fim = Math.min(estado.minuto + minutos, limite)
   let s = estado
 
@@ -708,7 +757,7 @@ function avancar(estado: Estado, minutos: number, ctx: Contexto): Estado {
       const { ev, em } = evento!
       s = { ...s, eventosOcorridos: [...s.eventosOcorridos, ev.id] }
       if (!aconteceMesmo(ev.quando, s, em, ctx)) continue
-      s = { ...s, eventosAplicados: [...s.eventosAplicados, ev.id], sinais: { ...s.sinais, ...ev.sinais } }
+      s = { ...aplicarSinais(sinaisNoMinuto(s, quando), ev.sinais ?? {}, quando, ev.ao_longo_de), eventosAplicados: [...s.eventosAplicados, ev.id] }
       if (ev.fala) s = falar(s, { minuto: quando, de: ev.fala.personagem, texto: ev.fala.texto })
       continue
     }
@@ -719,9 +768,48 @@ function avancar(estado: Estado, minutos: number, ctx: Contexto): Estado {
     s = falar({ ...s, falasPendentes: [...s.falasPendentes, f.id] }, { minuto: quando, de: f.personagem, texto: f.texto })
   }
 
-  s = { ...s, minuto: fim }
+  s = { ...sinaisNoMinuto(s, fim), minuto: fim }
   if (fim >= limite - 1e-9 && !s.encerrado) {
     s = falar({ ...s, encerrado: true, motivoFim: 'tempo' }, { minuto: fim, de: 'sistema', texto: 'O tempo do caso acabou.' })
   }
   return s
+}
+
+// ---------------------------------------------------------------- sinais que mudam aos poucos
+
+function arredondar(sinal: SinalNumerico, v: number): number {
+  return sinal === 'temp' ? Math.round(v * 10) / 10 : Math.round(v)
+}
+
+/** Atualiza `sinais` pelas tendências até o minuto `t` e descarta as que já terminaram. */
+function sinaisNoMinuto(estado: Estado, t: number): Estado {
+  if (!estado.tendencias.length) return estado
+  const sinais = { ...estado.sinais }
+  for (const td of estado.tendencias) {
+    const f = Math.min(1, Math.max(0, (t - td.inicio) / (td.fim - td.inicio)))
+    sinais[td.sinal] = arredondar(td.sinal, td.de + (td.para - td.de) * f)
+  }
+  return { ...estado, sinais, tendencias: estado.tendencias.filter((td) => td.fim > t + 1e-9) }
+}
+
+/** Sinais de um evento: na hora, ou aos poucos (`ao_longo_de`) a partir do valor de agora. Substitui tendências do mesmo sinal. */
+function aplicarSinais(estado: Estado, novos: Partial<Sinais>, t: number, aoLongoDe?: number): Estado {
+  const chaves = Object.keys(novos) as (keyof Sinais)[]
+  let tendencias = estado.tendencias.filter((td) => !chaves.includes(td.sinal))
+  const sinais = { ...estado.sinais }
+  for (const k of chaves) {
+    const para = novos[k]
+    if (para === undefined) continue
+    if (k === 'ritmo' || !aoLongoDe) {
+      Object.assign(sinais, { [k]: para })
+      continue
+    }
+    const de = sinais[k]
+    if (typeof de !== 'number' || typeof para !== 'number') {
+      Object.assign(sinais, { [k]: para })
+      continue
+    }
+    tendencias = [...tendencias, { sinal: k, de, para, inicio: t, fim: t + aoLongoDe }]
+  }
+  return { ...estado, sinais, tendencias }
 }

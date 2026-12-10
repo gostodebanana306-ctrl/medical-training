@@ -148,3 +148,95 @@
   doses:
     - { indicacao: "Hipertensão com indicação específica de betabloqueador", via: vo, min: 25, max: 100, unidade: mg, diaria_min: 50, diaria_max: 100, frequencias: [1x-dia, 2x-dia], uso_continuo: true, ref: dbha-2025 }
   disponivel: { ubs: true, upa: true, sala-vermelha: true }
+
+# --- asma (ficha: evidencias/asma.md) ---
+# Spray: dose em "jatos"; pó ou cápsula inalante: dose em "inalacoes".
+- id: salbutamol
+  nome: Salbutamol spray 100 mcg/jato
+  sinonimos: [aerolin, bombinha, broncodilatador, beta-2, saba, albuterol, aerosol]
+  vias: [inalatoria]
+  apresentacoes: ["Aerossol 100 mcg/jato, com espaçador", "Solução para nebulização 5 mg/mL"]
+  doses:
+    - { indicacao: "Crise de asma: 4 a 10 jatos com espaçador, a cada 20 min na 1ª hora", via: inalatoria, min: 4, max: 10, unidade: jatos, frequencias: [se-necessario], ref: gina-2026 }
+    - { indicacao: "Crise de asma: 400 a 1.000 mcg com espaçador, a cada 20 min na 1ª hora", via: inalatoria, min: 400, max: 1000, unidade: mcg, frequencias: [se-necessario], ref: gina-2026 }
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }
+- id: ipratropio
+  nome: Brometo de ipratrópio spray 20 mcg/jato
+  sinonimos: [atrovent, ipratrópio, anticolinérgico]
+  vias: [inalatoria]
+  apresentacoes: ["Aerossol 20 mcg/jato, com espaçador", "Solução para nebulização 0,25 mg/mL"]
+  doses:
+    - { indicacao: "Crise de asma moderada a grave: 4 jatos junto com o salbutamol, até 3 vezes", via: inalatoria, min: 4, max: 4, unidade: jatos, ref: gina-2026 }
+  disponivel: { ubs: false, upa: true, sala-vermelha: true }
+- id: prednisona
+  nome: Prednisona
+  sinonimos: [meticorten, corticoide oral, corticoide]
+  vias: [vo]
+  apresentacoes: ["Comprimido 5 mg", "Comprimido 20 mg"]
+  doses:
+    - { indicacao: "Crise de asma (adulto): 40 a 50 mg 1x ao dia por 5 a 7 dias", via: vo, min: 40, max: 50, unidade: mg, frequencias: [1x-dia], diaria_min: 40, diaria_max: 50, dias_min: 5, dias_max: 7, ref: pcdt-asma-2026 }
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }
+- id: prednisolona
+  nome: Prednisolona solução oral 3 mg/mL
+  sinonimos: [predsim, prelone, corticoide oral]
+  vias: [vo]
+  apresentacoes: ["Solução oral 3 mg/mL", "Solução oral 1 mg/mL"]
+  doses:
+    - { indicacao: "Crise de asma (adulto): 40 a 50 mg 1x ao dia por 5 a 7 dias", via: vo, min: 40, max: 50, unidade: mg, frequencias: [1x-dia], diaria_min: 40, diaria_max: 50, dias_min: 5, dias_max: 7, ref: gina-2026 }
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }
+- id: hidrocortisona
+  nome: Hidrocortisona
+  sinonimos: [solu-cortef, flebocortid, corticoide venoso]
+  vias: [iv]
+  apresentacoes: ["Frasco-ampola 100 mg", "Frasco-ampola 500 mg"]
+  disponivel: { ubs: false, upa: true, sala-vermelha: true }
+- id: metilprednisolona
+  nome: Metilprednisolona
+  sinonimos: [solu-medrol, corticoide venoso]
+  vias: [iv]
+  apresentacoes: ["Frasco-ampola 125 mg"]
+  disponivel: { ubs: false, upa: true, sala-vermelha: true }
+- id: budesonida-formoterol
+  nome: Budesonida + formoterol 200/6 mcg
+  sinonimos: [alenia, symbicort, vannair, foraseq, corticoide inalatório, ci-formoterol, mart, bombinha de controle]
+  vias: [inalatoria]
+  apresentacoes: ["Cápsula ou pó inalante 6/200 mcg"]
+  doses:
+    - { indicacao: "Asma etapa 3–4 (MART): 1 a 2 inalações 1 a 2x ao dia, mais 1 se necessário (máx. 12/dia)", via: inalatoria, min: 1, max: 2, unidade: inalacoes, frequencias: [1x-dia, 2x-dia], diaria_min: 1, diaria_max: 4, uso_continuo: true, ref: pcdt-asma-2026 }
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }
+- id: beclometasona
+  nome: Beclometasona spray 250 mcg/jato
+  sinonimos: [clenil, beclosol, corticoide inalatório]
+  vias: [inalatoria]
+  apresentacoes: ["Aerossol 250 mcg/jato", "Aerossol 50 mcg/jato"]
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }
+- id: diazepam
+  nome: Diazepam
+  sinonimos: [valium, calmante, benzodiazepínico, sedativo]
+  vias: [vo, iv]
+  apresentacoes: ["Comprimido 5 mg", "Ampola 10 mg/2 mL"]
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }
+- id: aminofilina
+  nome: Aminofilina
+  sinonimos: [teofilina, xantina]
+  vias: [iv, vo]
+  apresentacoes: ["Ampola 240 mg/10 mL", "Comprimido 100 mg"]
+  disponivel: { ubs: false, upa: true, sala-vermelha: true }
+- id: sulfato-magnesio
+  nome: Sulfato de magnésio 50%
+  sinonimos: [magnésio, mgso4]
+  vias: [iv]
+  apresentacoes: ["Ampola 50% (10 mL)"]
+  disponivel: { ubs: false, upa: true, sala-vermelha: true }
+- id: amoxicilina
+  nome: Amoxicilina
+  sinonimos: [antibiótico, amoxil]
+  vias: [vo]
+  apresentacoes: ["Cápsula 500 mg"]
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }
+- id: azitromicina
+  nome: Azitromicina
+  sinonimos: [antibiótico, zitromax]
+  vias: [vo]
+  apresentacoes: ["Comprimido 500 mg"]
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }

@@ -199,13 +199,13 @@ eventos:
       minuto: 0
       se:
         alguma:
-          - { acao: "prescrever:losartana", consulta: inicial }
-          - { acao: "prescrever:enalapril", consulta: inicial }
-          - { acao: "prescrever:captopril", consulta: inicial }
-          - { acao: "prescrever:anlodipino", consulta: inicial }
-          - { acao: "prescrever:hidroclorotiazida", consulta: inicial }
-          - { acao: "prescrever:clortalidona", consulta: inicial }
-          - { acao: "prescrever:atenolol", consulta: inicial }
+          - { acao: "receitar:losartana", consulta: inicial }
+          - { acao: "receitar:enalapril", consulta: inicial }
+          - { acao: "receitar:captopril", consulta: inicial }
+          - { acao: "receitar:anlodipino", consulta: inicial }
+          - { acao: "receitar:hidroclorotiazida", consulta: inicial }
+          - { acao: "receitar:clortalidona", consulta: inicial }
+          - { acao: "receitar:atenolol", consulta: inicial }
     sinais: { pas: 136, pad: 86 }
     anamnese:
       QP.motivo: "Tô tomando o remédio que o senhor passou. Fiz os exames."
@@ -565,13 +565,13 @@ rubrica:
     peso: 2
     condicao:
       alguma:
-        - { acao: "prescrever:losartana", consulta: inicial }
-        - { acao: "prescrever:enalapril", consulta: inicial }
-        - { acao: "prescrever:captopril", consulta: inicial }
-        - { acao: "prescrever:anlodipino", consulta: inicial }
-        - { acao: "prescrever:hidroclorotiazida", consulta: inicial }
-        - { acao: "prescrever:clortalidona", consulta: inicial }
-        - { acao: "prescrever:atenolol", consulta: inicial }
+        - { acao: "receitar:losartana", consulta: inicial }
+        - { acao: "receitar:enalapril", consulta: inicial }
+        - { acao: "receitar:captopril", consulta: inicial }
+        - { acao: "receitar:anlodipino", consulta: inicial }
+        - { acao: "receitar:hidroclorotiazida", consulta: inicial }
+        - { acao: "receitar:clortalidona", consulta: inicial }
+        - { acao: "receitar:atenolol", consulta: inicial }
     feedback: "Remédio na 1ª consulta, com estágio 1 sem lesão de órgão-alvo e sem confirmação: não é perigoso, mas você perde a chance de saber se ele é hipertenso de verdade (a MRPA saiu com remédio)."
     ref: dbha-2025
 
@@ -582,12 +582,12 @@ rubrica:
     peso: 5
     condicao:
       alguma:
-        - { acao: "prescrever:losartana" }
-        - { acao: "prescrever:enalapril" }
-        - { acao: "prescrever:captopril" }
-        - { acao: "prescrever:anlodipino" }
-        - { acao: "prescrever:hidroclorotiazida" }
-        - { acao: "prescrever:clortalidona" }
+        - { acao: "receitar:losartana" }
+        - { acao: "receitar:enalapril" }
+        - { acao: "receitar:captopril" }
+        - { acao: "receitar:anlodipino" }
+        - { acao: "receitar:hidroclorotiazida" }
+        - { acao: "receitar:clortalidona" }
     feedback: "HA confirmada (PA ≥ 140/90): o tratamento medicamentoso está indicado, junto com as mudanças de hábito."
     ref: dbha-2025
   - id: associacao-dupla
@@ -596,8 +596,8 @@ rubrica:
     peso: 8
     condicao:
       todas:
-        - { alguma: [{ acao: "prescrever:losartana" }, { acao: "prescrever:enalapril" }, { acao: "prescrever:captopril" }] }
-        - { alguma: [{ acao: "prescrever:anlodipino" }, { acao: "prescrever:hidroclorotiazida" }, { acao: "prescrever:clortalidona" }] }
+        - { alguma: [{ acao: "receitar:losartana" }, { acao: "receitar:enalapril" }, { acao: "receitar:captopril" }] }
+        - { alguma: [{ acao: "receitar:anlodipino" }, { acao: "receitar:hidroclorotiazida" }, { acao: "receitar:clortalidona" }] }
     feedback: "Estágio 1 de risco alto: comece com associação de duas classes preferenciais em dose baixa, IECA ou BRA + BCC ou tiazídico (forte, evidência moderada). A monoterapia fica para baixo risco, frágeis e muito idosos."
     ref: dbha-2025
     dica: "Para o risco dele, um remédio só costuma bastar?"
@@ -607,15 +607,15 @@ rubrica:
     peso: 6
     condicao:
       todas:
-        - { alguma: [{ acao: "prescrever:enalapril" }, { acao: "prescrever:captopril" }] }
-        - { acao: "prescrever:losartana" }
+        - { alguma: [{ acao: "receitar:enalapril" }, { acao: "receitar:captopril" }] }
+        - { acao: "receitar:losartana" }
     feedback: "IECA + BRA juntos é contraindicado: mais hiperpotassemia e lesão renal, sem benefício."
     ref: dbha-2025
   - id: betabloqueador-sem-indicacao
     tipo: desnecessario
     categoria: conduta
     peso: 2
-    condicao: { acao: "prescrever:atenolol" }
+    condicao: { acao: "receitar:atenolol" }
     feedback: "Betabloqueador só com indicação específica (IC, FA, arritmia, doença coronariana…). Ele não tem nenhuma."
     ref: dbha-2025
   - id: orientar-adesao
@@ -695,8 +695,8 @@ caminho_ideal:
   - { acao: "examinar:cardio.pa_tecnica", nota: "2ª ocasião: 147/93. Com a MRPA de 142/91, o diagnóstico está confirmado." }
   - diagnostico:has
   - falar:pra-sempre.acolher
-  - { acao: "prescrever:losartana", dose: 50, unidade: mg, via: vo, frequencia: 1x-dia, duracao: continuo }
-  - { acao: "prescrever:anlodipino", dose: 5, unidade: mg, via: vo, frequencia: 1x-dia, duracao: continuo }
+  - { acao: "receitar:losartana", dose: 50, unidade: mg, via: vo, frequencia: 1x-dia, duracao: continuo }
+  - { acao: "receitar:anlodipino", dose: 5, unidade: mg, via: vo, frequencia: 1x-dia, duracao: continuo }
   - orientar:adesao
   - orientar:sinais-alarme
   - { acao: "destino:seguimento-ubs", nota: "Reavaliar em 4 semanas até a meta < 130/80." }

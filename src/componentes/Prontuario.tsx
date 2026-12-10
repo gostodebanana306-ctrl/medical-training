@@ -1,4 +1,4 @@
-import { MINUTOS_POR_DIA, descreverReceita, momentoNoCaso, nomeDoAlvo, prescreveReceita, separar, ultimaConsulta, type Contexto, type Estado, type Registro } from '../motor/simulacao'
+import { MINUTOS_POR_DIA, consultasDo, descreverReceita, momentoNoCaso, nomeDoAlvo, prescreveReceita, separar, ultimaConsulta, type Contexto, type Estado, type Registro } from '../motor/simulacao'
 
 const TIPO: Record<string, string> = {
   impressao: 'Impressão',
@@ -6,6 +6,8 @@ const TIPO: Record<string, string> = {
   examinar: 'Exame físico',
   'pedir-exame': 'Exame pedido',
   prescrever: 'Medicação',
+  receitar: 'Receita',
+  reavaliar: 'Reavaliação',
   procedimento: 'Procedimento',
   diagnostico: 'Hipótese',
   destino: 'Destino',
@@ -29,6 +31,7 @@ export function Prontuario({ estado, ctx, abrirResultado }: { estado: Estado; ct
   const quando = (minuto: number) => momentoNoCaso(ctx.caso, minuto)
   const exames = estado.exames
   const meds = estado.registros.filter((r) => r.acao.startsWith('prescrever:'))
+  const receitados = estado.registros.filter((r) => r.acao.startsWith('receitar:') && r.minuto >= consultasDo(ctx.caso)[estado.consulta].inicio - 1e-9)
   const linha = estado.registros.filter((r) => !r.acao.startsWith('perguntar:'))
   const perguntas = estado.registros.filter((r) => r.acao.startsWith('perguntar:')).length
 
@@ -83,21 +86,40 @@ export function Prontuario({ estado, ctx, abrirResultado }: { estado: Estado; ct
         )}
       </section>
 
-      <section>
-        <h3>{receita ? 'Receita' : 'Medicações administradas'}</h3>
-        {meds.length === 0 ? (
-          <p className="dica">Nenhuma ainda.</p>
-        ) : (
-          <ul>
-            {meds.map((r, i) => (
-              <li key={i}>
-                <span>{descrever(r, ctx)}</span>
-                <small>{quando(r.minuto)}</small>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      {!receita && (
+        <section>
+          <h3>Medicações administradas</h3>
+          {meds.length === 0 ? (
+            <p className="dica">Nenhuma ainda.</p>
+          ) : (
+            <ul>
+              {meds.map((r, i) => (
+                <li key={i}>
+                  <span>{descrever(r, ctx)}</span>
+                  <small>{quando(r.minuto)}</small>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
+      {(receita || receitados.length > 0) && (
+        <section>
+          <h3>{receita ? 'Receita' : 'Receita de alta'}</h3>
+          {receitados.length === 0 ? (
+            <p className="dica">Nada receitado nesta consulta.</p>
+          ) : (
+            <ul>
+              {receitados.map((r, i) => (
+                <li key={i}>
+                  <span>{descrever(r, ctx)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
 
       <section>
         <h3>Linha do tempo</h3>

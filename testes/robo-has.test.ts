@@ -102,12 +102,12 @@ describe('U1 · receita para casa', () => {
   })
 
   it('losartana 25 mg 2x ao dia (50 mg/dia) está na faixa', () => {
-    const { estado } = jogar(ctx, trocar('prescrever:losartana', rx('prescrever:losartana', 25, '2x-dia')))
+    const { estado } = jogar(ctx, trocar('receitar:losartana', rx('receitar:losartana', 25, '2x-dia')))
     expect(avaliar(estado, ctx).doses).toEqual([])
   })
 
   it('losartana 25 mg 1x ao dia fica abaixo da dose diária', () => {
-    const { estado } = jogar(ctx, trocar('prescrever:losartana', rx('prescrever:losartana', 25, '1x-dia')))
+    const { estado } = jogar(ctx, trocar('receitar:losartana', rx('receitar:losartana', 25, '1x-dia')))
     const a = avaliar(estado, ctx)
     expect(a.doses).toHaveLength(1)
     expect(a.doses[0].problema).toContain('50 a 100 mg/dia')
@@ -116,28 +116,28 @@ describe('U1 · receita para casa', () => {
   })
 
   it('anlodipino 2x ao dia e losartana por 30 dias ficam fora do esperado', () => {
-    let passos = trocar('prescrever:anlodipino', rx('prescrever:anlodipino', 5, '2x-dia'))
-    passos = passos.map((p) => (acaoDe(p) === 'prescrever:losartana' ? rx('prescrever:losartana', 50, '1x-dia', 30) : p))
+    let passos = trocar('receitar:anlodipino', rx('receitar:anlodipino', 5, '2x-dia'))
+    passos = passos.map((p) => (acaoDe(p) === 'receitar:losartana' ? rx('receitar:losartana', 50, '1x-dia', 30) : p))
     const { estado } = jogar(ctx, passos)
     expect(avaliar(estado, ctx).doses.map((d) => d.medicamento)).toEqual(['Losartana', 'Anlodipino'])
   })
 
   it('IECA + BRA juntos é penalizado em segurança', () => {
-    const { estado } = jogar(ctx, inserir('orientar:adesao', [rx('prescrever:enalapril', 10, '1x-dia')]))
+    const { estado } = jogar(ctx, inserir('orientar:adesao', [rx('receitar:enalapril', 10, '1x-dia')]))
     const a = avaliar(estado, ctx)
     expect(item(a, 'ieca-com-bra').status).toBe('cometido')
     expect(a.nota).toBeLessThan(100)
   })
 
   it('monoterapia ganha "iniciar tratamento", mas perde a associação', () => {
-    const { estado } = jogar(ctx, sem('prescrever:anlodipino'))
+    const { estado } = jogar(ctx, sem('receitar:anlodipino'))
     const a = avaliar(estado, ctx)
     expect(item(a, 'iniciar-tratamento').status).toBe('cumprido')
     expect(item(a, 'associacao-dupla').status).toBe('nao-cumprido')
   })
 
   it('remédio na 1ª consulta: penalidade leve e um retorno sem como confirmar o diagnóstico', () => {
-    const { estado } = jogar(ctx, inserir('agendar:retorno', [rx('prescrever:losartana', 50, '1x-dia')]))
+    const { estado } = jogar(ctx, inserir('agendar:retorno', [rx('receitar:losartana', 50, '1x-dia')]))
     const a = avaliar(estado, ctx)
     expect(item(a, 'remedio-antes-de-confirmar').status).toBe('cometido')
     expect(estado.eventosAplicados).toContain('retorno-remedio-precoce')

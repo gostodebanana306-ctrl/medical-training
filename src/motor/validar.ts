@@ -73,7 +73,7 @@ function folhas(c: Condicao): Extract<Condicao, { acao: string }>[] {
 }
 
 function acoesDaCondicao(c: Condicao): string[] {
-  return folhas(c).map((f) => f.acao)
+  return folhas(c).flatMap((f) => (f.depois_de ? [f.acao, f.depois_de] : [f.acao]))
 }
 
 export function validarConteudo(bruto: ConteudoBruto): ResultadoValidacao {
@@ -100,6 +100,8 @@ export function validarConteudo(bruto: ConteudoBruto): ResultadoValidacao {
     examinar: new Set(exameFisico.map((i) => i.id)),
     'pedir-exame': new Set(exames.map((i) => i.id)),
     prescrever: new Set(medicamentos.map((i) => i.id)),
+    receitar: new Set(medicamentos.map((i) => i.id)),
+    reavaliar: new Set(['paciente']),
     procedimento: new Set(procedimentos.map((i) => i.id)),
     diagnostico: new Set(diagnosticos.map((i) => i.id)),
     destino: new Set<string>(DESTINOS),
@@ -165,11 +167,14 @@ export function validarConteudo(bruto: ConteudoBruto): ResultadoValidacao {
     const condicoes: { onde: string; c: Condicao }[] = caso.rubrica.map((r) => ({ onde: `rubrica "${r.id}"`, c: r.condicao }))
     for (const { onde, q } of gatilhos) {
       consultaExiste(q.consulta, onde)
+      if (q.dose !== undefined && !q.apos) e(`${onde}: "dose" só vale junto com "apos"`)
       if (q.apos) condicoes.push({ onde: `${onde} (apos)`, c: { acao: q.apos } })
       if (q.se) condicoes.push({ onde: `${onde} (se)`, c: q.se })
       if (q.a_menos_que) condicoes.push({ onde: `${onde} (a_menos_que)`, c: q.a_menos_que })
     }
+    for (const id of caso.reavaliacao) if (!alvos.examinar.has(id)) e(`reavaliacao: a manobra "${id}" não existe no catálogo`)
     for (const ev of caso.eventos) {
+      if (ev.ao_longo_de && !ev.sinais) e(`evento "${ev.id}": "ao_longo_de" sem "sinais"`)
       for (const id of Object.keys(ev.anamnese ?? {}))
         if (!alvos.perguntar.has(id)) e(`evento "${ev.id}": a intenção "${id}" não existe na ontologia`)
       for (const id of Object.keys(ev.exame_fisico ?? {}))
@@ -187,6 +192,7 @@ export function validarConteudo(bruto: ConteudoBruto): ResultadoValidacao {
     }
     for (const { onde, c } of condicoes) {
       for (const f of folhas(c)) {
+        if (f.espera_min !== undefined && !f.depois_de) e(`${onde}: "espera_min" só vale junto com "depois_de"`)
         consultaExiste(f.consulta, onde)
         consultaExiste(f.ate_consulta, onde)
       }

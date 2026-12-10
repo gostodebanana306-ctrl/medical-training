@@ -16,3 +16,13 @@
 - { id: tabagismo, nome: Tabagismo, cid10: F17.2, sinonimos: [fumante, dependência de nicotina] }
 - { id: dislipidemia, nome: Dislipidemia, cid10: E78.5, sinonimos: [colesterol alto, hipercolesterolemia, hiperlipidemia] }
 - { id: diabetes-tipo-2, nome: Diabetes mellitus tipo 2, cid10: E11.9, sinonimos: [dm2, diabetes] }
+
+# --- asma (ficha: evidencias/asma.md) ---
+- { id: crise-asmatica, nome: "Exacerbação (crise) de asma", cid10: J45.9, sinonimos: [crise asmática, asma exacerbada, crise de asma, broncoespasmo, bronquite asmática] }
+- { id: estado-de-mal-asmatico, nome: "Estado de mal asmático (crise grave)", cid10: J46, sinonimos: [mal asmático, asma aguda grave] }
+- { id: pneumonia-comunitaria, nome: "Pneumonia adquirida na comunidade", cid10: J18.9, sinonimos: [pneumonia, pac, broncopneumonia] }
+- { id: pneumotorax, nome: "Pneumotórax espontâneo", cid10: J93.1, sinonimos: [pneumotórax] }
+- { id: dpoc-exacerbada, nome: "DPOC exacerbada", cid10: J44.1, sinonimos: [dpoc, enfisema, bronquite crônica] }
+- { id: anafilaxia, nome: "Anafilaxia", cid10: T78.2, sinonimos: [choque anafilático, reação alérgica grave] }
+- { id: insuficiencia-cardiaca, nome: "Insuficiência cardíaca descompensada", cid10: I50.9, sinonimos: [ic, icc, edema agudo de pulmão] }
+- { id: crise-ansiedade, nome: "Crise de ansiedade / hiperventilação", cid10: F41.0, sinonimos: [ansiedade, pânico, hiperventilação] }

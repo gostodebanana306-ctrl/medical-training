@@ -52,7 +52,7 @@
   resposta_padrao: "Nada piora, não."
 - id: HDA.episodios_previos
   rotulo: Episódios prévios
-  exemplos: ["já teve isso antes", "é a primeira vez", "já aconteceu outras vezes", "sentiu isso no passado"]
+  exemplos: ["já teve isso antes", "é a primeira vez", "já aconteceu outras vezes", "sentiu isso no passado", "já sentiu isso antes", "isso já aconteceu antes", "já teve uma crise assim"]
   resposta_padrao: "É a primeira vez."
 
 - id: ISDA.febre
@@ -626,3 +626,69 @@
   rotulo: Audição e zumbido
   exemplos: ["está ouvindo bem", "tem zumbido no ouvido", "ouve um chiado", "perdeu audição"]
   resposta_padrao: "Ouço bem."
+
+# --- asma (ficha: evidencias/asma.md) ---
+- id: AP.asma
+  rotulo: Diagnóstico de asma (desde quando)
+  exemplos: ["você tem asma", "é asmática", "tem bronquite", "desde quando tem asma", "tem diagnóstico de asma", "bronquite asmática", "já teve chiado no peito antes"]
+  resposta_padrao: "Não, doutor."
+- id: AP.uso_resgate
+  rotulo: Uso habitual da bombinha de alívio (frascos)
+  exemplos: ["quantas vezes usa a bombinha", "com que frequência usa a bombinha", "quantos frascos de bombinha", "usa muito a bombinha", "usa o aerolin todo dia", "quantas bombinhas por mês", "uso de salbutamol"]
+  resposta_padrao: "Não uso bombinha."
+- id: AP.controlador
+  rotulo: Uso de corticoide inalatório (remédio de controle)
+  exemplos: ["usa bombinha de corticoide", "usa alguma bombinha preventiva", "usa remédio de controle da asma", "usa budesonida", "usa beclometasona", "usa alenia", "usa símbolo", "remédio de manutenção da asma"]
+  resposta_padrao: "Não uso nada assim."
+- id: AP.crises_ano
+  rotulo: Crises e idas à emergência no último ano
+  exemplos: ["quantas crises teve no último ano", "já foi para o pronto-socorro por causa da asma", "quantas vezes veio na upa", "teve outras crises este ano", "precisou de atendimento de urgência antes"]
+  resposta_padrao: "Nunca precisei."
+- id: AP.intubacao
+  rotulo: "Crise grave prévia: UTI ou intubação"
+  exemplos: ["já foi intubada", "já foi para uti por causa da asma", "já precisou de aparelho para respirar", "já teve crise muito grave", "já internou por asma"]
+  resposta_padrao: "Não, nunca."
+- id: AP.corticoide_oral_ano
+  rotulo: Corticoide oral no último ano
+  exemplos: ["tomou prednisona este ano", "precisou de corticoide em comprimido", "usou predsim", "tomou corticoide oral", "quantas vezes tomou prednisona"]
+  resposta_padrao: "Não lembro de ter tomado."
+- id: HDA.uso_hoje
+  rotulo: O que já usou nesta crise (quantas vezes)
+  exemplos: ["o que você já usou hoje", "usou a bombinha hoje", "quantas vezes usou a bombinha hoje", "tomou alguma coisa antes de vir", "quantos jatos usou", "fez alguma medicação em casa"]
+  resposta_padrao: "Não tomei nada."
+- id: HDA.gatilho
+  rotulo: Desencadeante da crise
+  exemplos: ["o que desencadeou", "o que você acha que causou", "teve contato com poeira", "pegou friagem", "teve resfriado antes", "alguma coisa que piorou", "mexeu com produto de limpeza"]
+  resposta_padrao: "Não sei dizer, doutor."
+- id: ISDA.despertar_noturno
+  rotulo: Despertar noturno por falta de ar ou tosse
+  exemplos: ["acorda à noite com falta de ar", "acorda tossindo", "tem chiado de madrugada", "a asma acorda você", "acorda de noite cansada"]
+  resposta_padrao: "Não, durmo bem."
+- id: ISDA.limitacao_atividade
+  rotulo: Limitação das atividades pela falta de ar
+  exemplos: ["a falta de ar atrapalha seu dia", "consegue fazer suas atividades", "cansa para subir escada", "deixa de fazer coisas por causa da asma", "limita o exercício"]
+  resposta_padrao: "Não atrapalha."
+- id: ISDA.expectoracao
+  rotulo: Catarro (cor e quantidade)
+  exemplos: ["tem catarro", "qual a cor do catarro", "está escarrando", "tosse com secreção", "expectoração"]
+  resposta_padrao: "Não tenho catarro."
+- id: AP.espacador
+  rotulo: Como usa a bombinha (espaçador, técnica)
+  exemplos: ["como você usa a bombinha", "usa espaçador", "usa a bombinha com espaçador", "me mostra como usa a bombinha", "técnica da bombinha", "usa o aerocâmara"]
+  resposta_padrao: "Não uso bombinha."
+- id: AP.rinite
+  rotulo: Rinite alérgica, alergias respiratórias
+  exemplos: ["tem rinite", "tem alergia no nariz", "espirra muito", "nariz entupido com frequência", "tem sinusite"]
+  resposta_padrao: "Não tenho."
+- id: AP.refluxo
+  rotulo: Refluxo, azia
+  exemplos: ["tem refluxo", "tem azia", "queimação no estômago", "gastrite", "volta comida na boca"]
+  resposta_padrao: "Não tenho."
+- id: HV.alergenos_casa
+  rotulo: Alérgenos em casa (poeira, mofo, fumaça)
+  exemplos: ["tem mofo em casa", "tem muita poeira em casa", "tem tapete ou cortina", "alguém fuma em casa", "cozinha a lenha", "usa produto de limpeza forte"]
+  resposta_padrao: "Nada de especial, doutor."
+- id: AF.asma_alergia
+  rotulo: Asma ou alergia na família
+  exemplos: ["alguém na família tem asma", "tem alergia na família", "seus pais têm bronquite", "filhos com asma", "família alérgica"]
+  resposta_padrao: "Não que eu saiba."

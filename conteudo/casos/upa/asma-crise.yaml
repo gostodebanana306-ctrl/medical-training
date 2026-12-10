@@ -1,0 +1,523 @@
+# Caso P1 · UPA · Crise de asma moderada no adulto
+# Tratar enquanto avalia, reavaliar em 1 hora, observar antes da alta e sair com corticoide inalatório.
+# Ficha de evidências: evidencias/asma.md
+# Minuto 0 = a paciente entra no consultório da UPA, depois da classificação de risco (amarelo).
+
+id: asma-crise
+versao: 1
+titulo: "Falta de ar que a bombinha não resolve"
+cenario: upa
+niveis: [academico, padrao, plantao]
+status: rascunho
+contexto: >-
+  Você está de plantão numa UPA 24 h. Há oxímetro, monitor, medidor de pico de fluxo (PFE),
+  espaçador, salbutamol e ipratrópio em spray, corticoides oral e venoso, oxigênio, radiografia e gasometria.
+  A paciente pode ficar em observação na UPA por algumas horas. O hospital de referência fica a 40 minutos.
+equipe: { enfermagem: "Enf. Rosa" }
+duracao_max_min: 180
+reavaliacao: [resp.fala, resp.musculatura_acessoria, resp.ausculta]
+
+objetivos:
+  - Classificar a gravidade da crise de asma pela fala, FR, SpO2, ausculta e PFE.
+  - Iniciar broncodilatador e corticoide sistêmico sem atraso, sem exames de rotina desnecessários.
+  - Reavaliar em 1 hora com sinais e PFE, e observar antes de decidir a alta.
+  - Dar alta com corticoide inalatório, corticoide oral, técnica inalatória, plano de ação e retorno em até 1 semana.
+
+referencias:
+  - id: gina-2026
+    documento: "Global Initiative for Asthma. Summary Guide for Asthma Management and Prevention 2026"
+    ano: 2026
+    secao: "Asthma exacerbations, p. 33–37; Figura 9"
+    url: "https://ginasthma.org/wp-content/uploads/2026/07/GINA-Summary-Guide-2026-WEB-WMS.pdf"
+  - id: pcdt-asma-2026
+    documento: "Ministério da Saúde. Protocolo Clínico e Diretrizes Terapêuticas da Asma (Portaria Conjunta SAES/SCTIE nº 43, de 24/03/2026)"
+    ano: 2026
+    secao: "7.4 e 7.4.1; Quadro 11"
+    url: "https://www.gov.br/conitec/pt-br/midias/protocolos/2026/asma-portaria-conjunta-saes-sctie-no-43.pdf"
+
+paciente:
+  nome: Mariana Souza
+  idade: 34
+  sexo: F
+  ocupacao: atendente de padaria
+  peso_kg: 68
+  personalidade: [assustada, fala pouco por causa da falta de ar, desconfia de corticoide]
+  avatar: mariana-34
+
+impressao_inicial:
+  esperada: potencialmente-grave
+  fala_abertura: "Doutor… não tô… conseguindo respirar… a bombinha… não resolve."
+  achados: [Dispneia, Fala entrecortada, Sentada inclinada para a frente, Uso de musculatura acessória]
+  distratores: [Cianose, Sonolência, Dor torácica]
+
+anamnese:
+  respostas:
+    QP.motivo: "Falta de ar… e chiado no peito… desde cedo."
+    ID.idade: "Trinta e quatro."
+    ID.ocupacao: "Atendente… numa padaria."
+    ID.nome: "Mariana."
+    ID.peso: "Uns 68 quilos."
+    HDA.inicio: "Hoje… umas seis horas atrás. Mas tô gripada… faz três dias."
+    HDA.evolucao: "Foi piorando… a bombinha dava uma aliviada… agora nem isso."
+    HDA.uso_hoje: "Usei o aerolin… umas oito vezes hoje… dois jatos cada vez."
+    HDA.gatilho: "Acho que foi a gripe… começou com coriza e tosse."
+    HDA.fatores_melhora: "Sentada assim… inclinada… é melhor."
+    HDA.fatores_piora: "Deitar… e falar."
+    HDA.episodios_previos: "Já tive crise… desde criança. Mas assim forte… faz tempo."
+    HDA.tratamento_previo: "Só a bombinha… o aerolin."
+    ISDA.dispneia: "Muita… não consigo falar direito."
+    ISDA.sibilancia: "Chiando… o peito todo."
+    ISDA.tosse: "Tosse seca… o tempo todo."
+    ISDA.febre: "Não… não tive febre."
+    ISDA.expectoracao: "Quase nada… um pouco branco."
+    ISDA.coriza: "Tive… nariz escorrendo… três dias."
+    ISDA.dor_toracica: "Só aperta… de tanto tossir. Não é dor forte."
+    ISDA.despertar_noturno: "Toda semana… acordo uma ou duas vezes… chiando."
+    ISDA.limitacao_atividade: "Subir escada… já cansa faz tempo."
+    ISDA.edema: "Não."
+    ISDA.dor_panturrilha: "Não."
+    AP.asma: "Tenho asma… desde pequena."
+    AP.uso_resgate: "Uso o aerolin… quase todo dia. Comprei… dois frascos… em três meses."
+    AP.controlador: "Bombinha de corticoide? Não… só o aerolin."
+    AP.crises_ano: "Vim aqui… uma vez… ano passado. Tomei uma injeção… e fui pra casa."
+    AP.intubacao: "Não… nunca fui intubada… nunca fui pra UTI."
+    AP.corticoide_oral_ano: "Acho que… uma vez… ano passado. Uns comprimidos… por uns dias."
+    AP.espacador: "Espaçador? Não… uso direto na boca… aperto e puxo."
+    AP.rinite: "Tenho rinite… espirro muito… de manhã."
+    AP.refluxo: "Não."
+    AP.doencas: "Só a asma… e a rinite."
+    AP.medicacoes: "Só o aerolin… quando aperta."
+    AP.alergias: "Não tenho alergia… a remédio."
+    AP.anti_inflamatorio: "Não tomei… nada disso."
+    AP.internacoes: "Nunca internei."
+    AP.vacinas: "A da gripe… não tomei esse ano."
+    AF.asma_alergia: "Minha mãe… tem bronquite."
+    HV.tabagismo: "Não fumo… nunca fumei."
+    HV.alergenos_casa: "Tem mofo… no quarto. A parede… é úmida."
+    SOC.animais: "Não tenho bicho."
+    GO.gestacao: "Não… não tô grávida. Tomo anticoncepcional."
+    GO.anticoncepcional: "Tomo pílula… todo dia."
+    COM.preocupacao: "Tô com medo… de não conseguir respirar."
+    COM.crencas_remedio: "Corticoide… dizem que engorda… e vicia, né?"
+
+exame_fisico:
+  geral.estado_geral: "Regular estado geral, ansiosa, sentada e inclinada para a frente, apoiando as mãos nos joelhos. Corada, acianótica, lúcida."
+  geral.coloracao: "Corada, acianótica."
+  resp.fala: "Fala frases curtas, com pausas para respirar. Prefere ficar sentada; não consegue deitar."
+  resp.inspecao: "Taquipneica, tórax com expansibilidade diminuída, tempo expiratório prolongado."
+  resp.musculatura_acessoria: "Uso leve de musculatura acessória (esternocleidomastóideo), tiragem intercostal discreta."
+  resp.ausculta: "Murmúrio vesicular diminuído difusamente, com sibilos expiratórios difusos. Tempo expiratório prolongado."
+  resp.crepitacoes: "Sem crepitações."
+  cardio.ausculta: "Ritmo regular, taquicárdico, bulhas normofonéticas, sem sopros."
+  ext.edema: "Sem edema de membros inferiores, panturrilhas livres."
+  neuro.glasgow: "Glasgow 15 (O4 V5 M6)."
+
+exames:
+  pfe: { resultado: "Melhor de 3 sopros: 250 L/min (56% do previsto, 450 L/min)." }
+  raio-x-torax: { resultado: "Hiperinsuflação pulmonar. Sem consolidações, sem pneumotórax, sem derrame pleural. Área cardíaca normal." }
+  gasometria-arterial: { resultado: "pH 7,46; pCO2 33 mmHg; pO2 68 mmHg; HCO3 23 mEq/L; SatO2 93% (ar ambiente). Alcalose respiratória leve." }
+  hemograma: { resultado: "Hb 13,2 g/dL; leucócitos 9.800/mm³ (eosinófilos 6%); plaquetas 260.000/mm³." }
+
+estado_inicial: { fc: 112, pas: 128, pad: 78, fr: 28, spo2: 93, temp: 37.2, ritmo: taquicardia-sinusal, dor: 2, glasgow: 15 }
+
+eventos:
+  # --- sem broncodilatador, a crise piora ---
+  - id: piora-sem-broncodilatador
+    quando:
+      minuto: 15
+      a_menos_que: { acao: "prescrever:salbutamol" }
+    sinais: { spo2: 90, fr: 32, fc: 124 }
+    ao_longo_de: 8
+    fala: { personagem: "Enf. Rosa", texto: "Doutor, ela está piorando: a saturação está caindo e ela quase não consegue falar." }
+    anamnese:
+      ISDA.dispneia: "Não… consigo…"
+      COM.preocupacao: "Me ajuda… doutor…"
+    exame_fisico:
+      resp.fala: "Fala só palavras soltas. Agitada, não consegue deitar."
+      resp.musculatura_acessoria: "Uso intenso de musculatura acessória, tiragem intercostal e de fúrcula."
+      resp.ausculta: "Murmúrio vesicular muito diminuído, sibilos esparsos e pouca entrada de ar."
+    exames:
+      pfe: "Não consegue fazer o sopro: dispneia intensa."
+
+  # --- resposta a cada dose de salbutamol (efeito que se soma) ---
+  - id: resposta-dose-1
+    quando: { apos: "prescrever:salbutamol", dose: 1, minuto: 5 }
+    sinais: { spo2: 94, fr: 26, fc: 116 }
+    ao_longo_de: 12
+    fala: { personagem: paciente, texto: "Abriu… um pouquinho." }
+    anamnese:
+      ISDA.dispneia: "Ainda falta ar… mas abriu um pouco."
+    exame_fisico:
+      resp.fala: "Fala frases curtas, um pouco mais longas que na chegada. Continua preferindo ficar sentada."
+      resp.ausculta: "Murmúrio vesicular diminuído, sibilos expiratórios difusos, um pouco menos intensos. Melhor entrada de ar."
+    exames:
+      pfe: "Melhor de 3 sopros: 290 L/min (64% do previsto, 450 L/min)."
+  - id: resposta-dose-2
+    quando: { apos: "prescrever:salbutamol", dose: 2, minuto: 5 }
+    sinais: { spo2: 95, fr: 24, fc: 114 }
+    ao_longo_de: 12
+    fala: { personagem: paciente, texto: "Tá melhorando… dá pra puxar mais o ar." }
+    anamnese:
+      ISDA.dispneia: "Melhorou bastante… ainda chia um pouco."
+    exame_fisico:
+      resp.fala: "Fala frases mais longas, com poucas pausas."
+      resp.musculatura_acessoria: "Uso discreto de musculatura acessória, sem tiragem."
+      resp.ausculta: "Murmúrio vesicular presente, sibilos expiratórios esparsos."
+    exames:
+      pfe: "Melhor de 3 sopros: 330 L/min (73% do previsto, 450 L/min)."
+  - id: resposta-dose-3
+    quando: { apos: "prescrever:salbutamol", dose: 3, minuto: 5 }
+    sinais: { spo2: 97, fr: 20, fc: 108, dor: 0 }
+    ao_longo_de: 15
+    fala: { personagem: paciente, texto: "Agora sim, doutor. Tô respirando bem melhor." }
+    anamnese:
+      ISDA.dispneia: "Tô bem melhor. Só um chiadinho no fim."
+      ISDA.sibilancia: "Quase não chia mais."
+      COM.preocupacao: "Já tô mais calma. Mas vou ter que ficar com essa bombinha a vida toda?"
+    exame_fisico:
+      geral.estado_geral: "Bom estado geral, tranquila, consegue recostar na maca."
+      resp.fala: "Fala frases completas, sem pausas. Consegue deitar."
+      resp.musculatura_acessoria: "Sem uso de musculatura acessória, sem tiragem."
+      resp.ausculta: "Murmúrio vesicular presente bilateralmente, sibilos expiratórios esparsos no fim da expiração."
+      resp.inspecao: "Eupneica, expansibilidade normal."
+    exames:
+      pfe: "Melhor de 3 sopros: 370 L/min (82% do previsto, 450 L/min)."
+  - id: resposta-dose-4
+    quando: { apos: "prescrever:salbutamol", dose: 4, minuto: 5 }
+    sinais: { spo2: 96, fr: 21, fc: 110 }
+    ao_longo_de: 12
+    fala: { personagem: paciente, texto: "Aliviou de novo." }
+    exames:
+      pfe: "Melhor de 3 sopros: 340 L/min (76% do previsto, 450 L/min)."
+
+  # --- sem corticoide sistêmico, a melhora não se sustenta ---
+  - id: recaida-sem-corticoide
+    quando:
+      apos: "prescrever:salbutamol"
+      dose: 3
+      minuto: 50
+      a_menos_que:
+        alguma:
+          - { acao: "prescrever:prednisona" }
+          - { acao: "prescrever:prednisolona" }
+          - { acao: "prescrever:hidrocortisona" }
+          - { acao: "prescrever:metilprednisolona" }
+    sinais: { spo2: 93, fr: 26, fc: 114 }
+    ao_longo_de: 15
+    fala: { personagem: paciente, texto: "Doutor… tá apertando de novo…" }
+    anamnese:
+      ISDA.dispneia: "Voltou… a falta de ar… de novo."
+    exame_fisico:
+      resp.fala: "Voltou a falar frases curtas, com pausas."
+      resp.ausculta: "Murmúrio vesicular diminuído, sibilos expiratórios difusos de novo."
+      resp.musculatura_acessoria: "Uso leve de musculatura acessória."
+    exames:
+      pfe: "Melhor de 3 sopros: 270 L/min (60% do previsto, 450 L/min)."
+
+falas:
+  - id: corticoide
+    quando: { apos: "perguntar:AP.controlador", minuto: 0 }
+    texto: "Corticoide? Ah, doutor… disso eu tenho medo. Dizem que engorda, que vicia… Prefiro ficar só com o aerolin."
+    peso: 6
+    ref: pcdt-asma-2026
+    opcoes:
+      - id: explicar
+        texto: "Entendo o medo. O corticoide da bombinha é uma dose bem pequena, que vai direto para o pulmão: é muito diferente do comprimido. É ele que trata a inflamação e evita crises como a de hoje. Usar só o aerolin alivia, mas deixa você exposta a crises graves."
+        resposta: "Não sabia que era diferente do comprimido… Se é pra não passar por isso de novo, eu topo."
+        nota: 1
+        feedback: "Você acolheu a preocupação e explicou a diferença entre o corticoide inalatório (dose baixa, local) e o oral, ligando o remédio ao que ela quer evitar. É isso que sustenta a adesão: o PCDT lembra que tratar só com SABA aumenta o risco de crise grave e morte."
+      - id: impor
+        texto: "Sem corticoide não tem jeito. Vai ter que usar, e pronto."
+        resposta: "Tá… se o senhor tá mandando…"
+        nota: 0.25
+        feedback: "A indicação está certa, mas sem explicar e sem acolher o medo, a chance de ela abandonar a bombinha em casa é grande. Diga por que o corticoide inalatório é diferente do oral e o que ele evita."
+      - id: concordar
+        texto: "Tudo bem. Se o aerolin resolve, pode continuar só com ele."
+        resposta: "Ah, que bom… então fico só com ele."
+        nota: 0
+        feedback: "Concordar com o uso só de salbutamol mantém o principal fator de risco desta crise. O PCDT e a GINA não recomendam tratar a asma apenas com SABA: o tratamento precisa de corticoide inalatório."
+
+orientacoes:
+  tecnica-inalatoria: "Ah, então é pra puxar devagar? Eu apertava e puxava rápido… Vou usar o espaçador."
+  plano-de-acao-asma: "Vou deixar o papel na bolsa. Assim eu sei o que fazer antes de vir pra cá."
+  alivio-sob-demanda: "Entendi: só quando precisar. E se começar a precisar muito, é sinal de alerta."
+  retorno-ubs-semana: "Vou marcar no posto amanhã mesmo."
+  sinais-alarme-asma: "Tá bom. Se ficar assim de novo, eu volto na hora."
+  evitar-gatilhos: "O mofo do quarto… vou ver se consigo mudar a cama de lugar."
+
+diagnostico:
+  principal: crise-asmatica
+  diferenciais: [pneumonia-comunitaria, pneumotorax, anafilaxia, insuficiencia-cardiaca, tep, crise-ansiedade, dpoc-exacerbada]
+
+rubrica:
+  # --- reconhecimento e gravidade ---
+  - id: impressao-potencialmente-grave
+    tipo: obrigatorio
+    categoria: impressao
+    peso: 5
+    condicao: { acao: "impressao:potencialmente-grave" }
+    feedback: "Frases curtas, posição sentada inclinada e musculatura acessória são de crise moderada: precisa de tratamento já, sem os sinais de risco de vida (sonolência, confusão, cianose, tórax silencioso)."
+    ref: gina-2026
+  - id: broncodilatador-10-min
+    tipo: obrigatorio
+    categoria: tempo
+    peso: 12
+    condicao: { acao: "prescrever:salbutamol", ate_minuto: 10 }
+    marco: Porta-broncodilatador
+    dica: "Na crise de asma, o tratamento começa enquanto você avalia, não depois."
+    feedback: "A GINA manda começar o salbutamol (e o O2, se preciso) ao mesmo tempo que avalia a gravidade. Sem broncodilatador, a paciente piorou: SpO2 de 90% e só palavras soltas."
+    ref: gina-2026
+  - id: ausculta
+    tipo: obrigatorio
+    categoria: exame-fisico
+    peso: 4
+    condicao: { acao: "examinar:resp.ausculta" }
+    feedback: "A ausculta mostra a entrada de ar e os sibilos. Tórax silencioso (sem sibilos, sem murmúrio) é sinal de risco de vida, não de melhora."
+    ref: gina-2026
+  - id: sinais-gravidade
+    tipo: desejavel
+    categoria: exame-fisico
+    peso: 3
+    condicao: { alguma: [{ acao: "examinar:resp.fala" }, { acao: "examinar:resp.musculatura_acessoria" }] }
+    feedback: "Como a paciente fala (frases completas, curtas ou palavras soltas) e se usa musculatura acessória são critérios de gravidade da Figura 9 da GINA."
+    ref: gina-2026
+  - id: pfe-chegada
+    tipo: desejavel
+    categoria: exames
+    peso: 4
+    condicao: { acao: "pedir-exame:pfe", ate_minuto: 15 }
+    feedback: "O PFE na chegada mede a gravidade (50–70% do previsto = moderada) e é a base para comparar depois do tratamento."
+    ref: gina-2026
+  - id: uso-hoje
+    tipo: obrigatorio
+    categoria: anamnese
+    peso: 3
+    condicao: { acao: "perguntar:HDA.uso_hoje" }
+    feedback: "Saber o que ela já usou (8 vezes o salbutamol hoje) mostra que a crise não respondeu ao tratamento em casa."
+    ref: gina-2026
+  - id: crise-grave-previa
+    tipo: obrigatorio
+    categoria: seguranca
+    peso: 4
+    condicao: { acao: "perguntar:AP.intubacao" }
+    dica: "Há uma pergunta que separa quem tem alto risco de morrer de asma."
+    feedback: "Intubação ou UTI por asma alguma vez na vida é fator de risco para crise fatal e muda o limiar para observar ou transferir."
+    ref: gina-2026
+  - id: crises-ano
+    tipo: desejavel
+    categoria: anamnese
+    peso: 2
+    condicao: { alguma: [{ acao: "perguntar:AP.crises_ano" }, { acao: "perguntar:AP.corticoide_oral_ano" }] }
+    feedback: "Crises e cursos de corticoide oral no último ano indicam asma não controlada e risco de novas crises."
+    ref: gina-2026
+  - id: controlador
+    tipo: obrigatorio
+    categoria: anamnese
+    peso: 4
+    condicao: { alguma: [{ acao: "perguntar:AP.controlador" }, { acao: "perguntar:AP.uso_resgate" }] }
+    feedback: "Ela usa só salbutamol, quase todo dia, e nenhum corticoide inalatório. Esse é o principal fator de risco desta crise e o que a alta precisa corrigir."
+    ref: pcdt-asma-2026
+  - id: febre
+    tipo: desejavel
+    categoria: anamnese
+    peso: 2
+    condicao: { alguma: [{ acao: "perguntar:ISDA.febre" }, { acao: "perguntar:ISDA.expectoracao" }, { acao: "examinar:resp.crepitacoes" }] }
+    feedback: "Febre, catarro purulento ou crepitações fariam pensar em pneumonia, um diagnóstico alternativo que a GINA manda considerar."
+    ref: gina-2026
+  - id: diagnostico-crise
+    tipo: obrigatorio
+    categoria: diagnostico
+    peso: 6
+    condicao: { acao: "diagnostico:crise-asmatica" }
+    feedback: "Asmática com piora da dispneia e sibilos após infecção viral, com PFE de 56%: exacerbação moderada de asma."
+    ref: gina-2026
+
+  # --- tratamento na UPA ---
+  - id: tres-doses
+    tipo: obrigatorio
+    categoria: conduta
+    peso: 8
+    condicao: { acao: "prescrever:salbutamol", vezes: 3 }
+    feedback: "Na crise moderada, o salbutamol se repete a cada 20–30 min, até 3 vezes na 1ª hora. Uma dose só não basta: a melhora veio somando as doses."
+    ref: gina-2026
+  - id: corticoide-sistemico
+    tipo: obrigatorio
+    categoria: conduta
+    peso: 10
+    condicao:
+      alguma:
+        - { acao: "prescrever:prednisona", ate_minuto: 60 }
+        - { acao: "prescrever:prednisolona", ate_minuto: 60 }
+        - { acao: "prescrever:hidrocortisona", ate_minuto: 60 }
+        - { acao: "prescrever:metilprednisolona", ate_minuto: 60 }
+    marco: Corticoide
+    dica: "Além do broncodilatador, a crise moderada precisa de outro remédio logo no começo."
+    feedback: "Corticoide sistêmico em toda crise que não é leve, logo no início: a dose do adulto é prednisolona ou prednisona 40–50 mg. Ele leva horas para agir e evita a recaída."
+    ref: pcdt-asma-2026
+  - id: corticoide-oral
+    tipo: desejavel
+    categoria: conduta
+    peso: 2
+    condicao: { alguma: [{ acao: "prescrever:prednisona" }, { acao: "prescrever:prednisolona" }] }
+    feedback: "A dose de referência da GINA e do PCDT é por via oral (prednisolona ou prednisona 40–50 mg); ela consegue engolir."
+    ref: gina-2026
+  - id: ipratropio
+    tipo: desejavel
+    categoria: conduta
+    peso: 3
+    condicao: { acao: "prescrever:ipratropio" }
+    feedback: "Na crise moderada, a GINA sugere associar ipratrópio (4 jatos) ao salbutamol, se disponível."
+    ref: gina-2026
+  - id: reavaliacao
+    tipo: obrigatorio
+    categoria: conduta
+    peso: 8
+    condicao:
+      todas:
+        - { acao: "reavaliar:paciente", depois_de: "prescrever:salbutamol" }
+        - { acao: "pedir-exame:pfe", depois_de: "prescrever:salbutamol" }
+    dica: "Depois da primeira hora de tratamento, como saber se ela melhorou de verdade?"
+    feedback: "Reavaliar em 1 hora (ou antes): SpO2, FR, musculatura acessória, ausculta e PFE. É a resposta ao tratamento que decide entre alta, observação ou transferência."
+    ref: gina-2026
+
+  # --- o que não fazer ---
+  - id: raio-x-rotina
+    tipo: desnecessario
+    categoria: exames
+    peso: 3
+    condicao: { acao: "pedir-exame:raio-x-torax" }
+    feedback: "Sem febre, crepitações ou suspeita de pneumotórax, a radiografia de rotina não muda a conduta (GINA: não fazer de rotina)."
+    ref: gina-2026
+  - id: gasometria-rotina
+    tipo: desnecessario
+    categoria: exames
+    peso: 3
+    condicao: { acao: "pedir-exame:gasometria-arterial" }
+    feedback: "Gasometria não é rotina na crise moderada com SpO2 acima de 92%: oximetria e PFE bastam."
+    ref: gina-2026
+  - id: antibiotico
+    tipo: desnecessario
+    categoria: conduta
+    peso: 3
+    condicao: { alguma: [{ acao: "prescrever:amoxicilina" }, { acao: "prescrever:azitromicina" }, { acao: "receitar:amoxicilina" }, { acao: "receitar:azitromicina" }] }
+    feedback: "A crise foi desencadeada por vírus. Antibiótico de rotina não está indicado sem sinais de infecção bacteriana."
+    ref: gina-2026
+  - id: aminofilina
+    tipo: desnecessario
+    categoria: conduta
+    peso: 3
+    condicao: { acao: "prescrever:aminofilina" }
+    feedback: "Aminofilina não faz parte do tratamento da crise: soma efeitos adversos sem ganho sobre o salbutamol."
+    ref: gina-2026
+  - id: sedativo
+    tipo: erro-critico
+    categoria: seguranca
+    peso: 10
+    condicao: { alguma: [{ acao: "prescrever:diazepam" }, { acao: "receitar:diazepam" }] }
+    feedback: "Ansiedade na crise de asma é falta de ar. Sedativo deprime o drive respiratório e pode precipitar parada: a GINA diz para não usar."
+    ref: gina-2026
+
+  # --- alta segura ---
+  - id: alta-observada
+    tipo: obrigatorio
+    categoria: seguranca
+    peso: 8
+    condicao:
+      alguma:
+        - { acao: "destino:alta", depois_de: "prescrever:salbutamol", espera_min: 60 }
+        - { acao: "destino:alta-com-retorno", depois_de: "prescrever:salbutamol", espera_min: 60 }
+    dica: "Ela melhorou. Quanto tempo depois da última dose dá para confiar na melhora?"
+    feedback: "Critérios de alta da GINA: sinais de crise leve mantidos por 1–2 h depois da última dose de salbutamol, SpO2 ≥ 92% em ar ambiente e PFE acima de 70%."
+    ref: gina-2026
+  - id: ci-na-alta
+    tipo: obrigatorio
+    categoria: conduta
+    peso: 10
+    condicao: { alguma: [{ acao: "receitar:budesonida-formoterol" }, { acao: "receitar:beclometasona" }] }
+    feedback: "Ninguém sai da crise só com salbutamol. A preferência é budesonida-formoterol 200/6 mcg (etapa 4: 2 inalações 2x/dia + 1 quando precisar, até 12 por dia), que serve de manutenção e de alívio."
+    ref: pcdt-asma-2026
+  - id: corticoide-oral-alta
+    tipo: obrigatorio
+    categoria: conduta
+    peso: 5
+    condicao: { alguma: [{ acao: "receitar:prednisona" }, { acao: "receitar:prednisolona" }] }
+    feedback: "O corticoide oral continua em casa até completar 5–7 dias (40–50 mg, 1x ao dia, de manhã), sem precisar de desmame."
+    ref: pcdt-asma-2026
+  - id: tecnica
+    tipo: desejavel
+    categoria: conduta
+    peso: 3
+    condicao: { acao: "orientar:tecnica-inalatoria" }
+    feedback: "Ela usava o spray sem espaçador e puxando rápido. Técnica errada é causa comum de asma descontrolada."
+    ref: gina-2026
+  - id: plano-de-acao
+    tipo: obrigatorio
+    categoria: conduta
+    peso: 4
+    condicao: { acao: "orientar:plano-de-acao-asma" }
+    feedback: "Toda alta de crise sai com plano de ação por escrito: o remédio de todo dia, o que fazer quando piorar e quando voltar."
+    ref: gina-2026
+  - id: retorno
+    tipo: obrigatorio
+    categoria: conduta
+    peso: 4
+    condicao: { acao: "orientar:retorno-ubs-semana" }
+    feedback: "Retorno em 2–7 dias para ver se a crise resolveu, confirmar o corticoide inalatório e revisar a técnica e o plano."
+    ref: pcdt-asma-2026
+  - id: alarme
+    tipo: desejavel
+    categoria: conduta
+    peso: 2
+    condicao: { acao: "orientar:sinais-alarme-asma" }
+    feedback: "Ela precisa saber quando voltar na hora: não falar frases, lábios roxos, sonolência ou alívio que não vem."
+    ref: gina-2026
+  - id: alivio
+    tipo: desejavel
+    categoria: conduta
+    peso: 2
+    condicao: { acao: "orientar:alivio-sob-demanda" }
+    feedback: "Remédio de alívio só quando precisar: usar mais vezes é o sinal de que a asma está piorando."
+    ref: gina-2026
+
+pontos_chave:
+  - "Na crise de asma, trate enquanto avalia: salbutamol com espaçador a cada 20 minutos na 1ª hora e corticoide sistêmico logo no começo."
+  - "A gravidade se mede pela fala, FR, SpO2, ausculta e PFE; tórax silencioso, sonolência ou SpO2 abaixo de 92% são sinais de crise grave."
+  - "Reavalie em 1 hora e só dê alta com melhora mantida 1–2 h depois da última dose, PFE acima de 70% e SpO2 de 92% ou mais."
+  - "Ninguém sai da crise só com salbutamol: corticoide inalatório (de preferência budesonida-formoterol), corticoide oral por 5–7 dias, plano de ação e retorno em até 1 semana."
+
+caminho_ideal:
+  - { acao: "impressao:potencialmente-grave", achados: [Dispneia, Fala entrecortada, Sentada inclinada para a frente, Uso de musculatura acessória] }
+  - { acao: "prescrever:salbutamol", dose: 6, unidade: jatos, via: inalatoria, nota: "Começa já: 4–10 jatos com espaçador." }
+  - { acao: "prescrever:ipratropio", dose: 4, unidade: jatos, via: inalatoria, nota: "Junto com o salbutamol na crise moderada." }
+  - { acao: "pedir-exame:pfe", nota: "PFE de base para comparar depois." }
+  - perguntar:QP.motivo
+  - perguntar:HDA.inicio
+  - { acao: "perguntar:HDA.uso_hoje", nota: "Já usou 8 vezes hoje: não respondeu em casa." }
+  - { acao: "perguntar:AP.intubacao", nota: "Fator de risco para crise fatal." }
+  - perguntar:AP.crises_ano
+  - { acao: "perguntar:AP.controlador", nota: "Só salbutamol, sem corticoide inalatório." }
+  - { acao: "falar:corticoide.explicar", nota: "Acolher o medo e explicar a diferença do corticoide inalatório." }
+  - perguntar:ISDA.febre
+  - examinar:resp.fala
+  - examinar:resp.musculatura_acessoria
+  - examinar:resp.ausculta
+  - { acao: "diagnostico:crise-asmatica", nota: "Crise moderada: frases curtas, FR 28, SpO2 93%, PFE 56%." }
+  - { acao: "prescrever:prednisona", dose: 40, unidade: mg, via: vo, nota: "Corticoide oral logo no início." }
+  - { aguardar: 10, nota: "Segunda dose 20 min depois da primeira." }
+  - { acao: "prescrever:salbutamol", dose: 6, unidade: jatos, via: inalatoria }
+  - { acao: "prescrever:ipratropio", dose: 4, unidade: jatos, via: inalatoria }
+  - { aguardar: 20 }
+  - { acao: "prescrever:salbutamol", dose: 6, unidade: jatos, via: inalatoria, nota: "Terceira dose: fecha a 1ª hora." }
+  - { acao: "prescrever:ipratropio", dose: 4, unidade: jatos, via: inalatoria }
+  - { aguardar: 20 }
+  - { acao: "reavaliar:paciente", nota: "Reavaliação de 1 hora." }
+  - { acao: "pedir-exame:pfe", nota: "PFE 82%: melhorou." }
+  - { aguardar: 40, nota: "Observar: a alta exige melhora mantida 1–2 h depois da última dose." }
+  - { acao: "receitar:budesonida-formoterol", dose: 2, unidade: inalacoes, via: inalatoria, frequencia: 2x-dia, duracao: continuo, nota: "MART: 2 inalações 2x/dia + 1 quando precisar (máx. 12/dia)." }
+  - { acao: "receitar:prednisona", dose: 40, unidade: mg, via: vo, frequencia: 1x-dia, duracao: 5, nota: "Completar o curso de 5–7 dias." }
+  - orientar:tecnica-inalatoria
+  - orientar:plano-de-acao-asma
+  - orientar:alivio-sob-demanda
+  - orientar:retorno-ubs-semana
+  - orientar:sinais-alarme-asma
+  - { acao: "destino:alta-com-retorno", nota: "Mais de 1 h depois da última dose, PFE > 70% e SpO2 ≥ 92%." }

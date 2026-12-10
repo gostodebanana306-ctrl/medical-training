@@ -1,18 +1,7 @@
 /** Nomes exibidos na interface. */
-import type { DESTINOS, Nivel } from '../motor/esquemas'
+import type { Nivel } from '../motor/esquemas'
 
-export const NOME_DESTINO: Record<(typeof DESTINOS)[number], string> = {
-  alta: 'Alta',
-  'alta-com-retorno': 'Alta com retorno',
-  observacao: 'Observação na unidade',
-  internacao: 'Internação',
-  uti: 'UTI',
-  transferencia: 'Transferência (regulação)',
-  hemodinamica: 'Hemodinâmica',
-  'centro-cirurgico': 'Centro cirúrgico',
-  'encaminhamento-especialidade': 'Encaminhar ao especialista',
-  'seguimento-ubs': 'Seguimento na UBS',
-}
+export { NOME_DESTINO } from '../motor/esquemas'
 
 export const NOME_VIA: Record<string, string> = {
   vo: 'VO (oral)',

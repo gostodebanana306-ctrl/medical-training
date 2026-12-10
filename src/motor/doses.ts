@@ -35,6 +35,23 @@ function numero(n: number): string {
   return n.toLocaleString('pt-BR', { maximumFractionDigits: 2 })
 }
 
+/** Via como aparece em prescrições ("40 mg VO", "6 jatos via inalatória"). */
+export const SIGLA_VIA: Record<string, string> = {
+  vo: 'VO',
+  sl: 'SL',
+  iv: 'IV',
+  im: 'IM',
+  sc: 'SC',
+  inalatoria: 'via inalatória',
+  nasal: 'via nasal',
+  retal: 'via retal',
+  topica: 'uso tópico',
+}
+export const siglaVia = (v: string) => SIGLA_VIA[v] ?? v.toUpperCase()
+
+/** Unidade como aparece em prescrições. */
+export const nomeUnidade = (u: string) => (u === 'inalacoes' ? 'inalações' : u)
+
 export const NOME_FREQUENCIA: Record<Frequencia, string> = {
   '1x-dia': '1x ao dia',
   '2x-dia': '2x ao dia (12/12 h)',
@@ -49,17 +66,21 @@ export function descreverFaixa(f: Faixa, p: Paciente): string {
   if (f.diaria_min !== undefined || f.diaria_max !== undefined || f.frequencias) {
     const diaria =
       f.diaria_min !== undefined && f.diaria_max !== undefined
-        ? `${numero(f.diaria_min)} a ${numero(f.diaria_max)} ${f.unidade}/dia`
-        : `${numero(f.min)} a ${numero(f.max)} ${f.unidade} por tomada`
+        ? `${numero(f.diaria_min)} a ${numero(f.diaria_max)} ${nomeUnidade(f.unidade)}/dia`
+        : `${numero(f.min)} a ${numero(f.max)} ${nomeUnidade(f.unidade)} por tomada`
     const freq = f.frequencias ? `, ${f.frequencias.map((x) => NOME_FREQUENCIA[x]).join(' ou ')}` : ''
-    return `${diaria} ${f.via.toUpperCase()}${freq}${f.uso_continuo ? ', uso contínuo' : ''} — ${f.indicacao}`
+    const dias =
+      f.dias_min !== undefined || f.dias_max !== undefined
+        ? `, por ${f.dias_min === f.dias_max ? f.dias_min : `${f.dias_min ?? 1} a ${f.dias_max ?? '…'}`} dias`
+        : ''
+    return `${diaria} ${siglaVia(f.via)}${freq}${f.uso_continuo ? ', uso contínuo' : ''}${dias} — ${f.indicacao}`
   }
   const faixa = f.min === f.max ? numero(f.min) : `${numero(f.min)} a ${numero(f.max)}`
   const porPeso = f.unidade.endsWith('/kg') && p.peso_kg !== undefined
   const total = porPeso
     ? ` (${f.min === f.max ? numero(f.min * p.peso_kg!) : `${numero(f.min * p.peso_kg!)} a ${numero(f.max * p.peso_kg!)}`} ${f.unidade.replace('/kg', '')} para ${numero(p.peso_kg!)} kg)`
     : ''
-  return `${faixa} ${f.unidade} ${f.via.toUpperCase()}${total} — ${f.indicacao}`
+  return `${faixa} ${nomeUnidade(f.unidade)} ${siglaVia(f.via)}${total} — ${f.indicacao}`
 }
 
 /** Frequência, dose diária e duração de uma receita (só confere o que a faixa e a receita informam). */
@@ -73,6 +94,11 @@ function receitaCerta(f: Faixa, rx: Prescricao): boolean {
     if (f.diaria_max !== undefined && diaria > f.diaria_max + 1e-9) return false
   }
   if (f.uso_continuo && rx.duracao !== undefined && rx.duracao !== 'continuo') return false
+  if ((f.dias_min !== undefined || f.dias_max !== undefined) && rx.duracao !== undefined) {
+    if (rx.duracao === 'continuo') return false
+    if (f.dias_min !== undefined && rx.duracao < f.dias_min) return false
+    if (f.dias_max !== undefined && rx.duracao > f.dias_max) return false
+  }
   return true
 }
 
@@ -89,7 +115,7 @@ function dentro(f: Faixa, rx: Prescricao, p: Paciente): boolean {
 
 export function conferirDose(med: Medicamento, rx: Prescricao, paciente: Paciente): ConferenciaDose {
   if (!med.vias.includes(rx.via as Medicamento['vias'][number]))
-    return { status: 'via-inadequada', esperado: `${med.nome}: vias possíveis ${med.vias.map((v) => v.toUpperCase()).join(', ')}` }
+    return { status: 'via-inadequada', esperado: `${med.nome}: vias possíveis ${med.vias.map(siglaVia).join(', ')}` }
   const faixas = med.doses.filter((f) => f.via === rx.via && vale(f, paciente))
   if (!faixas.length) return { status: 'sem-referencia' }
   const certa = faixas.find((f) => dentro(f, rx, paciente))

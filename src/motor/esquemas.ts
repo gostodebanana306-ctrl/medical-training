@@ -47,12 +47,28 @@ export const DESTINOS = [
   'seguimento-ubs',
 ] as const
 
+export type Destino = (typeof DESTINOS)[number]
+export const NOME_DESTINO: Record<Destino, string> = {
+  alta: 'Alta',
+  'alta-com-retorno': 'Alta com retorno',
+  observacao: 'Observação na unidade',
+  internacao: 'Internação',
+  uti: 'UTI',
+  transferencia: 'Transferência (regulação)',
+  hemodinamica: 'Hemodinâmica',
+  'centro-cirurgico': 'Centro cirúrgico',
+  'encaminhamento-especialidade': 'Encaminhar ao especialista',
+  'seguimento-ubs': 'Seguimento na UBS',
+}
+
 /** Tipos de ação que o usuário pode fazer; cada ação é escrita "tipo:alvo". */
 export const TIPOS_ACAO = [
   'perguntar', // alvo: id da ontologia de anamnese
   'examinar', // alvo: id do catálogo de exame físico
   'pedir-exame', // alvo: id do catálogo de exames
-  'prescrever', // alvo: id do catálogo de medicamentos
+  'prescrever', // alvo: id do catálogo de medicamentos (ordem à equipe, feita na unidade)
+  'receitar', // alvo: id do catálogo de medicamentos (receita para casa: vale na hora)
+  'reavaliar', // alvo: "paciente" (sinais e achados de agora)
   'procedimento', // alvo: id do catálogo de procedimentos
   'diagnostico', // alvo: id do catálogo de diagnósticos
   'destino', // alvo: um dos DESTINOS
@@ -109,7 +125,7 @@ export const ManobraSchema = z.strictObject({
   achado_normal: z.string().min(1),
 })
 
-export const UNIDADES_DOSE = ['mg', 'mcg', 'g', 'UI', 'mL', 'mg/kg', 'mcg/kg', 'mcg/kg/min', 'puffs', 'gotas'] as const
+export const UNIDADES_DOSE = ['mg', 'mcg', 'g', 'UI', 'mL', 'mg/kg', 'mcg/kg', 'mcg/kg/min', 'jatos', 'inalacoes', 'gotas'] as const
 export const VIAS = ['vo', 'sl', 'iv', 'im', 'sc', 'inalatoria', 'nasal', 'retal', 'topica'] as const
 /** Frequências de uma receita para casa. */
 export const FREQUENCIAS = ['1x-dia', '2x-dia', '3x-dia', '4x-dia', '6x-dia', 'se-necessario', 'dose-unica'] as const
@@ -152,6 +168,9 @@ export const MedicamentoSchema = z.strictObject({
         diaria_max: z.number().positive().optional(),
         /** Remédio de uso contínuo: receita com duração em dias fica fora do esperado. */
         uso_continuo: z.boolean().optional(),
+        /** Receita por tempo definido (ex.: corticoide 5 a 7 dias): duração aceita, em dias. */
+        dias_min: z.number().int().positive().optional(),
+        dias_max: z.number().int().positive().optional(),
         ref: z.string(),
       }),
     )
@@ -193,6 +212,12 @@ export type Condicao =
       ate_consulta?: string
       /** Só conta se feito nesta consulta. */
       consulta?: string
+      /** Precisa ter sido feito pelo menos esta quantidade de vezes (ex.: 3 doses de broncodilatador). */
+      vezes?: number
+      /** Só conta se feito depois desta outra ação (ex.: reavaliar depois do broncodilatador). */
+      depois_de?: string
+      /** Com `depois_de`: pelo menos estes minutos depois da última vez que a outra ação aconteceu antes (ex.: alta 60 min depois da última dose). */
+      espera_min?: number
     }
   | { todas: Condicao[] }
   | { alguma: Condicao[] }
@@ -200,7 +225,15 @@ export type Condicao =
 
 export const CondicaoSchema: z.ZodType<Condicao> = z.lazy(() =>
   z.union([
-    z.strictObject({ acao, ate_minuto: z.number().int().positive().optional(), ate_consulta: slug.optional(), consulta: slug.optional() }),
+    z.strictObject({
+      acao,
+      ate_minuto: z.number().int().positive().optional(),
+      ate_consulta: slug.optional(),
+      consulta: slug.optional(),
+      vezes: z.number().int().min(2).max(20).optional(),
+      depois_de: acao.optional(),
+      espera_min: z.number().positive().optional(),
+    }),
     z.strictObject({ todas: z.array(CondicaoSchema).min(2) }),
     z.strictObject({ alguma: z.array(CondicaoSchema).min(2) }),
     z.strictObject({ nao: CondicaoSchema }),
@@ -230,6 +263,8 @@ export const GatilhoSchema = z.strictObject({
   minuto: z.number().int().nonnegative(),
   /** Ação que dispara (ex.: resposta a um remédio). */
   apos: acao.optional(),
+  /** Com `apos`: conta a partir da n-ésima vez que a ação aconteceu (doses repetidas). Padrão: 1. */
+  dose: z.number().int().min(1).max(20).optional(),
   /** Só acontece se esta condição estiver cumprida na hora. */
   se: CondicaoSchema.optional(),
   /** NÃO acontece se esta condição já tiver sido cumprida. */
@@ -243,6 +278,8 @@ export const EventoSchema = z.strictObject({
   id: slug,
   quando: GatilhoSchema,
   sinais: SinaisSchema.partial().optional(),
+  /** Os sinais mudam aos poucos, ao longo destes minutos, em vez de pular para o valor novo. */
+  ao_longo_de: z.number().int().positive().max(240).optional(),
   fala: z.strictObject({ personagem: z.string(), texto: z.string() }).optional(),
   /** A partir do evento, estas respostas, achados e resultados substituem os do caso. */
   anamnese: z.record(idIntencao, z.string().min(1)).optional(),
@@ -376,6 +413,10 @@ export const CasoSchema = z.strictObject({
   exame_fisico: z.record(idManobra, z.string().min(1)).default({}),
   exames: z.record(slug, z.strictObject({ resultado: z.string().min(1), tempo_min: z.number().int().nonnegative().optional() })).default({}),
   estado_inicial: SinaisSchema,
+  /** Tempo máximo de cada consulta (padrão 90 min); casos com observação longa (UPA) precisam de mais. */
+  duracao_max_min: z.number().int().min(30).max(480).optional(),
+  /** Manobras mostradas na ação "Reavaliar", além dos sinais vitais. */
+  reavaliacao: z.array(idManobra).default([]),
   eventos: z.array(EventoSchema).default([]),
   /** Casos com retorno: a lista de consultas, na ordem (mínimo 2). */
   consultas: z.array(ConsultaSchema).min(2).optional(),

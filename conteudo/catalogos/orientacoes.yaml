@@ -42,3 +42,29 @@
   nome: Sinais de alarme (quando procurar atendimento)
   sinonimos: [sinais de alarme, quando voltar, emergência]
   fala: "Procure atendimento na hora se tiver dor no peito, falta de ar, fraqueza ou formigamento de um lado do corpo, boca torta ou fala enrolada, ou pressão muito alta (180 por 110) passando mal."
+
+# --- asma (ficha: evidencias/asma.md) ---
+- id: tecnica-inalatoria
+  nome: Técnica inalatória (bombinha e espaçador)
+  sinonimos: [técnica, espaçador, como usar a bombinha, inalador, aerocâmara]
+  fala: "Vamos treinar a bombinha: solte o ar, coloque na boca, aperte uma vez e puxe o ar devagar e fundo, segure 10 segundos. Com o spray, use o espaçador e agite antes de cada jato. Lave a boca depois do corticoide."
+- id: plano-de-acao-asma
+  nome: Plano de ação por escrito para crises
+  sinonimos: [plano de ação, plano escrito, o que fazer na crise, piora em casa]
+  fala: "Vou deixar por escrito o que fazer: o remédio de todo dia, como usar inalações extras quando piorar (até 12 por dia no total) e quando vir para a emergência. Guarde com você."
+- id: alivio-sob-demanda
+  nome: Remédio de alívio só quando precisar
+  sinonimos: [alívio, sob demanda, resgate, se necessário, não usar de horário]
+  fala: "O remédio de alívio é só quando tiver sintoma, não de horário. Se precisar cada vez mais, é sinal de que a asma está piorando."
+- id: retorno-ubs-semana
+  nome: Retorno na UBS em 2 a 7 dias
+  sinonimos: [retorno, ubs, seguimento, consulta de retorno, posto de saúde]
+  fala: "Marque consulta no seu posto de saúde em até uma semana, para ver se a crise passou, revisar o tratamento e o corticoide."
+- id: sinais-alarme-asma
+  nome: Sinais de alarme da asma (quando voltar)
+  sinonimos: [sinais de alarme, quando voltar, piora, emergência, falta de ar forte]
+  fala: "Volte na hora se a falta de ar piorar, se não conseguir falar frases inteiras, se os lábios ficarem roxos, se ficar sonolenta ou se a bombinha não fizer efeito."
+- id: evitar-gatilhos
+  nome: Evitar gatilhos (fumaça, mofo, poeira)
+  sinonimos: [gatilhos, poeira, mofo, fumaça, alérgenos, cheiro forte]
+  fala: "Evite fumaça de cigarro e de lenha, mofo, poeira e cheiro forte de produto de limpeza. Vale também tomar a vacina da gripe todo ano."

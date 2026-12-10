@@ -19,7 +19,7 @@ import {
   type Detalhe,
   type Estado,
 } from '../motor/simulacao'
-import { NOME_FREQUENCIA, type Prescricao } from '../motor/doses'
+import { NOME_FREQUENCIA, nomeUnidade, siglaVia, type Prescricao } from '../motor/doses'
 import { FichaConsultorio } from '../componentes/FichaConsultorio'
 import { paNoVisor } from '../componentes/ficha'
 import { criarIndice, entender, type Candidato } from '../motor/entender'
@@ -40,8 +40,12 @@ type Painel =
   | 'roteiro'
   | 'prontuario'
   | 'orientar'
+  | 'aguardar'
   | { resultado: string }
-  | { prescrever: string }
+  | { prescrever: string; receita: boolean }
+
+/** Abas da folha de prescrição fora da UBS: na unidade, receita de alta e orientações. */
+type AbaPrescrever = 'unidade' | 'receita' | 'orientar'
 
 type Props = { ctx: Contexto; estado: Estado; setEstado: Dispatch<SetStateAction<Estado>>; aoVoltar: () => void }
 
@@ -66,6 +70,7 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
   const [duvida, setDuvida] = useState<{ pergunta: string; opcoes: Candidato[] }>()
   const [palcoAberto, setPalcoAberto] = useState(true)
   const [pausado, setPausado] = useState(false)
+  const [abaPrescrever, setAbaPrescrever] = useState<AbaPrescrever>('unidade')
   const indice = useMemo(() => criarIndice(conteudo.ontologia), [conteudo.ontologia])
   const fimConversa = useRef<HTMLDivElement>(null)
   const larga = useTelaLarga()
@@ -248,7 +253,7 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
           ) : (
             <BotaoAcao icone="procedimento" rotulo="Procedim." onClick={() => setPainel('procedimentos')} />
           )}
-          <BotaoAcao icone="relogio" rotulo="+5 min" onClick={() => setEstado((e) => aguardar(e, 5, ctx))} />
+          <BotaoAcao icone="relogio" rotulo="Aguardar" onClick={() => setPainel('aguardar')} />
           <BotaoAcao icone="decidir" rotulo="Decidir" onClick={() => setPainel('decidir')} destaque />
         </nav>
       </div>
@@ -278,6 +283,15 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
 
       {painel === 'examinar' && (
         <Folha titulo="Exame físico" aoFechar={() => setPainel(undefined)}>
+          {!ubs && (
+            <button type="button" className="botao-reavaliar" onClick={() => fazer('reavaliar:paciente')}>
+              <Icone nome="estetoscopio" tamanho={18} />
+              <span>
+                <strong>Reavaliar agora</strong>
+                <small>Sinais vitais e os achados principais, como estão neste momento (1 min)</small>
+              </span>
+            </button>
+          )}
           <ListaBusca
             placeholder="Buscar manobra"
             itens={conteudo.exameFisico.map((m) => ({
@@ -335,14 +349,37 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
 
       {painel === 'prescrever' && (
         <Folha titulo={receita ? 'Receita' : 'Prescrever'} aoFechar={() => setPainel(undefined)}>
-          {receita && <p className="dica">Receita para casa: escolha o remédio, a dose, quantas vezes ao dia e por quanto tempo.</p>}
-          <ListaBusca
-            placeholder="Buscar medicamento"
-            itens={conteudo.medicamentos
-              .filter((m) => m.disponivel[caso.cenario])
-              .map((m) => ({ id: m.id, nome: m.nome, sinonimos: m.sinonimos, detalhe: m.apresentacoes[0] ?? m.vias.map((v) => v.toUpperCase()).join(' · ') }))}
-            aoEscolher={(id) => setPainel({ prescrever: id })}
-          />
+          {!receita && (
+            <div className="abas" role="tablist">
+              <button type="button" role="tab" aria-selected={abaPrescrever === 'unidade'} onClick={() => setAbaPrescrever('unidade')}>
+                Na unidade
+              </button>
+              <button type="button" role="tab" aria-selected={abaPrescrever === 'receita'} onClick={() => setAbaPrescrever('receita')}>
+                Receita de alta
+              </button>
+              <button type="button" role="tab" aria-selected={abaPrescrever === 'orientar'} onClick={() => setAbaPrescrever('orientar')}>
+                Orientações
+              </button>
+            </div>
+          )}
+          {!receita && abaPrescrever === 'orientar' ? (
+            <ListaOrientacoes estado={estado} ctx={ctx} inicio={inicio} aoEscolher={(id) => fazer(`orientar:${id}`, undefined, true)} />
+          ) : (
+            <>
+              <p className="dica">
+                {receita || abaPrescrever === 'receita'
+                  ? 'Receita para casa: escolha o remédio, a dose, quantas vezes ao dia e por quanto tempo.'
+                  : `${nomeEnfermagem(ctx)} prepara e administra aqui na unidade.`}
+              </p>
+              <ListaBusca
+                placeholder="Buscar medicamento"
+                itens={conteudo.medicamentos
+                  .filter((m) => receita || abaPrescrever === 'receita' || m.disponivel[caso.cenario])
+                  .map((m) => ({ id: m.id, nome: m.nome, sinonimos: m.sinonimos, detalhe: m.apresentacoes[0] ?? m.vias.map(siglaVia).join(' · ') }))}
+                aoEscolher={(id) => setPainel({ prescrever: id, receita: receita || abaPrescrever === 'receita' })}
+              />
+            </>
+          )}
         </Folha>
       )}
 
@@ -350,10 +387,34 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
         <FormPrescricao
           med={conteudo.medicamentos.find((m) => m.id === painel.prescrever)!}
           enfermagem={nomeEnfermagem(ctx)}
-          receita={receita}
+          receita={painel.receita}
           aoFechar={() => setPainel('prescrever')}
-          aoConfirmar={(prescricao) => fazer(`prescrever:${painel.prescrever}`, { prescricao })}
+          aoConfirmar={(prescricao) => fazer(`${painel.receita ? 'receitar' : 'prescrever'}:${painel.prescrever}`, { prescricao })}
         />
+      )}
+
+      {painel === 'aguardar' && (
+        <Folha titulo="Aguardar" aoFechar={() => setPainel(undefined)}>
+          <p className="dica">
+            O tempo passa: a equipe termina as ordens, os exames saem e o paciente evolui.
+            {estado.ordens.length > 0 && ` ${estado.ordens.length} ordem(ns) em andamento.`}
+          </p>
+          <div className="chips opcoes-aguardar">
+            {[5, 10, 20, 30].map((min) => (
+              <button
+                key={min}
+                type="button"
+                className="chip"
+                onClick={() => {
+                  setEstado((e) => aguardar(e, min, ctx))
+                  setPainel(undefined)
+                }}
+              >
+                {min} min
+              </button>
+            ))}
+          </div>
+        </Folha>
       )}
 
       {painel === 'procedimentos' && (
@@ -376,15 +437,7 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
 
       {painel === 'orientar' && (
         <Folha titulo="Orientar o paciente" aoFechar={() => setPainel(undefined)}>
-          <p className="dica">Toque em cada orientação que quiser dar. A folha fica aberta para você dar várias.</p>
-          <ListaBusca
-            placeholder="Buscar orientação"
-            itens={conteudo.orientacoes.map((o) => {
-              const dada = estado.registros.some((r) => r.acao === `orientar:${o.id}` && r.minuto >= inicio - 1e-9)
-              return { id: o.id, nome: o.nome, sinonimos: o.sinonimos, desabilitado: dada, detalhe: dada ? 'orientado' : undefined }
-            })}
-            aoEscolher={(id) => fazer(`orientar:${id}`, undefined, true)}
-          />
+          <ListaOrientacoes estado={estado} ctx={ctx} inicio={inicio} aoEscolher={(id) => fazer(`orientar:${id}`, undefined, true)} />
         </Folha>
       )}
 
@@ -407,6 +460,23 @@ function BotaoAcao(props: { icone: NomeIcone; rotulo: string; onClick: () => voi
       </span>
       {props.rotulo}
     </button>
+  )
+}
+
+function ListaOrientacoes(props: { estado: Estado; ctx: Contexto; inicio: number; aoEscolher: (id: string) => void }) {
+  const { estado, ctx, inicio } = props
+  return (
+    <>
+      <p className="dica">Toque em cada orientação que quiser dar. A folha fica aberta para você dar várias.</p>
+      <ListaBusca
+        placeholder="Buscar orientação"
+        itens={ctx.conteudo.orientacoes.map((o) => {
+          const dada = estado.registros.some((r) => r.acao === `orientar:${o.id}` && r.minuto >= inicio - 1e-9)
+          return { id: o.id, nome: o.nome, sinonimos: o.sinonimos, desabilitado: dada, detalhe: dada ? 'orientado' : undefined }
+        })}
+        aoEscolher={props.aoEscolher}
+      />
+    </>
   )
 }
 
@@ -489,7 +559,11 @@ function FormPrescricao(props: { med: Medicamento; enfermagem: string; receita: 
           props.aoConfirmar(receita ? { dose: valor, unidade, via, frequencia, duracao: continuo ? 'continuo' : nDias } : { dose: valor, unidade, via })
         }}
       >
-        {med.apresentacoes.length > 0 && <p className="dica">Na unidade: {med.apresentacoes.join(' · ')}</p>}
+        {med.apresentacoes.length > 0 && (
+          <p className="dica">
+            {receita ? 'Apresentações' : 'Na unidade'}: {med.apresentacoes.join(' · ')}
+          </p>
+        )}
         <fieldset className="vias">
           <legend>Via</legend>
           {med.vias.map((v) => (
@@ -513,7 +587,9 @@ function FormPrescricao(props: { med: Medicamento; enfermagem: string; receita: 
             <input inputMode="decimal" value={dose} onChange={(e) => setDose(e.target.value)} placeholder="ex.: 300" autoFocus />
             <select value={unidade} onChange={(e) => setUnidade(e.target.value)} aria-label="Unidade">
               {unidades.map((u) => (
-                <option key={u}>{u}</option>
+                <option key={u} value={u}>
+                  {nomeUnidade(u)}
+                </option>
               ))}
             </select>
           </div>

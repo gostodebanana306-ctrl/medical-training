@@ -226,14 +226,14 @@ Cada ciclo termina com:
 - [x] Ontologia ≥ 150 intenções.
 
 ### 7.5 Ciclo 3 — UPA + P1 asma
-- [ ] Pesquisa GINA vigente + SBPT → `evidencias/asma.md`.
-- [ ] **Motor:**
+- [x] Pesquisa GINA vigente (GINA 2026) + PCDT da Asma 2026 do Ministério da Saúde → `evidencias/asma.md`.
+- [x] **Motor:**
   - reavaliação explícita;
   - doses repetidas com efeito cumulativo (M4);
   - tendências contínuas de sinais (M2).
-- [ ] PFE e escala de gravidade; alta com receita e plano de ação.
-- [ ] Tela da UPA, personagem Mariana, caso YAML, robô.
-- [ ] Validação: os 3 casos mostrados a 3–5 colegas (com você).
+- [x] PFE e escala de gravidade; alta com receita e plano de ação.
+- [x] Tela da UPA, personagem Mariana, caso YAML, robô.
+- [ ] Validação: os 3 casos mostrados a 3–5 colegas (com você). **Depende de você:** a prévia já tem os 3 casos.
 
 ### 7.6 Ciclo 4 — produto mínimo
 - [ ] Tela inicial com cartões ilustrados.
@@ -261,3 +261,4 @@ Cada ciclo termina com:
 |---|---|---|---|
 | 10/12/2026 | 1a–1c | Ordens à equipe, paciente que muda com eventos, níveis e dicas; nova tela de atendimento (palco, monitor animado, prontuário, 2 colunas); debriefing visual (metas de tempo, áreas, pontos-chave, caminho ideal); relógio em tempo real | ver `git log` |
 | 10/12/2026 | 2a–2b | Ficha da Diretriz Brasileira de HA 2025; consultas com retorno (eventos por conduta, exames que chegam no retorno); receita com frequência, duração e dose diária; catálogo de 10 orientações; escolhas de fala pontuando em Comunicação; caso U1 HAS com Seu Antônio no consultório e robô (21 testes); ontologia com 151 intenções. Pendente: revisão médica dos pontos abertos em `evidencias/has.md` | ver `git log` |
+| 10/12/2026 | 3a–3b | Ficha da asma (GINA 2026 e PCDT da Asma 2026); motor com doses repetidas (`vezes`, `dose`), reavaliação (`depois_de`, `espera_min`, ação Reavaliar), sinais que mudam aos poucos (`ao_longo_de`), receita de alta (`receitar`) e tempo de observação por caso; caso P1 com Mariana na UPA, PFE, recaída sem corticoide e alta com corticoide inalatório; robô com 22 testes; folha Prescrever com abas, botão Aguardar e tela larga sem cena cortada. Pendente: validação com colegas e revisão médica de `evidencias/asma.md` | ver `git log` |

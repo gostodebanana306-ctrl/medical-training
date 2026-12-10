@@ -132,3 +132,12 @@
   disponivel: { ubs: true, upa: false, sala-vermelha: true }
   tempo_min: { ubs: 10080, upa: 0, sala-vermelha: 60 }
   resultado_normal: "Câmaras de dimensões normais, sem hipertrofia ventricular esquerda, FEVE 65%."
+
+# --- asma (ficha: evidencias/asma.md) ---
+- id: pfe
+  nome: Pico de fluxo expiratório (PFE)
+  sinonimos: [pfe, peak flow, pico de fluxo, medidor de pico de fluxo, peakflow]
+  categoria: beira-leito
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }
+  tempo_min: { ubs: 1, upa: 1, sala-vermelha: 1 }
+  resultado_normal: "Melhor de 3 sopros: dentro do previsto para idade, sexo e altura."

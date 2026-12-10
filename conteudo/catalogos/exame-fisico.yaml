@@ -24,3 +24,7 @@
 - { id: olhos.fundoscopia, sistema: Cabeça e pescoço, nome: Fundo de olho (oftalmoscopia), achado_normal: "Papilas nítidas, sem estreitamento arteriolar, cruzamentos patológicos, hemorragias ou exsudatos." }
 - { id: abd.sopro_renal, sistema: Abdome, nome: Ausculta de sopro abdominal (artérias renais), achado_normal: "Sem sopros abdominais." }
 - { id: cardio.ictus, sistema: Cardiovascular, nome: Palpação do ictus cordis, achado_normal: "Ictus no 5º espaço intercostal, na linha hemiclavicular esquerda, 1 polpa digital." }
+
+# --- asma (ficha: evidencias/asma.md) ---
+- { id: resp.musculatura_acessoria, sistema: Respiratório, nome: Uso de musculatura acessória e tiragem, achado_normal: "Sem uso de musculatura acessória, sem tiragem." }
+- { id: resp.fala, sistema: Respiratório, nome: Fala e postura (dispneia), achado_normal: "Fala frases completas, sem pausas para respirar; consegue deitar." }
