@@ -1,0 +1,46 @@
+# Escores e escalas que o usuário preenche item a item (recurso M8).
+# Cada escore cita a fonte das definições. O caso diz, em `escores:`, os pontos aceitos em cada item.
+
+- id: heart
+  nome: Escore HEART
+  descricao: "Risco de evento cardíaco maior em 6 semanas na dor torácica da emergência. Não se aplica ao IAM com supra."
+  fonte: "Six AJ, Backus BE, Kelder JC. Chest pain in the emergency room: value of the HEART score. Neth Heart J 2008;16(6):191-6 (tabela 1 e métodos). Recomendado pela Diretriz SBC de SCA sem supra 2021 (I/B)."
+  disponivel: { ubs: false, upa: true, sala-vermelha: true }
+  itens:
+    - id: historia
+      rotulo: História
+      ajuda: "Pouco suspeita: elementos inespecíficos. Moderadamente: mistura de inespecíficos e suspeitos. Altamente: sobretudo elementos típicos (aperto retroesternal, irradiação, esforço, sudorese, alívio com nitrato)."
+      opcoes:
+        - { rotulo: Pouco suspeita, pontos: 0 }
+        - { rotulo: Moderadamente suspeita, pontos: 1 }
+        - { rotulo: Altamente suspeita, pontos: 2 }
+    - id: ecg
+      rotulo: ECG
+      ajuda: "1 ponto: alteração de repolarização sem infradesnível significativo, bloqueio de ramo, sobrecarga ventricular, efeito digitálico. 2 pontos: infra (ou supra) do ST significativo, sem bloqueio de ramo, sobrecarga ou digital."
+      opcoes:
+        - { rotulo: Normal, pontos: 0 }
+        - { rotulo: Alteração de repolarização inespecífica, pontos: 1 }
+        - { rotulo: Desvio significativo do ST, pontos: 2 }
+    - id: idade
+      rotulo: Idade
+      opcoes:
+        - { rotulo: Menos de 45 anos, pontos: 0 }
+        - { rotulo: 45 a 64 anos, pontos: 1 }
+        - { rotulo: 65 anos ou mais, pontos: 2 }
+    - id: fatores
+      rotulo: Fatores de risco
+      ajuda: "Contam: diabetes em tratamento, tabagismo atual ou recente (< 1 mês), hipertensão, dislipidemia, história familiar de doença coronariana e obesidade. Doença aterosclerótica conhecida (IAM, revascularização, AVC, doença arterial periférica) vale 2 direto."
+      opcoes:
+        - { rotulo: Nenhum conhecido, pontos: 0 }
+        - { rotulo: 1 ou 2 fatores, pontos: 1 }
+        - { rotulo: "3 ou mais, ou doença aterosclerótica", pontos: 2 }
+    - id: troponina
+      rotulo: Troponina (da admissão)
+      opcoes:
+        - { rotulo: Até o limite da normalidade, pontos: 0 }
+        - { rotulo: 1 a 2 vezes o limite, pontos: 1 }
+        - { rotulo: Mais de 2 vezes o limite, pontos: 2 }
+  faixas:
+    - { min: 0, max: 3, rotulo: "baixo risco", conduta: "Com troponina negativa, ECG sem isquemia e sem doença coronariana conhecida, pode receber alta para reavaliação ambulatorial." }
+    - { min: 4, max: 6, rotulo: "risco intermediário", conduta: "Observar como SCA até o diagnóstico final: troponina seriada e investigação de isquemia." }
+    - { min: 7, max: 10, rotulo: "alto risco", conduta: "Tratamento precoce e estratégia invasiva, sem esperar testes não invasivos." }

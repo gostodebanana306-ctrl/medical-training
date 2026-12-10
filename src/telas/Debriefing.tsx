@@ -206,6 +206,43 @@ export function Debriefing({ ctx, estado, avaliacao: a, aoRepetir, aoSair }: { c
         {caso.diagnostico.diferenciais.length > 0 && <p className="dica">Diferenciais a considerar: {caso.diagnostico.diferenciais.map(nomeDx).join(', ')}.</p>}
       </section>
 
+      {a.escores.map(({ id, conferencia }) => {
+        const escore = ctx.conteudo.escores.find((x) => x.id === id)
+        if (!escore) return null
+        const rotuloOpcao = (itemId: string, pontos: number) =>
+          escore.itens.find((i) => i.id === itemId)?.opcoes.find((o) => o.pontos === pontos)?.rotulo ?? String(pontos)
+        return (
+          <section className="bloco" key={id}>
+            <h2>{escore.nome}</h2>
+            {!conferencia ? (
+              <p>Você não calculou o {escore.nome}.</p>
+            ) : (
+              <>
+                <p>
+                  Seu total: <strong>{conferencia.total}</strong>
+                  {conferencia.faixa && ` (${conferencia.faixa})`}. {conferencia.certo ? '✔ Preenchimento correto.' : 'Alguns itens divergem do esperado:'}
+                </p>
+                <ul className="escore-conferencia">
+                  {conferencia.itens.map((i) => {
+                    const item = escore.itens.find((x) => x.id === i.id)!
+                    const ok = !i.aceitos || i.aceitos.includes(i.dado)
+                    return (
+                      <li key={i.id} className={ok ? 'cumprido' : 'nao-cumprido'}>
+                        <span className="marca">{ok ? '✔' : '✘'}</span>
+                        <span>
+                          <strong>{item.rotulo}:</strong> {rotuloOpcao(i.id, i.dado)} ({i.dado})
+                          {!ok && i.aceitos && <> · esperado: {i.aceitos.map((v) => `${rotuloOpcao(i.id, v)} (${v})`).join(' ou ')}</>}
+                        </span>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </>
+            )}
+          </section>
+        )
+      })}
+
       {faltou.length > 0 && (
         <section className="bloco">
           <h2>O que faltou</h2>

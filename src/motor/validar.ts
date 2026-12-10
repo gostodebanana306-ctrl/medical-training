@@ -13,6 +13,7 @@ import {
   MedicamentoSchema,
   OntologiaSchema,
   OrientacaoSchema,
+  EscoreSchema,
   ProcedimentoSchema,
   type Caso,
   type Condicao,
@@ -27,6 +28,7 @@ export type ConteudoBruto = {
   procedimentos: unknown
   diagnosticos: unknown
   orientacoes: unknown
+  escores?: unknown
   /** caminho do arquivo → conteúdo */
   casos: Record<string, unknown>
   /** caminho do arquivo do traçado (ECG) → URL para carregar */
@@ -41,6 +43,7 @@ export type Conteudo = {
   procedimentos: z.infer<typeof ProcedimentoSchema>[]
   diagnosticos: z.infer<typeof DiagnosticoSchema>[]
   orientacoes: z.infer<typeof OrientacaoSchema>[]
+  escores: z.infer<typeof EscoreSchema>[]
   casos: Caso[]
   /** id do traçado (ex.: ptbxl-08773) → URL do arquivo */
   tracados: Record<string, string>
@@ -101,6 +104,17 @@ export function validarConteudo(bruto: ConteudoBruto): ResultadoValidacao {
   idsRepetidos('procedimentos', procedimentos.map((i) => i.id), erros)
   idsRepetidos('diagnósticos', diagnosticos.map((i) => i.id), erros)
   idsRepetidos('orientações', orientacoes.map((i) => i.id), erros)
+  const escores = analisar('catálogo de escores', z.array(EscoreSchema), bruto.escores ?? [], erros) ?? []
+  idsRepetidos('escores', escores.map((i) => i.id), erros)
+  for (const es of escores) {
+    idsRepetidos(`escore ${es.id}: itens`, es.itens.map((i) => i.id), erros)
+    const min = es.itens.reduce((t, i) => t + Math.min(...i.opcoes.map((o) => o.pontos)), 0)
+    const max = es.itens.reduce((t, i) => t + Math.max(...i.opcoes.map((o) => o.pontos)), 0)
+    for (let t = min; t <= max; t++) {
+      const n = es.faixas.filter((f) => t >= f.min && t <= f.max).length
+      if (n !== 1) erros.push(`escore ${es.id}: o total ${t} está em ${n} faixas (precisa estar em exatamente 1)`)
+    }
+  }
 
   const alvos: Record<TipoAcao, Set<string>> = {
     perguntar: new Set(ontologia.map((i) => i.id)),
@@ -114,6 +128,7 @@ export function validarConteudo(bruto: ConteudoBruto): ResultadoValidacao {
     destino: new Set<string>(DESTINOS),
     impressao: new Set<string>(IMPRESSOES),
     orientar: new Set(orientacoes.map((i) => i.id)),
+    escore: new Set(escores.map((i) => i.id)),
     // por caso, abaixo
     falar: new Set<string>(),
     agendar: new Set<string>(),
@@ -133,6 +148,19 @@ export function validarConteudo(bruto: ConteudoBruto): ResultadoValidacao {
       if (!alvos.perguntar.has(id)) e(`anamnese: a intenção "${id}" não existe na ontologia`)
     for (const id of Object.keys(caso.exame_fisico))
       if (!alvos.examinar.has(id)) e(`exame_fisico: a manobra "${id}" não existe no catálogo`)
+    for (const [id, esperado] of Object.entries(caso.escores)) {
+      const es = escores.find((x) => x.id === id)
+      if (!es) {
+        e(`escores: "${id}" não existe no catálogo de escores`)
+        continue
+      }
+      for (const [item, aceitos] of Object.entries(esperado.itens)) {
+        const def = es.itens.find((i) => i.id === item)
+        if (!def) e(`escores.${id}: o item "${item}" não existe`)
+        else for (const v of aceitos) if (!def.opcoes.some((o) => o.pontos === v)) e(`escores.${id}.${item}: ${v} não é uma opção do item`)
+      }
+      for (const def of es.itens) if (!(def.id in esperado.itens)) e(`escores.${id}: falta o esperado do item "${def.id}"`)
+    }
     const contextosDoCatalogo = new Set(medicamentos.flatMap((m) => m.doses.flatMap((f) => (f.contexto ? [f.contexto] : []))))
     for (const c of caso.contextos_dose) if (!contextosDoCatalogo.has(c)) e(`contextos_dose: "${c}" não aparece em nenhuma faixa de dose do catálogo`)
     for (const id of Object.keys(caso.exames)) {
@@ -204,6 +232,8 @@ export function validarConteudo(bruto: ConteudoBruto): ResultadoValidacao {
     for (const { onde, c } of condicoes) {
       for (const f of folhas(c)) {
         if (f.espera_min !== undefined && !f.depois_de) e(`${onde}: "espera_min" só vale junto com "depois_de"`)
+        if (f.correto && !f.acao.startsWith('escore:')) e(`${onde}: "correto" só vale para ações de escore`)
+        if (f.correto && !caso.escores[f.acao.slice(7)]) e(`${onde}: "correto" precisa do esperado em escores.${f.acao.slice(7)}`)
         consultaExiste(f.consulta, onde)
         consultaExiste(f.ate_consulta, onde)
       }
@@ -222,5 +252,5 @@ export function validarConteudo(bruto: ConteudoBruto): ResultadoValidacao {
   idsRepetidos('casos', casos.map((c) => c.id), erros)
 
   if (erros.length) return { ok: false, erros }
-  return { ok: true, conteudo: { ontologia, exames, exameFisico, medicamentos, procedimentos, diagnosticos, orientacoes, casos, tracados } }
+  return { ok: true, conteudo: { ontologia, exames, exameFisico, medicamentos, procedimentos, diagnosticos, orientacoes, escores, casos, tracados } }
 }

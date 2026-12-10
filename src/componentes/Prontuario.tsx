@@ -8,6 +8,7 @@ const TIPO: Record<string, string> = {
   prescrever: 'Medicação',
   receitar: 'Receita',
   reavaliar: 'Reavaliação',
+  escore: 'Escore',
   procedimento: 'Procedimento',
   diagnostico: 'Hipótese',
   destino: 'Destino',
@@ -16,10 +17,11 @@ const TIPO: Record<string, string> = {
   agendar: 'Retorno agendado',
 }
 
-function descrever(r: Pick<Registro, 'acao' | 'detalhe'>, ctx: Contexto): string {
+function descrever(r: Pick<Registro, 'acao' | 'detalhe' | 'conferenciaEscore'>, ctx: Contexto): string {
   const [tipo, alvo] = separar(r.acao)
   if (tipo === 'impressao') return { estavel: 'Estável', 'potencialmente-grave': 'Potencialmente grave', grave: 'Grave' }[alvo] ?? alvo
   const nome = nomeDoAlvo(r.acao, ctx)
+  if (r.conferenciaEscore) return `${nome}: ${r.conferenciaEscore.total}${r.conferenciaEscore.faixa ? ` (${r.conferenciaEscore.faixa})` : ''}`
   const rx = r.detalhe?.prescricao
   return rx ? descreverReceita(nome, rx) : nome
 }

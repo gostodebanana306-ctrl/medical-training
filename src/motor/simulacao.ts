@@ -30,6 +30,17 @@ export type Detalhe = {
   achados?: string[]
   /** Pergunta como o usuário escreveu/falou (aparece na conversa). */
   pergunta?: string
+  /** Escore: pontos escolhidos em cada item. */
+  escore?: Record<string, number>
+}
+
+/** Conferência de um escore preenchido contra o esperado pelo caso. */
+export type ConferenciaEscore = {
+  total: number
+  faixa?: string
+  /** `undefined` quando o caso não define o esperado (não pontua). */
+  certo?: boolean
+  itens: { id: string; dado: number; aceitos?: number[] }[]
 }
 
 /** Algo que **aconteceu** no atendimento. Rubrica e eventos olham só para os registros. */
@@ -41,6 +52,7 @@ export type Registro = {
   pedidaEm?: number
   detalhe?: Detalhe
   conferencia?: ConferenciaDose
+  conferenciaEscore?: ConferenciaEscore
   /** Para perguntas: o que o paciente respondeu. */
   resposta?: string
 }
@@ -119,6 +131,7 @@ export const CUSTO_MIN: Record<TipoAcao, number> = {
   orientar: 1,
   falar: 0.5,
   agendar: 0,
+  escore: 1,
 }
 
 /** Quanto a equipe leva para executar cada procedimento (min). */
@@ -225,7 +238,10 @@ export function cumpre(c: Condicao, registros: Registro[], opcoes: OpcoesCumpre 
       if (!antes.length) return false
       return r.minuto >= Math.max(...antes) + (c.espera_min ?? 0) - 1e-9
     }
-    const feitas = registros.filter((r) => r.acao === c.acao && r.minuto >= piso - 1e-9 && r.minuto <= limite + 1e-9 && valeDepois(r)).length
+    const certo = (r: Registro) => !c.correto || r.conferenciaEscore?.certo === true
+    const feitas = registros.filter(
+      (r) => r.acao === c.acao && r.minuto >= piso - 1e-9 && r.minuto <= limite + 1e-9 && valeDepois(r) && certo(r),
+    ).length
     return feitas >= (c.vezes ?? 1)
   }
   if ('todas' in c) return c.todas.every((x) => cumpre(x, registros, opcoes))
@@ -236,6 +252,25 @@ export function cumpre(c: Condicao, registros: Registro[], opcoes: OpcoesCumpre 
 /** `cumpre` já com as consultas do caso. */
 export function cumpreNoCaso(c: Condicao, registros: Registro[], caso: Caso, opcoes: Omit<OpcoesCumpre, 'consultas'> = {}): boolean {
   return cumpre(c, registros, { ...opcoes, consultas: consultasDo(caso) })
+}
+
+/** Soma o escore, acha a faixa e compara com o esperado pelo caso. `undefined` se faltar item ou um valor não existir. */
+export function conferirEscore(
+  escore: Conteudo['escores'][number],
+  dados: Record<string, number> | undefined,
+  esperado?: Record<string, number[]>,
+): ConferenciaEscore | undefined {
+  if (!dados) return undefined
+  const itens: ConferenciaEscore['itens'] = []
+  for (const item of escore.itens) {
+    const dado = dados[item.id]
+    if (dado === undefined || !item.opcoes.some((o) => o.pontos === dado)) return undefined
+    itens.push({ id: item.id, dado, aceitos: esperado?.[item.id] })
+  }
+  const total = itens.reduce((t, i) => t + i.dado, 0)
+  const faixa = escore.faixas.find((f) => total >= f.min && total <= f.max)?.rotulo
+  const certo = esperado ? itens.every((i) => !i.aceitos || i.aceitos.includes(i.dado)) : undefined
+  return { total, faixa, certo, itens }
 }
 
 // ---------------------------------------------------------------- início
@@ -292,6 +327,8 @@ export function nomeDoAlvo(acao: string, ctx: Contexto): string {
       return achar(conteudo.medicamentos)?.nome ?? alvo
     case 'reavaliar':
       return 'Reavaliação'
+    case 'escore':
+      return achar(conteudo.escores)?.nome ?? alvo
     case 'procedimento':
       return achar(conteudo.procedimentos)?.nome ?? alvo
     case 'diagnostico':
@@ -489,6 +526,16 @@ export function agir(estado: Estado, acao: string, ctx: Contexto, detalhe?: Deta
       const conferencia = detalhe?.prescricao ? conferirDose(med, detalhe.prescricao, { ...caso.paciente, contextos: caso.contextos_dose }) : undefined
       resposta = `Receita: ${detalhe?.prescricao ? descreverReceita(med.nome, detalhe.prescricao) : med.nome}.`
       registro = { ...registro, conferencia }
+      s = falar(s, { minuto: m, de: 'sistema', texto: resposta })
+      break
+    }
+    case 'escore': {
+      const escore = conteudo.escores.find((x) => x.id === alvo)
+      if (!escore) return recusar(s, 'Escore desconhecido.')
+      const conf = conferirEscore(escore, detalhe?.escore, caso.escores[alvo]?.itens)
+      if (!conf) return recusar(s, `Preencha todos os itens do ${escore.nome}.`)
+      registro = { ...registro, conferenciaEscore: conf }
+      resposta = `${escore.nome}: ${conf.total} ${conf.total === 1 ? 'ponto' : 'pontos'}${conf.faixa ? ` (${conf.faixa})` : ''}.`
       s = falar(s, { minuto: m, de: 'sistema', texto: resposta })
       break
     }

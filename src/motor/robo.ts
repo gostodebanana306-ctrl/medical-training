@@ -21,6 +21,7 @@ export function detalheDoPasso(p: PassoIdeal): { acao?: string; detalhe?: Detalh
       ...(p.duracao !== undefined ? { duracao: p.duracao } : {}),
     }
   if (p.achados) detalhe.achados = p.achados
+  if (p.escore) detalhe.escore = p.escore
   return { acao: p.acao, detalhe: Object.keys(detalhe).length ? detalhe : undefined }
 }
 

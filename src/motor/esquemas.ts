@@ -76,6 +76,7 @@ export const TIPOS_ACAO = [
   'orientar', // alvo: id do catálogo de orientações (medidas não medicamentosas, sinais de alarme)
   'falar', // alvo: "momento.opcao" — escolha de fala num momento de comunicação do caso
   'agendar', // alvo: id da próxima consulta do caso (encerra a atual e pula para o retorno)
+  'escore', // alvo: id do catálogo de escores (o usuário preenche os itens; o motor confere)
 ] as const
 export type TipoAcao = (typeof TIPOS_ACAO)[number]
 
@@ -187,6 +188,30 @@ export const ProcedimentoSchema = z.strictObject({
   disponivel: disponibilidade,
 })
 
+/** Escore ou escala que o usuário preenche item a item (HEART, CURB-65, NIHSS...). */
+export const EscoreSchema = z.strictObject({
+  id: slug,
+  nome: z.string().min(1),
+  /** Para que serve, em uma frase (aparece no topo do formulário). */
+  descricao: z.string().min(1),
+  itens: z
+    .array(
+      z.strictObject({
+        id: slug,
+        rotulo: z.string().min(1),
+        /** Explicação curta do item (critérios). */
+        ajuda: z.string().optional(),
+        opcoes: z.array(z.strictObject({ rotulo: z.string().min(1), pontos: z.number().int() })).min(2),
+      }),
+    )
+    .min(1),
+  /** Interpretação do total (faixas sem buracos nem sobreposição). */
+  faixas: z.array(z.strictObject({ min: z.number().int(), max: z.number().int(), rotulo: z.string(), conduta: z.string().optional() })).min(1),
+  fonte: z.string().min(1),
+  disponivel: z.strictObject({ ubs: z.boolean(), upa: z.boolean(), 'sala-vermelha': z.boolean() }),
+})
+export type Escore = z.infer<typeof EscoreSchema>
+
 /** Orientações ao paciente (medidas não medicamentosas, sinais de alarme): o que o médico fala, resumido. */
 export const OrientacaoSchema = z.strictObject({
   id: slug,
@@ -220,6 +245,8 @@ export type Condicao =
       depois_de?: string
       /** Com `depois_de`: pelo menos estes minutos depois da última vez que a outra ação aconteceu antes (ex.: alta 60 min depois da última dose). */
       espera_min?: number
+      /** Escores: só conta se o preenchimento bateu com o esperado pelo caso em todos os itens. */
+      correto?: true
     }
   | { todas: Condicao[] }
   | { alguma: Condicao[] }
@@ -235,6 +262,7 @@ export const CondicaoSchema: z.ZodType<Condicao> = z.lazy(() =>
       vezes: z.number().int().min(2).max(20).optional(),
       depois_de: acao.optional(),
       espera_min: z.number().positive().optional(),
+      correto: z.literal(true).optional(),
     }),
     z.strictObject({ todas: z.array(CondicaoSchema).min(2) }),
     z.strictObject({ alguma: z.array(CondicaoSchema).min(2) }),
@@ -361,6 +389,8 @@ export const PassoIdealSchema = z.union([
     /** Dias de tratamento, ou "continuo". */
     duracao: z.union([z.number().int().positive(), z.literal('continuo')]).optional(),
     achados: z.array(z.string()).optional(),
+    /** Escore: pontos escolhidos em cada item. */
+    escore: z.record(slug, z.number().int()).optional(),
     nota: z.string().optional(),
   }),
   z.strictObject({ aguardar: z.number().positive(), nota: z.string().optional() }),
@@ -429,6 +459,8 @@ export const CasoSchema = z.strictObject({
   duracao_max_min: z.number().int().min(30).max(480).optional(),
   /** Manobras mostradas na ação "Reavaliar", além dos sinais vitais. */
   reavaliacao: z.array(idManobra).default([]),
+  /** Escores do caso: pontos aceitos em cada item (mais de um valor quando o item é discutível). */
+  escores: z.record(slug, z.strictObject({ itens: z.record(slug, z.array(z.number().int()).min(1)) })).default({}),
   /** Contextos que escolhem as faixas de dose do catálogo (campo `contexto` da faixa). */
   contextos_dose: z.array(slug).default([]),
   eventos: z.array(EventoSchema).default([]),

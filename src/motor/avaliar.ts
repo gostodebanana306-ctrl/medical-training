@@ -4,7 +4,7 @@
  * O debriefing da preceptora é montado a partir daqui.
  */
 import type { Condicao, ItemRubrica } from './esquemas'
-import { cumpre, consultasDo, descreverReceita, duracaoTotal, nomeDoAlvo, opcaoDeFala, separar, type Contexto, type Estado, type Registro } from './simulacao'
+import { cumpre, consultasDo, descreverReceita, duracaoTotal, nomeDoAlvo, opcaoDeFala, separar, type ConferenciaEscore, type Contexto, type Estado, type Registro } from './simulacao'
 
 export type StatusItem =
   /** obrigatório/desejável feito dentro do prazo */
@@ -58,6 +58,8 @@ export type Avaliacao = {
   marcos: { rotulo: string; meta?: number; minuto?: number }[]
   /** Momentos de comunicação com escolha de fala. */
   falas: FalaAvaliada[]
+  /** Escores que o caso espera: o último preenchimento de cada um (ou nenhum). */
+  escores: { id: string; conferencia?: ConferenciaEscore }[]
 }
 
 /** Pontos descontados por prescrição com dose ou via inadequada. */
@@ -126,7 +128,13 @@ export function avaliar(estado: Estado, ctx: Contexto): Avaliacao {
 
   const dados = reg.filter((r) => r.acao.startsWith('diagnostico:')).map((r) => separar(r.acao)[1])
 
+  const escores = Object.keys(caso.escores).map((id) => ({
+    id,
+    conferencia: [...reg].reverse().find((r) => r.acao === `escore:${id}`)?.conferenciaEscore,
+  }))
+
   return {
+    escores,
     nota,
     pontosObtidos: positivos,
     pontosPossiveis,

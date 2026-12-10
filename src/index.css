@@ -296,3 +296,20 @@ body { overflow-x: clip; }
 .ecg figcaption { font-size: 12px; color: var(--suave); display: flex; flex-direction: column; align-items: flex-start; gap: 2px; line-height: 1.4; }
 .ecg figcaption a { color: inherit; }
 .ecg-carregando { display: grid; place-items: center; color: var(--suave); font-size: 14px; }
+
+/* Escores (ciclo 5) */
+.escores-atalho { margin-bottom: 8px; }
+.escore-item { border: none; margin: 0 0 12px; padding: 0; }
+.escore-item legend { font-weight: 800; font-size: 15px; padding: 0; margin-bottom: 4px; }
+.escore-item .dica { margin: 0 0 6px; }
+.escore-opcoes { display: flex; flex-direction: column; gap: 6px; }
+.escore-opcao { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; border: 2px solid var(--borda); background: #fff; border-radius: 12px; padding: 6px 12px; font: inherit; text-align: left; cursor: pointer; }
+.escore-opcao[aria-checked='true'] { border-color: var(--primaria); background: #e6f2ef; }
+.escore-opcao strong { color: var(--primaria); }
+.escore-total { font-size: 17px; margin: 4px 0 10px; }
+.fonte-escore { font-size: 12px; margin-top: 10px; }
+.escore-conferencia { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.escore-conferencia li { display: flex; gap: 8px; }
+.escore-conferencia .marca { font-weight: 800; width: 18px; flex: none; }
+.escore-conferencia .cumprido .marca { color: var(--primaria); }
+.escore-conferencia .nao-cumprido .marca { color: #b42318; }

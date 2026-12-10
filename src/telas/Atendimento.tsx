@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react'
-import { DESTINOS, FREQUENCIAS, UNIDADES_DOSE, type Frequencia, type Medicamento } from '../motor/esquemas'
+import { DESTINOS, FREQUENCIAS, UNIDADES_DOSE, type Escore, type Frequencia, type Medicamento } from '../motor/esquemas'
 import {
   MAX_DICAS,
   MINUTOS_POR_DIA,
@@ -45,6 +45,7 @@ type Painel =
   | 'aguardar'
   | { resultado: string }
   | { prescrever: string; receita: boolean }
+  | { escore: string }
 
 /** Abas da folha de prescrição fora da UBS: na unidade, receita de alta e orientações. */
 type AbaPrescrever = 'unidade' | 'receita' | 'orientar'
@@ -372,6 +373,20 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
 
       {painel === 'exames' && (
         <Folha titulo="Exames" aoFechar={() => setPainel(undefined)}>
+          {conteudo.escores.some((x) => x.disponivel[caso.cenario]) && (
+            <div className="escores-atalho">
+              <div className="lista-grupo">Escores e escalas</div>
+              <div className="chips">
+                {conteudo.escores
+                  .filter((x) => x.disponivel[caso.cenario])
+                  .map((x) => (
+                    <button key={x.id} type="button" className="chip" onClick={() => setPainel({ escore: x.id })}>
+                      {x.nome}
+                    </button>
+                  ))}
+              </div>
+            </div>
+          )}
           <ListaBusca
             placeholder="Buscar exame"
             itens={conteudo.exames
@@ -398,6 +413,14 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
           />
           <p className="dica">Para repetir um exame já feito, abra o resultado e toque em “Pedir de novo”.</p>
         </Folha>
+      )}
+
+      {typeof painel === 'object' && 'escore' in painel && (
+        <FolhaEscore
+          escore={conteudo.escores.find((x) => x.id === painel.escore)!}
+          aoFechar={() => setPainel(undefined)}
+          aoRegistrar={(pontos) => fazer(`escore:${painel.escore}`, { escore: pontos })}
+        />
       )}
 
       {typeof painel === 'object' && 'resultado' in painel && (
@@ -592,6 +615,48 @@ function Mensagem({ m, estado, ctx, abrirResultado }: { m: Estado['conversa'][nu
     <p className="balao balao-equipe">
       <strong>{m.de}:</strong> {m.texto}
     </p>
+  )
+}
+
+/** Formulário de um escore: um grupo de opções por item, com o total ao vivo. */
+function FolhaEscore({ escore, aoFechar, aoRegistrar }: { escore: Escore; aoFechar: () => void; aoRegistrar: (pontos: Record<string, number>) => void }) {
+  const [pontos, setPontos] = useState<Record<string, number>>({})
+  const completo = escore.itens.every((i) => pontos[i.id] !== undefined)
+  const total = Object.values(pontos).reduce((t, p) => t + p, 0)
+  const faixa = completo ? escore.faixas.find((f) => total >= f.min && total <= f.max) : undefined
+  return (
+    <Folha titulo={escore.nome} aoFechar={aoFechar}>
+      <p className="dica">{escore.descricao}</p>
+      {escore.itens.map((item) => (
+        <fieldset key={item.id} className="escore-item">
+          <legend>{item.rotulo}</legend>
+          {item.ajuda && <p className="dica">{item.ajuda}</p>}
+          <div className="escore-opcoes" role="radiogroup" aria-label={item.rotulo}>
+            {item.opcoes.map((o) => (
+              <button
+                key={o.rotulo}
+                type="button"
+                role="radio"
+                aria-checked={pontos[item.id] === o.pontos}
+                className="escore-opcao"
+                onClick={() => setPontos((p) => ({ ...p, [item.id]: o.pontos }))}
+              >
+                <span>{o.rotulo}</span>
+                <strong>{o.pontos}</strong>
+              </button>
+            ))}
+          </div>
+        </fieldset>
+      ))}
+      <p className="escore-total" aria-live="polite">
+        Total: <strong>{completo ? total : '–'}</strong>
+        {faixa && ` · ${faixa.rotulo}`}
+      </p>
+      <button type="button" className="botao-principal" disabled={!completo} onClick={() => aoRegistrar(pontos)}>
+        Registrar no prontuário
+      </button>
+      <p className="dica fonte-escore">{escore.fonte}</p>
+    </Folha>
   )
 }
 
