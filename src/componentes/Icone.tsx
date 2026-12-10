@@ -77,6 +77,24 @@ const CAMINHOS = {
       <path d="M12 10v5M12 18h.01" />
     </>
   ),
+  microfone: (
+    <>
+      <rect x="9" y="2" width="6" height="12" rx="3" />
+      <path d="M5 11a7 7 0 0 0 14 0M12 18v4" />
+    </>
+  ),
+  som: (
+    <>
+      <path d="M4 9v6h4l5 4V5L8 9z" />
+      <path d="M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13" />
+    </>
+  ),
+  mudo: (
+    <>
+      <path d="M4 9v6h4l5 4V5L8 9z" />
+      <path d="M17 9l5 6M22 9l-5 6" />
+    </>
+  ),
 } as const
 
 export type NomeIcone = keyof typeof CAMINHOS

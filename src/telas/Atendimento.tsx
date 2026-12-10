@@ -30,6 +30,7 @@ import { Folha, ListaBusca } from '../componentes/Folha'
 import { Icone, type NomeIcone } from '../componentes/Icone'
 import { Prontuario } from '../componentes/Prontuario'
 import { NOME_DESTINO, NOME_GRUPO, NOME_VIA } from './rotulos'
+import { calar, ditadoDisponivel, falar, gravarLeitura, leituraDisponivel, leituraLigada, useDitado, vozDaMensagem } from '../voz'
 
 type Painel =
   | 'examinar'
@@ -102,7 +103,33 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
 
   const perguntar = (ev: React.FormEvent) => {
     ev.preventDefault()
-    const p = texto.trim()
+    enviarPergunta(texto)
+  }
+
+  // voz: ditado da pergunta e leitura das respostas
+  const ditado = useDitado(setTexto, (t) => enviarPergunta(t))
+  const [lendo, setLendo] = useState(() => leituraDisponivel() && leituraLigada())
+  const lidas = useRef(0)
+  useEffect(() => {
+    if (!lendo) return
+    window.speechSynthesis.getVoices() // algumas vozes só carregam depois do primeiro pedido
+    for (const m of estado.conversa.slice(lidas.current)) {
+      const voz = m.separador ? undefined : vozDaMensagem(m.de, caso.paciente.sexo)
+      if (voz) falar(m.texto, voz)
+    }
+    lidas.current = estado.conversa.length
+  }, [lendo, estado.conversa, caso.paciente.sexo])
+  useEffect(() => () => calar(), [])
+  const alternarLeitura = () => {
+    const ligar = !lendo
+    if (!ligar) calar()
+    else lidas.current = estado.conversa.length // não lê o que já passou
+    gravarLeitura(ligar)
+    setLendo(ligar)
+  }
+
+  function enviarPergunta(bruto: string) {
+    const p = bruto.trim()
     if (!p) return
     const r = entender(p, indice)
     setTexto('')
@@ -140,6 +167,18 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
           <button type="button" className="botao-topo" onClick={() => setPainel('prontuario')} aria-label="Prontuário: o que já fiz">
             <Icone nome="prontuario" />
             {estado.ordens.length > 0 && <span className="contador">{estado.ordens.length}</span>}
+          </button>
+        )}
+        {leituraDisponivel() && (
+          <button
+            type="button"
+            className="botao-topo"
+            onClick={alternarLeitura}
+            aria-pressed={lendo}
+            aria-label={lendo ? 'Desligar a voz do paciente' : 'Ouvir o paciente em voz alta'}
+            title={lendo ? 'Voz ligada' : 'Voz desligada'}
+          >
+            <Icone nome={lendo ? 'som' : 'mudo'} />
           </button>
         )}
         {velocidade > 0 && podePausar && (
@@ -232,13 +271,38 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
           </div>
         )}
 
+        {ditado.erro && (
+          <p className="aviso-voz" role="alert">
+            {ditado.erro}
+            <button type="button" className="link" onClick={ditado.limparErro}>
+              Ok
+            </button>
+          </p>
+        )}
         <form className="compositor" onSubmit={perguntar}>
           {nivel === 'academico' && (
             <button type="button" className="roteiro" aria-label="Roteiro de anamnese" onClick={() => setPainel('roteiro')}>
               <Icone nome="roteiro" />
             </button>
           )}
-          <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Pergunte ao paciente…" aria-label="Pergunta ao paciente" enterKeyHint="send" />
+          <input
+            value={texto}
+            onChange={(e) => setTexto(e.target.value)}
+            placeholder={ditado.estado === 'ouvindo' ? 'Ouvindo…' : 'Pergunte ao paciente…'}
+            aria-label="Pergunta ao paciente"
+            enterKeyHint="send"
+          />
+          {ditadoDisponivel() && (
+            <button
+              type="button"
+              className={`microfone${ditado.estado === 'ouvindo' ? ' ouvindo' : ''}`}
+              onClick={ditado.estado === 'ouvindo' ? ditado.parar : ditado.ouvir}
+              aria-pressed={ditado.estado === 'ouvindo'}
+              aria-label={ditado.estado === 'ouvindo' ? 'Parar de ouvir' : 'Falar a pergunta'}
+            >
+              <Icone nome="microfone" />
+            </button>
+          )}
           <button type="submit" className="enviar" disabled={!texto.trim()} aria-label="Perguntar">
             <Icone nome="enviar" />
           </button>

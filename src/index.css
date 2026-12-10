@@ -148,6 +148,11 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .roteiro { width: 48px; height: 48px; border-radius: 14px; border: 2px solid var(--borda); background: #fff; cursor: pointer; flex: none; display: flex; align-items: center; justify-content: center; }
 .enviar { width: 52px; height: 48px; border-radius: 14px; border: none; background: var(--primaria); color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; flex: none; }
 .enviar:disabled { opacity: .45; cursor: default; }
+.microfone { width: 48px; height: 48px; border-radius: 14px; border: 2px solid var(--borda); background: #fff; cursor: pointer; flex: none; display: flex; align-items: center; justify-content: center; color: var(--tinta); }
+.microfone.ouvindo { border-color: #b42318; color: #b42318; animation: ouvindo 1.2s ease-in-out infinite; }
+@keyframes ouvindo { 50% { box-shadow: 0 0 0 6px rgba(180, 35, 24, .15); } }
+@media (prefers-reduced-motion: reduce) { .microfone.ouvindo { animation: none; } }
+.aviso-voz { margin: 0 16px; padding: 8px 12px; border-radius: 12px; background: #fdecea; color: #8a1c12; font-size: 14px; display: flex; gap: 8px; justify-content: space-between; align-items: center; }
 .barra-acoes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; padding: 6px 8px calc(8px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--borda); }
 .botao-acao { min-height: 56px; border: none; background: none; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; font-weight: 800; cursor: pointer; color: var(--tinta); }
 .botao-acao:hover { background: var(--fundo); }
