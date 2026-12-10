@@ -53,3 +53,17 @@
   disponivel: { ubs: true, upa: true, sala-vermelha: true }
   tempo_min: { ubs: 10080, upa: 90, sala-vermelha: 60 }
   resultado_normal: "Sem alterações."
+- id: coagulograma
+  nome: Coagulograma (TP/INR e TTPa)
+  sinonimos: [tap, inr, ttpa, coagulação]
+  categoria: laboratorio
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }
+  tempo_min: { ubs: 10080, upa: 90, sala-vermelha: 60 }
+  resultado_normal: "TP/INR 1,0 · TTPa 30 s (relação 1,0)"
+- id: funcao-renal-eletrolitos
+  nome: Ureia, creatinina, sódio e potássio
+  sinonimos: [função renal, creatinina, eletrólitos, ureia]
+  categoria: laboratorio
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }
+  tempo_min: { ubs: 10080, upa: 90, sala-vermelha: 60 }
+  resultado_normal: "Ureia 32 · creatinina 0,9 · Na 139 · K 4,2"

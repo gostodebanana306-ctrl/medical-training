@@ -3,3 +3,9 @@
 - { id: faringite-aguda, nome: Faringite aguda, cid10: J02.9, sinonimos: [faringoamigdalite, dor de garganta] }
 - { id: influenza, nome: Influenza, cid10: J11, sinonimos: [gripe] }
 - { id: rinite-alergica, nome: Rinite alérgica, cid10: J30.4, sinonimos: [alergia nasal] }
+- { id: iam-csst, nome: Infarto agudo do miocárdio com supradesnível do ST, cid10: I21.0, sinonimos: [iamcsst, iam com supra, infarto com supra, infarto anterior] }
+- { id: iam-ssst, nome: Infarto agudo do miocárdio sem supradesnível do ST, cid10: I21.4, sinonimos: [iamssst, iam sem supra] }
+- { id: angina-instavel, nome: Angina instável, cid10: I20.0, sinonimos: [sca sem supra] }
+- { id: disseccao-aorta, nome: Dissecção de aorta, cid10: I71.0, sinonimos: [dissecção aórtica] }
+- { id: pericardite-aguda, nome: Pericardite aguda, cid10: I30.9, sinonimos: [pericardite] }
+- { id: tep, nome: Tromboembolismo pulmonar, cid10: I26.9, sinonimos: [embolia pulmonar] }

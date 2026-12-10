@@ -134,3 +134,37 @@
   rotulo: Atividade física
   exemplos: ["faz exercício", "pratica atividade física", "faz caminhada", "é sedentário", "academia"]
   resposta_padrao: "Exercício quase nada."
+
+# --- adicionadas para o caso de IAM com supra (contraindicações e segurança) ---
+- id: ID.peso
+  rotulo: Peso
+  exemplos: ["quanto você pesa", "qual seu peso", "sabe seu peso", "quantos quilos", "peso aproximado"]
+  resposta_padrao: "Não sei direito, doutor."
+- id: HDA.dor_dorso
+  rotulo: Dor nas costas / rasgando
+  exemplos: ["dói nas costas", "a dor vai pras costas", "sensação de rasgar", "dor entre as escápulas", "dor rasgando"]
+  resposta_padrao: "Nas costas não."
+- id: ISDA.sincope
+  rotulo: Desmaio
+  exemplos: ["desmaiou", "perdeu a consciência", "apagou", "teve síncope", "ficou tonto a ponto de cair"]
+  resposta_padrao: "Desmaiar, não."
+- id: AP.avc_previo
+  rotulo: AVC ou derrame prévio
+  exemplos: ["já teve derrame", "já teve avc", "teve isquemia cerebral", "problema na cabeça antes", "acidente vascular"]
+  resposta_padrao: "Nunca tive derrame."
+- id: AP.sangramento
+  rotulo: Sangramentos recentes
+  exemplos: ["teve algum sangramento", "sangrou recentemente", "sangue nas fezes", "vomitou sangue", "úlcera no estômago"]
+  resposta_padrao: "Sangramento nenhum."
+- id: AP.trauma_recente
+  rotulo: Trauma recente (cabeça ou corpo)
+  exemplos: ["bateu a cabeça", "sofreu alguma queda", "acidente recente", "trauma recente", "machucou a cabeça"]
+  resposta_padrao: "Não, nada disso."
+- id: AP.anticoagulante
+  rotulo: Uso de anticoagulante
+  exemplos: ["toma remédio para afinar o sangue", "usa anticoagulante", "toma varfarina", "usa marevan", "toma rivaroxabana"]
+  resposta_padrao: "Não tomo isso, não."
+- id: AP.inibidor_pde5
+  rotulo: Uso de remédio para ereção
+  exemplos: ["usou remédio para ereção", "tomou viagra", "usa sildenafil", "tomou tadalafila", "remédio pra disfunção erétil"]
+  resposta_padrao: "Não, doutor."

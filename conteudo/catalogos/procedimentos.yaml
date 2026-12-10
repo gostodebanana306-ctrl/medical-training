@@ -2,3 +2,4 @@
 - { id: monitorizacao, nome: Monitorização multiparamétrica, disponivel: { ubs: false, upa: true, sala-vermelha: true } }
 - { id: oxigenio, nome: Oxigênio suplementar, disponivel: { ubs: true, upa: true, sala-vermelha: true } }
 - { id: acesso-venoso, nome: Acesso venoso periférico, disponivel: { ubs: true, upa: true, sala-vermelha: true } }
+- { id: regulacao, nome: Contato com a central de regulação, disponivel: { ubs: true, upa: true, sala-vermelha: true } }

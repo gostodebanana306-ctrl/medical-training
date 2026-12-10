@@ -1,6 +1,6 @@
 # Catálogo de medicamentos.
-# As faixas de dose (doses) só entram junto com a ficha de evidências do tema
-# e passam pela revisão médica. Cada dose aponta para a referência (ref).
+# As faixas de dose (doses) entram junto com a ficha de evidências do tema
+# (pasta /evidencias) e passam pela revisão médica. `ref` = id da fonte na ficha.
 - id: dipirona
   nome: Dipirona
   sinonimos: [metamizol, novalgina]
@@ -11,3 +11,65 @@
   sinonimos: [acetaminofeno, tylenol]
   vias: [vo]
   disponivel: { ubs: true, upa: true, sala-vermelha: true }
+
+# --- síndrome coronariana aguda (ficha: evidencias/iam-csst.md) ---
+- id: aas
+  nome: Ácido acetilsalicílico (AAS)
+  sinonimos: [aspirina, aas, ácido acetilsalicílico]
+  vias: [vo]
+  doses:
+    - { indicacao: "SCA, dose de ataque (mastigado)", via: vo, min: 160, max: 325, unidade: mg, ref: ms-sca }
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }
+- id: clopidogrel
+  nome: Clopidogrel
+  sinonimos: [plavix]
+  vias: [vo]
+  doses:
+    - { indicacao: "IAMCSST com fibrinólise, < 75 anos (ataque)", via: vo, min: 300, max: 300, unidade: mg, ref: ms-sca }
+    - { indicacao: "IAMCSST com fibrinólise, ≥ 75 anos (sem ataque)", via: vo, min: 75, max: 75, unidade: mg, ref: ms-sca }
+  disponivel: { ubs: false, upa: true, sala-vermelha: true }
+- id: enoxaparina
+  nome: Enoxaparina
+  sinonimos: [clexane, heparina de baixo peso molecular, hbpm]
+  vias: [iv, sc]
+  doses:
+    - { indicacao: "Adjuvante à fibrinólise, < 75 anos: bolo IV", via: iv, min: 30, max: 30, unidade: mg, ref: ms-sca }
+    - { indicacao: "Adjuvante à fibrinólise, < 75 anos: 12/12 h", via: sc, min: 1, max: 1, unidade: mg/kg, ref: ms-sca }
+    - { indicacao: "Adjuvante à fibrinólise, ≥ 75 anos: 12/12 h, sem bolo", via: sc, min: 0.75, max: 0.75, unidade: mg/kg, ref: ms-sca }
+  disponivel: { ubs: false, upa: true, sala-vermelha: true }
+- id: heparina-nao-fracionada
+  nome: Heparina não fracionada
+  sinonimos: [hnf, heparina]
+  vias: [iv, sc]
+  disponivel: { ubs: false, upa: true, sala-vermelha: true }
+- id: tenecteplase
+  nome: Tenecteplase (TNK)
+  sinonimos: [tnk, metalyse, trombolítico, fibrinolítico]
+  vias: [iv]
+  doses:
+    - { indicacao: "IAMCSST, bolo único por faixa de peso (30 a 50 mg; 80 a < 90 kg = 45 mg)", via: iv, min: 30, max: 50, unidade: mg, ref: ms-sca }
+  disponivel: { ubs: false, upa: true, sala-vermelha: true }
+- id: alteplase
+  nome: Alteplase (tPA)
+  sinonimos: [tpa, actilyse, rtpa]
+  vias: [iv]
+  disponivel: { ubs: false, upa: false, sala-vermelha: true }
+- id: estreptoquinase
+  nome: Estreptoquinase
+  sinonimos: [sk, streptase]
+  vias: [iv]
+  disponivel: { ubs: false, upa: false, sala-vermelha: true }
+- id: dinitrato-isossorbida
+  nome: Dinitrato de isossorbida
+  sinonimos: [isordil, nitrato, nitrato sublingual]
+  vias: [sl, vo]
+  doses:
+    - { indicacao: "Dor anginosa, até 3 doses a cada 5 min", via: sl, min: 5, max: 5, unidade: mg, ref: ms-sca }
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }
+- id: morfina
+  nome: Morfina
+  sinonimos: [dimorf]
+  vias: [iv, sc, im]
+  doses:
+    - { indicacao: "Dor anginosa refratária ao nitrato, a cada 5 a 15 min", via: iv, min: 2, max: 4, unidade: mg, ref: ms-sca }
+  disponivel: { ubs: false, upa: true, sala-vermelha: true }

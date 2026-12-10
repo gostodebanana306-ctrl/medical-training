@@ -14,3 +14,5 @@
 - { id: neuro.glasgow, sistema: Neurológico, nome: Escala de coma de Glasgow, achado_normal: "Glasgow 15 (O4 V5 M6)." }
 - { id: neuro.pupilas, sistema: Neurológico, nome: Pupilas, achado_normal: "Pupilas isocóricas e fotorreagentes." }
 - { id: ext.edema, sistema: Extremidades, nome: Pesquisa de edema, achado_normal: "Sem edema de membros inferiores." }
+- { id: cardio.pa_bracos, sistema: Cardiovascular, nome: PA nos dois braços, achado_normal: "PA simétrica nos dois membros superiores (diferença < 20 mmHg)." }
+- { id: resp.crepitacoes, sistema: Respiratório, nome: Pesquisa de crepitações (Killip), achado_normal: "Sem estertores crepitantes (Killip I)." }

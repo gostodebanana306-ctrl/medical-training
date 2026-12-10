@@ -1,0 +1,244 @@
+# Caso L1 · Sala vermelha · IAM com supradesnível do ST (parede anterior)
+# Serviço SEM hemodinâmica: a decisão central é fibrinólise no local em até 30 min e transferência.
+# Ficha de evidências: evidencias/iam-csst.md
+# Minuto 0 = chegada do paciente na sala vermelha. Os sintomas começaram 40 min antes.
+
+id: iam-csst-anterior
+versao: 1
+titulo: "Dor no peito que não passa"
+cenario: sala-vermelha
+niveis: [academico, padrao, plantao]
+status: rascunho
+
+objetivos:
+  - Reconhecer o paciente grave no primeiro contato e realizar o ECG em até 10 minutos.
+  - Identificar o IAM com supradesnível do ST no ECG.
+  - Checar contraindicações à fibrinólise antes de indicá-la.
+  - Indicar fibrinólise em até 30 minutos quando a angioplastia primária não está disponível a tempo.
+  - Prescrever a terapia antitrombótica adjuvante e organizar a transferência.
+
+referencias:
+  - id: ms-sca
+    documento: "Ministério da Saúde. Linha de Cuidado do IAM e Protocolo Clínico de Síndromes Coronarianas Agudas (Portaria GM/MS nº 2.994/2011)"
+    ano: 2011
+    url: "https://www.gov.br/saude/pt-br/assuntos/pcdt/l/linha-de-cuidado-do-infarto-agudo-do-miocardio-e-o-protocolo-de-sindromes-coronarianas-agudas.pd/view"
+  - id: sbc-iamcsst
+    documento: "V Diretriz da SBC sobre Tratamento do IAM com Supradesnível do Segmento ST. Arq Bras Cardiol 2015;105(2 Supl 1)"
+    ano: 2015
+    url: "https://www.scielo.br/j/abc/a/VPF5J5cmYSyFFfM8Xfd7dkf/?lang=pt"
+
+paciente:
+  nome: José Ribeiro
+  idade: 58
+  sexo: M
+  ocupacao: porteiro
+  personalidade: [ansioso, colaborativo, fala pouco quando a dor aperta]
+  avatar: jose-58
+
+impressao_inicial:
+  esperada: grave
+  fala_abertura: "Tá apertando muito aqui no peito, doutor…"
+  achados: [Sudorese, Palidez, Fácies de dor, Mão no peito]
+  distratores: [Cianose, Dispneia]
+
+anamnese:
+  respostas:
+    QP.motivo: "Uma dor no peito, doutor. Um aperto que não passa."
+    ID.idade: "Cinquenta e oito."
+    ID.ocupacao: "Sou porteiro de prédio."
+    ID.peso: "Da última vez que pesei, uns 82 quilos."
+    HDA.inicio: "Começou faz uns 40 minutos. Eu tava subindo a escada do prédio."
+    HDA.evolucao: "Só foi piorando. Parei pra descansar e não passou."
+    HDA.localizacao: "Aqui no meio do peito, ó."
+    HDA.irradiacao: "Vai pro braço esquerdo e sobe pro queixo."
+    HDA.carater: "É um aperto, um peso em cima do peito."
+    HDA.intensidade: "Uns 8… é forte."
+    HDA.fatores_melhora: "Nada melhorou. Nem sentado."
+    HDA.fatores_piora: "Não muda com a respiração, não."
+    HDA.episodios_previos: "Às vezes cansava na escada, mas assim, nunca."
+    HDA.dor_dorso: "Nas costas não, é na frente."
+    ISDA.sudorese: "Suei frio, molhou a camisa."
+    ISDA.nausea_vomito: "Tô meio enjoado, mas não vomitei."
+    ISDA.dispneia: "Um pouco cansado, mas respiro."
+    ISDA.sincope: "Desmaiar, não. Fiquei meio tonto na hora."
+    AP.doencas: "Tenho pressão alta. O colesterol também disseram que era alto."
+    AP.medicacoes: "Tomo losartana… quando lembro."
+    AP.alergias: "Que eu saiba, nenhuma."
+    AP.avc_previo: "Nunca tive derrame, não."
+    AP.sangramento: "Nenhum sangramento."
+    AP.trauma_recente: "Não, não caí nem bati a cabeça."
+    AP.cirurgias: "Só tirei a vesícula, faz uns dez anos."
+    AP.anticoagulante: "Não, só a losartana mesmo."
+    AP.inibidor_pde5: "Não, doutor! Nada disso."
+    AF.doencas: "Meu pai morreu do coração, infarto, com uns 60 anos."
+    HV.tabagismo: "Fumo desde os 18. Um maço por dia."
+    HV.etilismo: "Uma cervejinha no fim de semana."
+    HV.atividade_fisica: "Exercício, nenhum. Só a escada do prédio."
+
+exame_fisico:
+  geral.estado_geral: "Regular estado geral, ansioso, lúcido e orientado. Fácies de dor, com a mão fechada sobre o peito."
+  geral.coloracao: "Pálido (hipocorado +/4+), sudoreico, acianótico, hidratado."
+  cardio.ausculta: "Ritmo cardíaco regular em 2 tempos, bulhas normofonéticas, sem sopros ou atritos."
+
+exames:
+  ecg-12:
+    resultado: "Ritmo sinusal, FC 98 bpm. Supradesnivelamento do segmento ST de 3 a 4 mm de V1 a V4 e de 1 mm em DI e aVL, com infradesnivelamento recíproco em DII, DIII e aVF. Compatível com IAM com supradesnível do ST de parede anterior."
+  troponina:
+    resultado: "Elevada (acima do percentil 99)."
+
+estado_inicial: { fc: 98, pas: 150, pad: 90, fr: 20, spo2: 96, temp: 36.4, ritmo: sinusal, dor: 8, glasgow: 15 }
+
+eventos:
+  - id: dor-piora
+    quando:
+      minuto: 12
+      a_menos_que: { alguma: [{ acao: "prescrever:dinitrato-isossorbida" }, { acao: "prescrever:morfina" }] }
+    sinais: { dor: 9, fc: 104 }
+    fala: { personagem: paciente, texto: "Tá piorando, doutor… aperta muito." }
+  - id: hipotensao
+    quando:
+      minuto: 40
+      a_menos_que: { alguma: [{ acao: "prescrever:tenecteplase" }, { acao: "prescrever:alteplase" }] }
+    sinais: { pas: 96, pad: 60, fc: 112 }
+    fala: { personagem: "Enf. Carla", texto: "Doutor, a pressão caiu para 96 por 60 e ele está mais pálido." }
+
+diagnostico:
+  principal: iam-csst
+  diferenciais: [iam-ssst, disseccao-aorta, pericardite-aguda, tep]
+
+rubrica:
+  # --- reconhecimento ---
+  - id: impressao-grave
+    tipo: obrigatorio
+    categoria: impressao
+    peso: 5
+    condicao: { acao: "impressao:grave" }
+    feedback: "Dor torácica em aperto com sudorese e palidez é um paciente grave até prova em contrário: a avaliação e o ECG precisam ser imediatos."
+    ref: ms-sca
+  - id: ecg-10-min
+    tipo: obrigatorio
+    categoria: tempo
+    peso: 15
+    condicao: { acao: "pedir-exame:ecg-12", ate_minuto: 10 }
+    feedback: "Na suspeita de síndrome coronariana aguda, o ECG deve ser feito em até 10 minutos da chegada. Não espere a troponina para decidir a reperfusão no IAM com supra."
+    ref: ms-sca
+  - id: diagnostico-iamcsst
+    tipo: obrigatorio
+    categoria: diagnostico
+    peso: 10
+    condicao: { acao: "diagnostico:iam-csst" }
+    feedback: "Supra de ST de 3 a 4 mm de V1 a V4 (mais de 2 mm em precordiais contíguas) com imagem recíproca na parede inferior caracteriza IAM com supra de parede anterior."
+    ref: ms-sca
+
+  # --- medidas iniciais ---
+  - id: monitorizacao
+    tipo: desejavel
+    categoria: conduta
+    peso: 3
+    condicao: { acao: "procedimento:monitorizacao" }
+    feedback: "Monitorização contínua desde a chegada: arritmias graves são mais frequentes nas primeiras horas do infarto."
+    ref: ms-sca
+  - id: acesso-venoso
+    tipo: desejavel
+    categoria: conduta
+    peso: 2
+    condicao: { acao: "procedimento:acesso-venoso" }
+    feedback: "Acesso venoso calibroso faz parte das medidas gerais e é necessário para a fibrinólise."
+    ref: ms-sca
+  - id: aas
+    tipo: obrigatorio
+    categoria: conduta
+    peso: 10
+    condicao: { acao: "prescrever:aas" }
+    feedback: "AAS mastigado em dose de ataque assim que houver suspeita de SCA, antes mesmo do ECG, salvo contraindicação."
+    ref: ms-sca
+  - id: oxigenio-sem-indicacao
+    tipo: desnecessario
+    categoria: conduta
+    peso: 3
+    condicao: { acao: "procedimento:oxigenio" }
+    feedback: "Com SpO2 de 96% e sem congestão ou desconforto respiratório, oxigênio de rotina não está indicado."
+    ref: sbc-iamcsst
+
+  # --- segurança antes da fibrinólise ---
+  - id: contraindicacoes-fibrinolise
+    tipo: obrigatorio
+    categoria: seguranca
+    peso: 10
+    condicao:
+      todas:
+        - { acao: "perguntar:AP.avc_previo" }
+        - { acao: "perguntar:AP.sangramento" }
+        - alguma: [{ acao: "perguntar:AP.trauma_recente" }, { acao: "perguntar:AP.cirurgias" }]
+    feedback: "Antes de trombolisar, pergunte ativamente sobre AVC, sangramentos, trauma e cirurgia recentes: são as principais contraindicações à fibrinólise."
+    ref: ms-sca
+  - id: afastar-disseccao
+    tipo: desejavel
+    categoria: seguranca
+    peso: 4
+    condicao:
+      alguma:
+        - { acao: "perguntar:HDA.dor_dorso" }
+        - { acao: "examinar:cardio.pulsos" }
+        - { acao: "examinar:cardio.pa_bracos" }
+    feedback: "Suspeita de dissecção de aorta é contraindicação absoluta à fibrinólise: dor que irradia para o dorso, assimetria de pulsos ou de PA entre os braços devem ser checadas."
+    ref: ms-sca
+  - id: peso-para-dose
+    tipo: desejavel
+    categoria: seguranca
+    peso: 3
+    condicao: { acao: "perguntar:ID.peso" }
+    feedback: "A dose do tenecteplase depende do peso (82 kg → 45 mg). Pergunte ou estime o peso antes de prescrever."
+    ref: ms-sca
+  - id: pergunta-pde5
+    tipo: desejavel
+    categoria: seguranca
+    peso: 3
+    condicao: { acao: "perguntar:AP.inibidor_pde5" }
+    feedback: "Antes do nitrato, pergunte sobre remédios para disfunção erétil: o uso recente contraindica nitratos pelo risco de hipotensão grave."
+    ref: ms-sca
+
+  # --- reperfusão e terapia adjuvante ---
+  - id: fibrinolise-30-min
+    tipo: obrigatorio
+    categoria: tempo
+    peso: 20
+    condicao:
+      alguma:
+        - { acao: "prescrever:tenecteplase", ate_minuto: 30 }
+        - { acao: "prescrever:alteplase", ate_minuto: 30 }
+    feedback: "Sem angioplastia primária disponível a tempo e com menos de 12 h de sintomas, a fibrinólise deve começar em até 30 minutos da chegada. O tenecteplase, em bolo único, é o fibrinolítico de escolha em UPAs."
+    ref: ms-sca
+  - id: clopidogrel
+    tipo: obrigatorio
+    categoria: conduta
+    peso: 8
+    condicao: { acao: "prescrever:clopidogrel" }
+    feedback: "Com fibrinólise, associe clopidogrel ao AAS: 300 mg de ataque abaixo de 75 anos (a partir de 75 anos, 75 mg sem ataque)."
+    ref: ms-sca
+  - id: anticoagulacao
+    tipo: obrigatorio
+    categoria: conduta
+    peso: 8
+    condicao:
+      alguma:
+        - { acao: "prescrever:enoxaparina" }
+        - { acao: "prescrever:heparina-nao-fracionada" }
+    feedback: "A fibrinólise precisa de anticoagulação adjuvante. Enoxaparina abaixo de 75 anos: 30 mg IV em bolo e depois 1 mg/kg SC a cada 12 h."
+    ref: ms-sca
+  - id: transferencia
+    tipo: obrigatorio
+    categoria: conduta
+    peso: 8
+    condicao: { acao: "destino:transferencia" }
+    feedback: "Após a fibrinólise, todo paciente deve ser transferido para um centro com hemodinâmica: para resgate se não houver critérios de reperfusão, ou para o cateterismo nas primeiras 24 h."
+    ref: sbc-iamcsst
+
+  # --- erros críticos ---
+  - id: alta-indevida
+    tipo: erro-critico
+    categoria: seguranca
+    peso: 0
+    condicao: { acao: "destino:alta" }
+    feedback: "Dar alta a um paciente com IAM com supra é um erro grave: ele precisa de reperfusão imediata e de cuidados intensivos."
+    ref: ms-sca
