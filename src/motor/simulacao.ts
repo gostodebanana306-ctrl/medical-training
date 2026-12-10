@@ -466,7 +466,7 @@ export function agir(estado: Estado, acao: string, ctx: Contexto, detalhe?: Deta
       if (!med) return recusar(s, 'Medicamento desconhecido.')
       if (!med.disponivel[caso.cenario]) return recusar(s, `Não há ${med.nome} nesta unidade.`)
       if (prescreveReceita(ctx)) return recusar(s, 'Aqui não há medicação na unidade: faça uma receita.')
-      const conferencia = detalhe?.prescricao ? conferirDose(med, detalhe.prescricao, caso.paciente) : undefined
+      const conferencia = detalhe?.prescricao ? conferirDose(med, detalhe.prescricao, { ...caso.paciente, contextos: caso.contextos_dose }) : undefined
       const precisaAcesso = viaDaOrdem(acao, detalhe, ctx) === 'iv' && !feito(s, 'procedimento:acesso-venoso')
       const acessoPendente = s.ordens.find((o) => o.acao === 'procedimento:acesso-venoso')
       let executaEm: number | undefined = m + CUSTO_MIN.prescrever + DURACAO_ADMINISTRACAO
@@ -486,7 +486,7 @@ export function agir(estado: Estado, acao: string, ctx: Contexto, detalhe?: Deta
       const med = conteudo.medicamentos.find((x) => x.id === alvo)
       if (!med) return recusar(s, 'Medicamento desconhecido.')
       if (s.registros.some((r) => r.acao === acao && r.minuto >= inicio - 1e-9)) return recusar(s, `${med.nome} já está na receita.`)
-      const conferencia = detalhe?.prescricao ? conferirDose(med, detalhe.prescricao, caso.paciente) : undefined
+      const conferencia = detalhe?.prescricao ? conferirDose(med, detalhe.prescricao, { ...caso.paciente, contextos: caso.contextos_dose }) : undefined
       resposta = `Receita: ${detalhe?.prescricao ? descreverReceita(med.nome, detalhe.prescricao) : med.nome}.`
       registro = { ...registro, conferencia }
       s = falar(s, { minuto: m, de: 'sistema', texto: resposta })

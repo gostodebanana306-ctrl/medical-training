@@ -113,6 +113,9 @@ exames:
   troponina:
     resultado: "Elevada (acima do percentil 99)."
 
+# escolhe as faixas de dose da fibrinólise no catálogo (clopidogrel 300 mg, não 600 mg)
+contextos_dose: [fibrinolise]
+
 estado_inicial: { fc: 92, pas: 150, pad: 90, fr: 20, spo2: 96, temp: 36.4, ritmo: sinusal, dor: 8, glasgow: 15 }
 
 eventos:

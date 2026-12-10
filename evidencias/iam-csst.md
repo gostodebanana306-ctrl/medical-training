@@ -1,7 +1,7 @@
 # Ficha de evidências — IAM com supradesnível do ST (atendimento inicial, serviço sem hemodinâmica)
 
 **Status:** rascunho · aguardando revisão médica
-**Usada por:** `conteudo/casos/sala-vermelha/iam-csst-anterior.yaml`
+**Usada por:** `conteudo/casos/sala-vermelha/iam-csst-anterior.yaml` e a variação `iam-csst-hemodinamica.yaml` (seção E12–E15)
 **Última pesquisa:** 10/12/2026
 
 ## Fontes lidas
@@ -90,8 +90,34 @@ As recomendações abaixo foram reescritas com palavras próprias. As citações
 - **sbc-iamcsst**: transferência para centro com ICP é recomendada **a todos** os pacientes após fibrinólise (I/A). A cinecoronariografia deve ser feita entre 6 e 24 h nos estáveis (IIa/B), mas não antes de 2 a 3 h, salvo resgate.
   → No caso: **destino = transferência** (via regulação) para centro com hemodinâmica.
 
+## Variação com hemodinâmica (caso `iam-csst-hemodinamica`)
+
+Mesmo paciente e mesmo ECG; o hospital tem hemodinâmica 24 h. A equipe leva cerca de 45 min do acionamento ao balão (premissa do caso, dita no contexto).
+
+### E12. Escolha da reperfusão com hemodinâmica no local
+- **ms-sca**, seção 3.2: a ICP primária "constitui-se na melhor opção" para a reperfusão "se iniciada até 90 min após admissão do paciente (tempo porta-balão)"; quadro: "Pacientes com IAMCSST devem ser tratados imediatamente com ICP primária (dentro de 90 min desde a sua admissão)".
+- **sbc-iamcsst**, metas: "Contato médico (dor)-ICP primária = 90 minutos (hospital com hemodinâmica)"; seção da ICP primária: opção preferencial "se iniciada até 90 minutos após a confirmação do diagnóstico".
+  → No caso: **destino = hemodinâmica até o minuto 45** (45 + ~45 min até o balão = porta-balão ≤ 90 min).
+
+### E13. Sem fibrinólise antes da ICP primária
+- **sbc-iamcsst**, seção 5.2.3 (ICP facilitada): o ASSENT-4 PCI (TNK antes da ICP, com ICP primária disponível a tempo) foi interrompido por mais oclusão aguda, reinfarto e mortalidade; metanálise com efeitos deletérios. "A ICP facilitada com fibrinolíticos deve ser evitada."
+- **ms-sca**, seção 3.4: os estudos não mostraram benefício da ICP facilitada.
+  → No caso: **fibrinolítico = erro crítico**.
+
+### E14. Inibidor P2Y12 na ICP primária
+- **ms-sca**, seção 2.4 (clopidogrel): "Tratamento com ICP primária: 600mg (considerar 300mg em pacientes com risco de sangramento aumentado)"; 75 anos ou mais, sem dose de ataque.
+- **sbc-iamcsst**, tabela de antiplaquetários: clopidogrel 600 mg na ICP primária (I/C); ticagrelor 180 mg de ataque e 90 mg 12/12 h (I/B); prasugrel 60 mg só com anatomia conhecida (I/B).
+  → No caso: **clopidogrel 600 mg ou ticagrelor 180 mg**. Prasugrel fica de fora (exige anatomia coronária conhecida). As faixas do catálogo usam `contexto: icp-primaria`, para o V1 (fibrinólise) continuar exigindo 300 mg.
+
+### E15. Anticoagulação
+- **sbc-iamcsst**, tabela de anticoagulantes: "HNF ajustada pelo TCA durante a ICP primária" (I/C); enoxaparina 0,5 mg/kg IV como alternativa (IIa/B); fondaparinux contraindicado na ICP primária.
+  → No caso: a anticoagulação é feita **na sala de hemodinâmica**, ajustada pelo TCA. Não pontua na sala vermelha e não é penalizada.
+
 ## Pontos em aberto para a revisão médica
 1. Conferir E3 a E11 com a diretriz ACC/AHA 2025, quando o acesso ao texto for possível (ou alguém enviar o PDF).
 2. Limiar de oxigênio (90% ou 94%): não afeta este caso, mas precisa de uma decisão para os próximos.
 3. Escolha do fibrinolítico em ≥ 75 anos (estreptoquinase ou TNK com dose ajustada): decidir antes da variação com paciente idoso.
 4. Confirmar se a SBC publicou diretriz de IAMCSST mais nova que a de 2015.
+5. Variação com hemodinâmica: a premissa de 45 min do acionamento ao balão e o limite de acionamento no minuto 45 são razoáveis para o hospital-modelo?
+6. Variação: ticagrelor está disponível na sala vermelha do hospital-modelo (SUS)? Se não, deixar só o clopidogrel.
+7. ECG do caso: o traçado real (PTB-XL 08773) é de outro paciente, anonimizado (registro de mulher idosa, usado num personagem de 58 anos). Conferir se o laudo escrito bate com a imagem.

@@ -6,7 +6,8 @@ import { TOMADAS_DIA, type Frequencia, type Medicamento } from './esquemas'
 
 /** Dose, unidade e via; numa receita para casa, também frequência e duração (dias ou "continuo"). */
 export type Prescricao = { dose: number; unidade: string; via: string; frequencia?: Frequencia; duracao?: number | 'continuo' }
-export type Paciente = { idade: number; peso_kg?: number }
+/** Paciente e, opcionalmente, os contextos de dose do caso (ex.: 'icp-primaria'). */
+export type Paciente = { idade: number; peso_kg?: number; contextos?: string[] }
 
 export type ConferenciaDose =
   | { status: 'adequada'; indicacao: string }
@@ -21,6 +22,7 @@ const TOLERANCIA_POR_PESO = 0.1
 type Faixa = Medicamento['doses'][number]
 
 function vale(f: Faixa, p: Paciente): boolean {
+  if (f.contexto && !(p.contextos ?? []).includes(f.contexto)) return false
   if (f.idade_min !== undefined && p.idade < f.idade_min) return false
   if (f.idade_max !== undefined && p.idade >= f.idade_max) return false
   if (f.peso_min !== undefined || f.peso_max !== undefined) {

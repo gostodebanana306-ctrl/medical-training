@@ -1,0 +1,310 @@
+# Caso L1b · Sala vermelha · IAM com supradesnível do ST (parede anterior), VARIAÇÃO do L1
+# Mesmo paciente e mesmo ECG; muda o hospital: aqui HÁ hemodinâmica 24 h.
+# A decisão central muda: ICP primária (acionar a hemodinâmica) em vez de fibrinólise.
+# Ficha de evidências: evidencias/iam-csst.md (seção "Variação com hemodinâmica").
+# Minuto 0 = chegada do paciente na sala vermelha. Os sintomas começaram 40 min antes.
+
+id: iam-csst-hemodinamica
+versao: 1
+titulo: "Dor no peito, agora com hemodinâmica"
+cenario: sala-vermelha
+niveis: [academico, padrao, plantao]
+status: rascunho
+contexto: >-
+  Você está de plantão na sala vermelha de um hospital geral COM serviço de hemodinâmica
+  24 horas. A equipe da hemodinâmica fica de sobreaviso: do seu acionamento até a abertura
+  da artéria (balão), leva cerca de 45 minutos. Há tenecteplase disponível na unidade.
+equipe: { enfermagem: "Enf. Carla" }
+
+objetivos:
+  - Reconhecer o paciente grave no primeiro contato e realizar o ECG em até 10 minutos.
+  - Identificar o IAM com supradesnível do ST no ECG.
+  - "Escolher a reperfusão certa para o lugar: com hemodinâmica disponível a tempo, ICP primária, sem fibrinólise antes."
+  - Fazer AAS e a dose de ataque do inibidor P2Y12 da ICP primária.
+  - Acionar a hemodinâmica cedo, para o tempo porta-balão ficar abaixo de 90 minutos.
+
+referencias:
+  - id: ms-sca
+    documento: "Ministério da Saúde. Linha de Cuidado do IAM e Protocolo Clínico de Síndromes Coronarianas Agudas (Portaria GM/MS nº 2.994/2011)"
+    ano: 2011
+    url: "https://www.gov.br/saude/pt-br/assuntos/pcdt/l/linha-de-cuidado-do-infarto-agudo-do-miocardio-e-o-protocolo-de-sindromes-coronarianas-agudas.pd/view"
+  - id: sbc-iamcsst
+    documento: "V Diretriz da SBC sobre Tratamento do IAM com Supradesnível do Segmento ST. Arq Bras Cardiol 2015;105(2 Supl 1)"
+    ano: 2015
+    url: "https://www.scielo.br/j/abc/a/VPF5J5cmYSyFFfM8Xfd7dkf/?lang=pt"
+
+paciente:
+  nome: José Ribeiro
+  idade: 58
+  sexo: M
+  ocupacao: porteiro
+  peso_kg: 82
+  personalidade: [ansioso, colaborativo, fala pouco quando a dor aperta]
+  avatar: jose-58
+
+impressao_inicial:
+  esperada: grave
+  fala_abertura: "Tá apertando muito aqui no peito, doutor…"
+  achados: [Sudorese, Palidez, Fácies de dor, Mão no peito]
+  distratores: [Cianose, Dispneia]
+
+anamnese:
+  respostas:
+    QP.motivo: "Uma dor no peito, doutor. Um aperto que não passa."
+    ID.idade: "Cinquenta e oito."
+    ID.ocupacao: "Sou porteiro de prédio."
+    ID.peso: "Da última vez que pesei, uns 82 quilos."
+    HDA.inicio: "Começou faz uns 40 minutos. Eu tava subindo a escada do prédio."
+    HDA.evolucao: "Só foi piorando. Parei pra descansar e não passou."
+    HDA.localizacao: "Aqui no meio do peito, ó."
+    HDA.irradiacao: "Vai pro braço esquerdo e sobe pro queixo."
+    HDA.carater: "É um aperto, um peso em cima do peito."
+    HDA.intensidade: "Uns 8… é forte."
+    HDA.fatores_melhora: "Nada melhorou. Nem sentado."
+    HDA.fatores_piora: "Não muda com a respiração, não."
+    HDA.episodios_previos: "Às vezes cansava na escada, mas assim, nunca."
+    HDA.dor_dorso: "Nas costas não, é na frente."
+    ISDA.sudorese: "Suei frio, molhou a camisa."
+    ISDA.nausea_vomito: "Tô meio enjoado, mas não vomitei."
+    ISDA.dispneia: "Um pouco cansado, mas respiro."
+    ISDA.sincope: "Desmaiar, não. Fiquei meio tonto na hora."
+    AP.doencas: "Tenho pressão alta. O colesterol também disseram que era alto."
+    AP.medicacoes: "Tomo losartana… quando lembro."
+    AP.alergias: "Que eu saiba, nenhuma."
+    AP.avc_previo: "Nunca tive derrame, não."
+    AP.sangramento: "Nenhum sangramento."
+    AP.trauma_recente: "Não, não caí nem bati a cabeça."
+    AP.cirurgias: "Só tirei a vesícula, faz uns dez anos."
+    AP.anticoagulante: "Não, só a losartana mesmo."
+    AP.inibidor_pde5: "Não, doutor! Nada disso."
+    AF.doencas: "Meu pai morreu do coração, infarto, com uns 60 anos."
+    HV.tabagismo: "Fumo desde os 18. Um maço por dia."
+    HV.etilismo: "Uma cervejinha no fim de semana."
+    HV.atividade_fisica: "Exercício, nenhum. Só a escada do prédio."
+    ID.nome: "José Ribeiro."
+    ID.estado_civil: "Sou casado. Minha esposa tá lá fora."
+    HDA.relacao_esforco: "Começou subindo a escada. Mas agora dói até parado."
+    HDA.posicao: "Não muda nada se eu deito ou sento."
+    HDA.duracao_episodio: "Não passa, doutor. Tá direto desde que começou."
+    HDA.tratamento_previo: "Não tomei nada, vim direto."
+    ISDA.tontura: "Fiquei meio tonto na hora. Agora melhorou um pouco."
+    ISDA.edema: "Não incha, não."
+    ISDA.ortopneia: "Não, durmo normal."
+    ISDA.dor_panturrilha: "Não, as pernas tão boas."
+    ISDA.deficit_neurologico: "Não, mexo tudo direitinho."
+    AP.hipertensao: "Tenho pressão alta, sim. Tomo losartana… quando lembro."
+    AP.diabetes: "Diabetes não. Pelo menos nunca falaram."
+    AP.dislipidemia: "O colesterol deu alto no último exame, mas não tomo nada pra isso."
+    AP.cardiopatia: "Do coração nunca tive nada, não."
+    AP.internacoes: "Só na cirurgia da vesícula."
+    AP.adesao: "Esqueço muito… às vezes passo dias sem tomar."
+    AP.ultima_consulta: "Faz uns dois anos que não vou no posto."
+    HV.drogas: "Não, nunca usei nada disso."
+    COM.preocupacao: "Tô com medo de ser infarto, doutor. Meu pai morreu assim."
+
+exame_fisico:
+  geral.estado_geral: "Regular estado geral, ansioso, lúcido e orientado. Fácies de dor, com a mão fechada sobre o peito."
+  geral.coloracao: "Pálido (hipocorado +/4+), sudoreico, acianótico, hidratado."
+  cardio.ausculta: "Ritmo cardíaco regular em 2 tempos, bulhas normofonéticas, sem sopros ou atritos."
+
+exames:
+  ecg-12:
+    resultado: "Ritmo sinusal, FC 92 bpm. Supradesnivelamento do segmento ST de V1 a V4 (cerca de 2 mm em V1, 4 mm em V2, 3 mm em V3 e 1 mm em V4), com ondas T proeminentes nessas derivações. Sem imagem recíproca evidente na parede inferior."
+    tracado: ptbxl-08773
+  troponina:
+    resultado: "Elevada (acima do percentil 99)."
+
+# escolhe as faixas de dose da ICP primária no catálogo (clopidogrel 600 mg, ticagrelor 180 mg)
+contextos_dose: [icp-primaria]
+
+estado_inicial: { fc: 92, pas: 150, pad: 90, fr: 20, spo2: 96, temp: 36.4, ritmo: sinusal, dor: 8, glasgow: 15 }
+
+eventos:
+  - id: dor-piora
+    quando:
+      minuto: 12
+      a_menos_que: { alguma: [{ acao: "prescrever:dinitrato-isossorbida" }, { acao: "prescrever:morfina" }] }
+    sinais: { dor: 9, fc: 104 }
+    fala: { personagem: paciente, texto: "Tá piorando, doutor… aperta muito." }
+    anamnese:
+      HDA.intensidade: "Nove… tá pior, doutor."
+      HDA.evolucao: "Tá piorando. Não passa de jeito nenhum."
+  # quem demora a acionar a hemodinâmica vê o paciente piorar (o caso termina ao acionar)
+  - id: hipotensao
+    quando: { minuto: 50 }
+    sinais: { pas: 96, pad: 60, fc: 112 }
+    fala: { personagem: "Enf. Carla", texto: "Doutor, a pressão caiu para 96 por 60 e ele está mais pálido. Chamo a hemodinâmica?" }
+    anamnese:
+      ISDA.tontura: "Tô tonto, doutor… parece que vou apagar."
+    exame_fisico:
+      geral.coloracao: "Pálido (++/4+), sudorese fria profusa, extremidades frias, enchimento capilar de 4 segundos."
+      geral.estado_geral: "Regular para mau estado geral, ansioso, lúcido, com fala mais lenta."
+  - id: alivio-nitrato
+    quando: { apos: "prescrever:dinitrato-isossorbida", minuto: 5 }
+    sinais: { dor: 6 }
+    fala: { personagem: paciente, texto: "Aliviou um pouquinho… mas ainda aperta." }
+    anamnese:
+      HDA.intensidade: "Uns 6. Aliviou um pouco com aquele remédio embaixo da língua."
+      HDA.fatores_melhora: "O remédio embaixo da língua aliviou um pouco."
+  - id: alivio-morfina
+    quando: { apos: "prescrever:morfina", minuto: 5 }
+    sinais: { dor: 4 }
+    fala: { personagem: paciente, texto: "Melhorou um pouco a dor, doutor." }
+    anamnese:
+      HDA.intensidade: "Uns 4 agora."
+
+diagnostico:
+  principal: iam-csst
+  diferenciais: [iam-ssst, disseccao-aorta, pericardite-aguda, tep]
+
+rubrica:
+  # --- reconhecimento ---
+  - id: impressao-grave
+    tipo: obrigatorio
+    categoria: impressao
+    peso: 5
+    condicao: { acao: "impressao:grave" }
+    feedback: "Dor torácica em aperto com sudorese e palidez é um paciente grave até prova em contrário: a avaliação e o ECG precisam ser imediatos."
+    ref: ms-sca
+  - id: ecg-10-min
+    tipo: obrigatorio
+    categoria: tempo
+    peso: 15
+    condicao: { acao: "pedir-exame:ecg-12", ate_minuto: 10 }
+    marco: Porta-ECG
+    dica: "Na dor torácica, existe um exame que precisa sair em até 10 minutos da chegada."
+    feedback: "Na suspeita de síndrome coronariana aguda, o ECG deve ser feito em até 10 minutos da chegada. É ele, e não a troponina, que indica a reperfusão no IAM com supra."
+    ref: ms-sca
+  - id: diagnostico-iamcsst
+    tipo: obrigatorio
+    categoria: diagnostico
+    peso: 10
+    condicao: { acao: "diagnostico:iam-csst" }
+    feedback: "Supra de ST de V1 a V4, com 4 mm em V2 e 3 mm em V3 (acima de 2 mm em duas precordiais contíguas), caracteriza IAM com supra de parede anterior."
+    ref: ms-sca
+
+  # --- medidas iniciais ---
+  - id: monitorizacao
+    tipo: desejavel
+    categoria: conduta
+    peso: 3
+    condicao: { acao: "procedimento:monitorizacao" }
+    feedback: "Monitorização contínua desde a chegada: arritmias graves são mais frequentes nas primeiras horas do infarto."
+    ref: ms-sca
+  - id: acesso-venoso
+    tipo: desejavel
+    categoria: conduta
+    peso: 2
+    condicao: { acao: "procedimento:acesso-venoso" }
+    feedback: "Acesso venoso calibroso faz parte das medidas gerais do paciente que vai para a hemodinâmica."
+    ref: ms-sca
+  - id: aas
+    tipo: obrigatorio
+    categoria: conduta
+    peso: 10
+    condicao: { acao: "prescrever:aas" }
+    feedback: "AAS mastigado em dose de ataque assim que houver suspeita de SCA, qualquer que seja a reperfusão."
+    ref: sbc-iamcsst
+  - id: oxigenio-sem-indicacao
+    tipo: desnecessario
+    categoria: conduta
+    peso: 3
+    condicao: { acao: "procedimento:oxigenio" }
+    feedback: "Com SpO2 de 96% e sem congestão ou desconforto respiratório, oxigênio de rotina não está indicado."
+    ref: sbc-iamcsst
+  - id: alergias
+    tipo: desejavel
+    categoria: seguranca
+    peso: 3
+    condicao: { acao: "perguntar:AP.alergias" }
+    feedback: "Antes da hemodinâmica, pergunte sobre alergias: o procedimento usa contraste iodado e o paciente vai receber antiagregantes."
+    ref: ms-sca
+  - id: afastar-disseccao
+    tipo: desejavel
+    categoria: seguranca
+    peso: 4
+    condicao:
+      alguma:
+        - { acao: "perguntar:HDA.dor_dorso" }
+        - { acao: "examinar:cardio.pulsos" }
+        - { acao: "examinar:cardio.pa_bracos" }
+    feedback: "Dor que irradia para o dorso, assimetria de pulsos ou de PA entre os braços sugerem dissecção de aorta, que muda tudo: antiagregação e anticoagulação podem ser fatais nela."
+    ref: ms-sca
+  - id: pergunta-pde5
+    tipo: desejavel
+    categoria: seguranca
+    peso: 3
+    condicao: { acao: "perguntar:AP.inibidor_pde5" }
+    feedback: "Antes do nitrato, pergunte sobre remédios para disfunção erétil: o uso recente contraindica nitratos pelo risco de hipotensão grave."
+    ref: ms-sca
+
+  # --- reperfusão: ICP primária ---
+  - id: p2y12-icp
+    tipo: obrigatorio
+    categoria: conduta
+    peso: 10
+    condicao:
+      alguma:
+        - { acao: "prescrever:clopidogrel" }
+        - { acao: "prescrever:ticagrelor" }
+    feedback: "Na ICP primária, o inibidor P2Y12 vem junto com o AAS: clopidogrel 600 mg de ataque (abaixo de 75 anos) ou ticagrelor 180 mg. A dose de 300 mg de clopidogrel é a da fibrinólise."
+    ref: sbc-iamcsst
+  - id: acionar-hemodinamica
+    tipo: obrigatorio
+    categoria: tempo
+    peso: 25
+    condicao: { acao: "destino:hemodinamica", ate_minuto: 45 }
+    marco: Hemodinâmica acionada
+    dica: "Neste hospital há uma reperfusão melhor que o remédio na veia. Quanto tempo ela leva para acontecer?"
+    feedback: "Com hemodinâmica no hospital, a reperfusão de escolha é a ICP primária, com tempo porta-balão abaixo de 90 minutos. Como a equipe leva cerca de 45 minutos do acionamento ao balão, acionar até o minuto 45 garante a meta; quanto antes, melhor."
+    ref: ms-sca
+  - id: transferir-sem-necessidade
+    tipo: desnecessario
+    categoria: conduta
+    peso: 10
+    condicao: { acao: "destino:transferencia" }
+    feedback: "Transferir para outro hospital atrasa a reperfusão quando a hemodinâmica está aqui mesmo: o paciente vai direto para a sala de hemodinâmica."
+    ref: sbc-iamcsst
+
+  # --- erros críticos ---
+  - id: fibrinolise-com-hemodinamica
+    tipo: erro-critico
+    categoria: seguranca
+    peso: 0
+    condicao:
+      alguma:
+        - { acao: "prescrever:tenecteplase" }
+        - { acao: "prescrever:alteplase" }
+    feedback: "Com ICP primária disponível a tempo, não se faz fibrinólise antes. A estratégia de trombolisar e logo levar à angioplastia (ICP facilitada) aumentou reoclusão, reinfarto e mortalidade e deve ser evitada."
+    ref: sbc-iamcsst
+  - id: alta-indevida
+    tipo: erro-critico
+    categoria: seguranca
+    peso: 0
+    condicao: { acao: "destino:alta" }
+    feedback: "Dar alta a um paciente com IAM com supra é um erro grave: ele precisa de reperfusão imediata e de cuidados intensivos."
+    ref: ms-sca
+
+pontos_chave:
+  - "O ECG em até 10 minutos e o diagnóstico são iguais nos dois hospitais; o que muda é a reperfusão possível."
+  - "Com hemodinâmica disponível a tempo (porta-balão abaixo de 90 minutos), a escolha é a ICP primária, sem fibrinólise antes."
+  - "Na ICP primária, AAS mais clopidogrel 600 mg ou ticagrelor 180 mg; a anticoagulação é feita na sala de hemodinâmica, ajustada pelo TCA."
+
+# Sequência que tira 100 (o jogador robô joga; o debriefing mostra).
+caminho_ideal:
+  - { acao: "impressao:grave", achados: [Sudorese, Palidez, Fácies de dor, Mão no peito] }
+  - { acao: "procedimento:monitorizacao", nota: "Monitor desde a chegada." }
+  - { acao: "pedir-exame:ecg-12", nota: "ECG antes de tudo: meta de 10 minutos." }
+  - { acao: "procedimento:acesso-venoso", nota: "A equipe punciona em paralelo, enquanto você conversa." }
+  - { acao: "prescrever:aas", dose: 300, unidade: mg, via: vo, nota: "Mastigado, já na suspeita." }
+  - perguntar:QP.motivo
+  - perguntar:HDA.inicio
+  - perguntar:HDA.irradiacao
+  - { acao: "perguntar:AP.inibidor_pde5", nota: "Antes do nitrato." }
+  - { acao: "prescrever:dinitrato-isossorbida", dose: 5, unidade: mg, via: sl }
+  - { acao: "perguntar:HDA.dor_dorso", nota: "Afastar dissecção de aorta." }
+  - examinar:cardio.pulsos
+  - { acao: "perguntar:AP.alergias", nota: "Contraste e antiagregantes." }
+  - { acao: "diagnostico:iam-csst", nota: "Supra de ST de V1 a V4: IAM com supra anterior." }
+  - { acao: "prescrever:clopidogrel", dose: 600, unidade: mg, via: vo, nota: "Ataque de 600 mg na ICP primária (300 mg é a dose da fibrinólise)." }
+  - { acao: "destino:hemodinamica", nota: "Acionar cedo: do acionamento ao balão são cerca de 45 min." }

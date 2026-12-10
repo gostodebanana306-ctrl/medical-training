@@ -133,6 +133,8 @@ export function validarConteudo(bruto: ConteudoBruto): ResultadoValidacao {
       if (!alvos.perguntar.has(id)) e(`anamnese: a intenção "${id}" não existe na ontologia`)
     for (const id of Object.keys(caso.exame_fisico))
       if (!alvos.examinar.has(id)) e(`exame_fisico: a manobra "${id}" não existe no catálogo`)
+    const contextosDoCatalogo = new Set(medicamentos.flatMap((m) => m.doses.flatMap((f) => (f.contexto ? [f.contexto] : []))))
+    for (const c of caso.contextos_dose) if (!contextosDoCatalogo.has(c)) e(`contextos_dose: "${c}" não aparece em nenhuma faixa de dose do catálogo`)
     for (const id of Object.keys(caso.exames)) {
       const ex = exames.find((x) => x.id === id)
       if (!ex) e(`exames: o exame "${id}" não existe no catálogo`)

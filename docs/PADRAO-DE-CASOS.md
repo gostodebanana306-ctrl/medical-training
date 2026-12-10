@@ -25,7 +25,8 @@ Veja o exemplo completo em `conteudo/casos/exemplo/exemplo-formato.yaml`. Os blo
 | `impressao_inicial` | Impressão esperada (`estavel`, `potencialmente-grave` ou `grave`), fala de abertura, **achados visíveis** que o usuário deveria notar e **distratores** |
 | `anamnese.respostas` | Fala do paciente para cada intenção da ontologia que importa no caso. O resto usa a resposta padrão da ontologia |
 | `exame_fisico` | Só os achados **alterados**; o resto usa o normal do catálogo |
-| `exames` | Só os resultados **alterados** (e o tempo, se diferente do catálogo) |
+| `exames` | Só os resultados **alterados** (e o tempo, se diferente do catálogo). Um exame pode ter `tracado: ptbxl-08773`: a imagem real do ECG (pasta `conteudo/tracados`, ver o LEIA-ME de lá) aparece junto do laudo. O laudo tem de ser escrito **a partir do traçado**. Se um evento muda o laudo (ex.: ECG pós-reperfusão), o novo resultado aparece só em texto |
+| `contextos_dose` | Opcional: escolhe faixas de dose do catálogo que dependem da situação (ex.: `[fibrinolise]` aceita clopidogrel 300 mg; `[icp-primaria]`, 600 mg). Faixas com `contexto` só valem nos casos que o declaram |
 | `estado_inicial` | Sinais vitais, ritmo, dor e Glasgow no início |
 | `eventos` | O que acontece com o tempo: num minuto fixo (`minuto: 40`, "a menos que" X tenha sido feito) ou X minutos depois de uma ação (`apos: "prescrever:morfina", minuto: 5`), como a resposta a um tratamento. Um evento pode trocar respostas (`anamnese`), achados (`exame_fisico`) e laudos (`exames`) a partir dali: o paciente que piora fala e examina diferente |
 | `diagnostico` | Diagnóstico principal e diferenciais aceitos (ids do catálogo) |
@@ -112,7 +113,10 @@ Um momento de fala (`falas[]`) tem `id`, `quando` (o mesmo gatilho dos eventos: 
 - `reavaliacao`: manobras mostradas na ação **Reavaliar** (botão no topo do exame físico, fora da UBS), junto com FR, SpO2 (em ar ambiente ou com O2), FC e PA de agora. Fora dela, o monitor só mostra a triagem até a monitorização.
 - O botão **Aguardar** passa 5, 10, 20 ou 30 min.
 
-## 4.6 Jogador robô
+## 4.6 Variações de um caso
+Uma variação é um arquivo próprio (ex.: `iam-csst-hemodinamica.yaml`, variação do `iam-csst-anterior`) que repete paciente, anamnese, exame físico e exames, e muda o `contexto` e o que depende dele (rubrica, eventos, `contextos_dose`, caminho ideal). O teste da variação confere que a apresentação é a mesma do caso de origem, então mudar uma resposta num arquivo e esquecer do outro quebra o teste. A ficha de evidências é a mesma, com uma seção para a variação.
+
+## 4.7 Jogador robô
 O `caminho_ideal` de todo caso é jogado automaticamente nos três níveis (`testes/casos.test.ts`): precisa tirar 100, sem alertas. Cada caso também tem `testes/robo-<caso>.test.ts` com caminhos errados (erro crítico, atraso, dose errada) e as mecânicas próprias dele. Se alguém mudar o caso, o motor ou um catálogo e quebrar a lógica clínica, o teste falha.
 
 ## 5. Regras de redação

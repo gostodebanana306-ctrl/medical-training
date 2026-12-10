@@ -171,6 +171,8 @@ export const MedicamentoSchema = z.strictObject({
         /** Receita por tempo definido (ex.: corticoide 5 a 7 dias): duração aceita, em dias. */
         dias_min: z.number().int().positive().optional(),
         dias_max: z.number().int().positive().optional(),
+        /** A faixa só vale em casos que declaram este contexto (ex.: clopidogrel 300 mg com fibrinólise, 600 mg na ICP primária). */
+        contexto: slug.optional(),
         ref: z.string(),
       }),
     )
@@ -427,6 +429,8 @@ export const CasoSchema = z.strictObject({
   duracao_max_min: z.number().int().min(30).max(480).optional(),
   /** Manobras mostradas na ação "Reavaliar", além dos sinais vitais. */
   reavaliacao: z.array(idManobra).default([]),
+  /** Contextos que escolhem as faixas de dose do catálogo (campo `contexto` da faixa). */
+  contextos_dose: z.array(slug).default([]),
   eventos: z.array(EventoSchema).default([]),
   /** Casos com retorno: a lista de consultas, na ordem (mínimo 2). */
   consultas: z.array(ConsultaSchema).min(2).optional(),

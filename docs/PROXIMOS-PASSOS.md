@@ -236,12 +236,13 @@ Cada ciclo termina com:
 - [ ] Validação: os 3 casos mostrados a 3–5 colegas (com você). **Depende de você:** a prévia já tem os 3 casos.
 
 ### 7.6 Ciclo 4 — produto mínimo
-- [ ] Tela inicial com cartões ilustrados.
-- [ ] Tutorial curto.
-- [ ] Progresso salvo (localStorage).
-- [ ] Voz (Web Speech).
-- [ ] ECG em imagem (PTB-XL, CC BY 4.0).
-- [ ] Variação do V1 com hemodinâmica disponível a tempo.
+- [x] Tela inicial com cartões ilustrados: o paciente como chega, a melhor nota e as tentativas.
+- [x] Tutorial curto: 5 passos no primeiro uso, reaberto em "Como jogar".
+- [x] Progresso salvo (localStorage): melhor nota por nível, tentativas, resumo no topo.
+- [x] Voz (Web Speech): microfone para perguntar e leitura das respostas. Some onde o navegador não tem o recurso; no Chrome, o ditado precisa de internet.
+- [x] ECG em imagem (PTB-XL, CC BY 4.0): traçados reais no IAM (supra V1–V4) e na HAS (normal), com laudos reescritos a partir deles.
+- [x] Variação do V1 com hemodinâmica disponível a tempo (`iam-csst-hemodinamica`): ICP primária, clopidogrel 600 mg ou ticagrelor 180 mg, fibrinólise como erro crítico.
+- [ ] Teste da voz num celular de verdade (Android/Chrome e iPhone/Safari). **Depende de você.**
 
 ### 7.7 Ciclos 5–8 — casos do MVP
 - [ ] Recursos do motor:
@@ -254,7 +255,8 @@ Cada ciclo termina com:
 - Revisão do médico da equipe (lotes de 3–4 casos).
 - Teste com colegas e usuários.
 - Nome e marca definitivos.
-- ACC/AHA 2025 de SCA: o site bloqueia o acesso automático; se você conseguir o PDF, eu confiro o V1.
+- ACC/AHA 2025 de SCA: o site bloqueia o acesso automático; se você conseguir o PDF, eu confiro o V1 e a variação.
+- Revisão médica dos pontos 5 a 7 de `evidencias/iam-csst.md` (premissa de 45 min até o balão, ticagrelor no SUS, laudo × traçado).
 
 ### 7.9 Registro de andamento
 | Data | Ciclo | O que foi feito | Commit |
@@ -262,3 +264,4 @@ Cada ciclo termina com:
 | 10/12/2026 | 1a–1c | Ordens à equipe, paciente que muda com eventos, níveis e dicas; nova tela de atendimento (palco, monitor animado, prontuário, 2 colunas); debriefing visual (metas de tempo, áreas, pontos-chave, caminho ideal); relógio em tempo real | ver `git log` |
 | 10/12/2026 | 2a–2b | Ficha da Diretriz Brasileira de HA 2025; consultas com retorno (eventos por conduta, exames que chegam no retorno); receita com frequência, duração e dose diária; catálogo de 10 orientações; escolhas de fala pontuando em Comunicação; caso U1 HAS com Seu Antônio no consultório e robô (21 testes); ontologia com 151 intenções. Pendente: revisão médica dos pontos abertos em `evidencias/has.md` | ver `git log` |
 | 10/12/2026 | 3a–3b | Ficha da asma (GINA 2026 e PCDT da Asma 2026); motor com doses repetidas (`vezes`, `dose`), reavaliação (`depois_de`, `espera_min`, ação Reavaliar), sinais que mudam aos poucos (`ao_longo_de`), receita de alta (`receitar`) e tempo de observação por caso; caso P1 com Mariana na UPA, PFE, recaída sem corticoide e alta com corticoide inalatório; robô com 22 testes; folha Prescrever com abas, botão Aguardar e tela larga sem cena cortada. Pendente: validação com colegas e revisão médica de `evidencias/asma.md` | ver `git log` |
+| 10/12/2026 | 4a–4c | Tela inicial com cartões ilustrados e melhor nota; progresso salvo no aparelho; tutorial de 5 passos; voz pelo navegador (ditado e leitura); ECG em imagem a partir de traçados reais do PTB-XL (componente de papel milimetrado, laudos reescritos pelas medidas, crédito CC BY 4.0, offline); faixas de dose por contexto (`contextos_dose`); caso V1b com hemodinâmica e robô (6 testes). Pendente: teste da voz em celular real e revisão médica dos pontos 5–7 de `evidencias/iam-csst.md` | ver `git log` |

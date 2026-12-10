@@ -29,9 +29,19 @@
   vias: [vo]
   apresentacoes: ["Comprimido 75 mg"]
   doses:
-    - { indicacao: "IAMCSST com fibrinólise, < 75 anos (ataque)", via: vo, min: 300, max: 300, unidade: mg, idade_max: 75, ref: ms-sca }
-    - { indicacao: "IAMCSST com fibrinólise, ≥ 75 anos (sem ataque)", via: vo, min: 75, max: 75, unidade: mg, idade_min: 75, ref: ms-sca }
+    - { indicacao: "IAMCSST com fibrinólise, < 75 anos (ataque)", via: vo, min: 300, max: 300, unidade: mg, idade_max: 75, contexto: fibrinolise, ref: ms-sca }
+    - { indicacao: "IAMCSST com fibrinólise, ≥ 75 anos (sem ataque)", via: vo, min: 75, max: 75, unidade: mg, idade_min: 75, contexto: fibrinolise, ref: ms-sca }
+    - { indicacao: "IAMCSST com ICP primária, < 75 anos (ataque)", via: vo, min: 600, max: 600, unidade: mg, idade_max: 75, contexto: icp-primaria, ref: ms-sca }
+    - { indicacao: "IAMCSST com ICP primária, ≥ 75 anos (sem ataque)", via: vo, min: 75, max: 75, unidade: mg, idade_min: 75, contexto: icp-primaria, ref: ms-sca }
   disponivel: { ubs: false, upa: true, sala-vermelha: true }
+- id: ticagrelor
+  nome: Ticagrelor
+  sinonimos: [brilinta]
+  vias: [vo]
+  apresentacoes: ["Comprimido 90 mg"]
+  doses:
+    - { indicacao: "IAMCSST com ICP primária (ataque)", via: vo, min: 180, max: 180, unidade: mg, contexto: icp-primaria, ref: sbc-iamcsst }
+  disponivel: { ubs: false, upa: false, sala-vermelha: true }
 - id: enoxaparina
   nome: Enoxaparina
   sinonimos: [clexane, heparina de baixo peso molecular, hbpm]
