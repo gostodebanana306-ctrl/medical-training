@@ -16,6 +16,8 @@ export type Detalhe = {
   prescricao?: Prescricao
   /** Impressão inicial: achados que o usuário marcou. */
   achados?: string[]
+  /** Pergunta como o usuário escreveu/falou (aparece na conversa). */
+  pergunta?: string
 }
 
 export type Registro = {
@@ -177,7 +179,10 @@ export function agir(estado: Estado, acao: string, ctx: Contexto, detalhe?: Deta
       const intencao = conteudo.ontologia.find((i) => i.id === alvo)
       if (!intencao) return recusar(estado, 'Pergunta desconhecida.')
       resposta = caso.anamnese.respostas[alvo] ?? intencao.resposta_padrao
-      fala = [{ minuto: m, de: 'paciente', texto: resposta }]
+      fala = [
+        { minuto: m, de: 'medico', texto: detalhe?.pergunta ?? intencao.rotulo },
+        { minuto: m, de: 'paciente', texto: resposta },
+      ]
       break
     }
     case 'examinar': {

@@ -1,6 +1,9 @@
-import { useMemo } from 'react'
+import { useState } from 'react'
 import { carregarConteudo } from './conteudo/carregar'
 import { CENARIOS, type Caso } from './motor/esquemas'
+import { Partida } from './telas/Partida'
+
+const resultado = carregarConteudo()
 
 const INFO_CENARIO: Record<(typeof CENARIOS)[number], { nome: string; descricao: string; cor: string; fundo: string }> = {
   ubs: { nome: 'UBS', descricao: 'Consultas do dia a dia, com retorno', cor: '#0E7C6B', fundo: '#E6F2EF' },
@@ -9,7 +12,7 @@ const INFO_CENARIO: Record<(typeof CENARIOS)[number], { nome: string; descricao:
 }
 
 export default function App() {
-  const resultado = useMemo(carregarConteudo, [])
+  const [casoId, setCasoId] = useState<string>()
 
   if (!resultado.ok) {
     return (
@@ -26,6 +29,9 @@ export default function App() {
   }
 
   const casos = resultado.conteudo.casos
+  const caso = casos.find((c) => c.id === casoId)
+  if (caso) return <Partida key={caso.id} caso={caso} conteudo={resultado.conteudo} aoSair={() => setCasoId(undefined)} />
+
   return (
     <main className="pagina">
       <header className="topo">
@@ -33,14 +39,17 @@ export default function App() {
         <h1>Escolha um cenário</h1>
       </header>
       {CENARIOS.map((c) => (
-        <CartaoCenario key={c} cenario={c} casos={casos.filter((x) => x.cenario === c && x.status !== 'exemplo')} />
+        <CartaoCenario key={c} cenario={c} casos={casos.filter((x) => x.cenario === c && x.status !== 'exemplo')} aoEscolher={setCasoId} />
       ))}
-      <CartaoCenario cenario="ubs" titulo="Exemplos de formato" casos={casos.filter((x) => x.status === 'exemplo')} />
+      {import.meta.env.DEV && (
+        <CartaoCenario cenario="ubs" titulo="Exemplos de formato" casos={casos.filter((x) => x.status === 'exemplo')} aoEscolher={setCasoId} />
+      )}
+      <p className="aviso-legal">Casos fictícios, para treino. Não substituem protocolos institucionais nem o julgamento clínico.</p>
     </main>
   )
 }
 
-function CartaoCenario(props: { cenario: (typeof CENARIOS)[number]; casos: Caso[]; titulo?: string }) {
+function CartaoCenario(props: { cenario: (typeof CENARIOS)[number]; casos: Caso[]; titulo?: string; aoEscolher: (id: string) => void }) {
   const info = INFO_CENARIO[props.cenario]
   return (
     <section className="cenario" style={{ borderColor: info.cor }}>
@@ -57,10 +66,10 @@ function CartaoCenario(props: { cenario: (typeof CENARIOS)[number]; casos: Caso[
         <ul className="lista">
           {props.casos.map((caso) => (
             <li key={caso.id}>
-              <button type="button" className="caso">
+              <button type="button" className="caso" onClick={() => props.aoEscolher(caso.id)}>
                 <strong>{caso.titulo}</strong>
                 <span>
-                  {caso.paciente.nome}, {caso.paciente.idade} anos · {caso.status}
+                  {caso.paciente.nome}, {caso.paciente.idade} anos{caso.status !== 'aprovado' && ' · em revisão'}
                 </span>
               </button>
             </li>

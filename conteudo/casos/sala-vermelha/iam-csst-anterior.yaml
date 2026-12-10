@@ -9,6 +9,10 @@ titulo: "Dor no peito que não passa"
 cenario: sala-vermelha
 niveis: [academico, padrao, plantao]
 status: rascunho
+contexto: >-
+  Você está de plantão na sala vermelha de um pronto-socorro sem serviço de hemodinâmica.
+  O hospital de referência com hemodinâmica fica a cerca de 3 horas de transporte.
+  Há tenecteplase disponível na unidade.
 
 objetivos:
   - Reconhecer o paciente grave no primeiro contato e realizar o ECG em até 10 minutos.
@@ -83,7 +87,7 @@ exame_fisico:
 
 exames:
   ecg-12:
-    resultado: "Ritmo sinusal, FC 98 bpm. Supradesnivelamento do segmento ST de 3 a 4 mm de V1 a V4 e de 1 mm em DI e aVL, com infradesnivelamento recíproco em DII, DIII e aVF. Compatível com IAM com supradesnível do ST de parede anterior."
+    resultado: "Ritmo sinusal, FC 98 bpm. Supradesnivelamento do segmento ST de 3 a 4 mm de V1 a V4 e de 1 mm em DI e aVL, com infradesnivelamento recíproco em DII, DIII e aVF."
   troponina:
     resultado: "Elevada (acima do percentil 99)."
 

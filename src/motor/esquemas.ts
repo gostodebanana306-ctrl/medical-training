@@ -215,6 +215,8 @@ export const CasoSchema = z.strictObject({
   revisao: z
     .strictObject({ revisor: z.string(), data: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), notas: z.string().optional() })
     .optional(),
+  /** O que o usuário sabe do serviço antes de começar (recursos, distâncias, regulação). Aparece no início e na hora de decidir. */
+  contexto: z.string().min(20),
   objetivos: z.array(z.string().min(5)).min(1),
   referencias: z
     .array(

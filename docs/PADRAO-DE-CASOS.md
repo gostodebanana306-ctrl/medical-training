@@ -18,15 +18,16 @@ Veja o exemplo completo em `conteudo/casos/exemplo/exemplo-formato.yaml`. Os blo
 | Bloco | O que contém |
 |---|---|
 | `id`, `versao`, `titulo`, `cenario`, `niveis`, `status` | Identificação. O `id` usa minúsculas e hífens, e o arquivo fica na pasta do cenário |
+| `contexto` | O que o usuário sabe do serviço antes de começar: recursos disponíveis, distância até a referência, regulação. Precisa conter tudo o que a conduta esperada depende (ex.: "sem hemodinâmica, referência a 3 h" justifica a fibrinólise) |
 | `objetivos` | O que o usuário deve aprender |
 | `referencias` | Documentos usados (id, documento, ano, seção, url). Todo item da rubrica aponta para um deles |
-| `paciente` | Nome, idade, sexo, ocupação, personalidade e avatar |
+| `paciente` | Nome, idade, sexo, ocupação, `peso_kg` (obrigatório se alguma dose do caso depende de peso), personalidade e avatar |
 | `impressao_inicial` | Impressão esperada (`estavel`, `potencialmente-grave` ou `grave`), fala de abertura, **achados visíveis** que o usuário deveria notar e **distratores** |
 | `anamnese.respostas` | Fala do paciente para cada intenção da ontologia que importa no caso. O resto usa a resposta padrão da ontologia |
 | `exame_fisico` | Só os achados **alterados**; o resto usa o normal do catálogo |
 | `exames` | Só os resultados **alterados** (e o tempo, se diferente do catálogo) |
 | `estado_inicial` | Sinais vitais, ritmo, dor e Glasgow no início |
-| `eventos` | O que acontece com o tempo (ex.: aos 25 min, a menos que X tenha sido feito) |
+| `eventos` | O que acontece com o tempo: num minuto fixo (`minuto: 40`, "a menos que" X tenha sido feito) ou X minutos depois de uma ação (`apos: "prescrever:morfina", minuto: 5`), como a resposta a um tratamento |
 | `diagnostico` | Diagnóstico principal e diferenciais aceitos (ids do catálogo) |
 | `rubrica` | Itens avaliados: tipo, categoria, peso, condição, feedback do preceptor e referência |
 
@@ -46,15 +47,26 @@ Toda condição da rubrica e dos eventos usa ações escritas como `tipo:alvo`:
 
 Condições podem ser combinadas: `{ todas: [...] }`, `{ alguma: [...] }`, `{ nao: ... }`, e uma ação pode ter prazo: `{ acao: "pedir-exame:ecg-12", ate_minuto: 10 }`.
 
-## 4. Tipos de item da rubrica
+## 4. Tipos de item da rubrica e nota
 - `obrigatorio`: precisa ser feito; soma o peso.
 - `desejavel`: soma pontos se feito.
-- `desnecessario`: perde um pouco se feito (uso irracional de exames, por exemplo).
-- `erro-critico`: ação perigosa; reprova o caso e aparece em destaque no debriefing.
+- `desnecessario`: perde o peso se feito (uso irracional de exames, por exemplo).
+- `erro-critico`: ação perigosa; limita a nota a 40 e aparece em destaque no debriefing.
+
+Como a nota é calculada (`src/motor/avaliar.ts`):
+- Nota = (pontos obtidos − penalidades) ÷ soma dos pesos de obrigatórios e desejáveis × 100.
+- Item com prazo (`ate_minuto`) feito depois do prazo vale **metade** e aparece como "fora do tempo".
+- Cada prescrição com dose ou via fora das faixas do catálogo desconta 5 pontos. Remédio sem faixa no catálogo não é conferido.
+
+## 4.1 Tempo simulado
+O relógio anda a cada ação (pergunta 0,5 min, exame físico 1 min, pedir exame 0,5 min, prescrição 1 min, procedimento 1 a 5 min) e no botão "+5 min". O caso termina no destino escolhido ou aos 90 min. Ao escrever prazos e eventos, confira com o jogador robô que o caminho ideal cabe no tempo.
+
+## 4.2 Jogador robô
+Todo caso tem um teste em `testes/robo-<caso>.test.ts` que joga o caminho ideal (precisa tirar 100, sem alertas) e alguns caminhos errados (erro crítico, atraso, dose errada). Se alguém mudar o caso, o motor ou um catálogo e quebrar a lógica clínica, o teste falha.
 
 ## 5. Regras de redação
 - A fala do paciente é **leiga e natural**, com o jeito de falar do personagem ("16 por 10", "dorzinha na nuca").
-- Achados de exame físico e laudos usam **linguagem técnica**.
+- Achados de exame físico e laudos usam **linguagem técnica** e descrevem o achado sem dar o diagnóstico (o laudo do ECG descreve o supra; quem conclui "IAM" é o usuário).
 - O feedback do preceptor explica **por que**, em 1 a 3 frases, e não apenas "faltou X".
 - Doses só entram no catálogo de medicamentos com a referência e depois da revisão.
 - Nada de nomes reais de pacientes, profissionais ou instituições.

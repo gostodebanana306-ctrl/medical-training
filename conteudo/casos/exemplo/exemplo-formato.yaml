@@ -8,6 +8,7 @@ titulo: "Exemplo de formato: nariz escorrendo"
 cenario: ubs
 niveis: [academico]
 status: exemplo
+contexto: "Consultório de uma UBS, atendimento de demanda espontânea numa manhã de terça-feira."
 
 objetivos:
   - Mostrar a estrutura completa de um caso.
