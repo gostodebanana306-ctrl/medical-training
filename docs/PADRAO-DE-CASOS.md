@@ -27,6 +27,7 @@ Veja o exemplo completo em `conteudo/casos/exemplo/exemplo-formato.yaml`. Os blo
 | `exame_fisico` | Só os achados **alterados**; o resto usa o normal do catálogo |
 | `exames` | Só os resultados **alterados** (e o tempo, se diferente do catálogo). Um exame pode ter `tracado: ptbxl-08773`: a imagem real do ECG (pasta `conteudo/tracados`, ver o LEIA-ME de lá) aparece junto do laudo. O laudo tem de ser escrito **a partir do traçado**. Se um evento muda o laudo (ex.: ECG pós-reperfusão), o novo resultado aparece só em texto |
 | `contextos_dose` | Opcional: escolhe faixas de dose do catálogo que dependem da situação (ex.: `[fibrinolise]` aceita clopidogrel 300 mg; `[icp-primaria]`, 600 mg). Faixas com `contexto` só valem nos casos que o declaram |
+| `escores` | Opcional: para cada escore do catálogo `escores.yaml` que o caso cobra, os pontos **aceitos** em cada item (`heart: { itens: { idade: [1], ecg: [1, 2] } }`). Todos os itens precisam de valor; mais de um valor aceito vale para o que é discutível. Ver 4.8 |
 | `estado_inicial` | Sinais vitais, ritmo, dor e Glasgow no início |
 | `eventos` | O que acontece com o tempo: num minuto fixo (`minuto: 40`, "a menos que" X tenha sido feito) ou X minutos depois de uma ação (`apos: "prescrever:morfina", minuto: 5`), como a resposta a um tratamento. Um evento pode trocar respostas (`anamnese`), achados (`exame_fisico`) e laudos (`exames`) a partir dali: o paciente que piora fala e examina diferente |
 | `diagnostico` | Diagnóstico principal e diferenciais aceitos (ids do catálogo) |
@@ -56,13 +57,15 @@ Toda condição da rubrica e dos eventos usa ações escritas como `tipo:alvo`:
 | `orientar` | orientação do catálogo `orientacoes.yaml` | `orientar:reduzir-sal` |
 | `falar` | `momento.opcao` de uma fala do caso | `falar:pa.confirmar` |
 | `agendar` | id da próxima consulta | `agendar:retorno` |
+| `escore` | escore do catálogo `escores.yaml`, preenchido item a item | `escore:heart` |
 
 Condições podem ser combinadas: `{ todas: [...] }`, `{ alguma: [...] }`, `{ nao: ... }`, e uma ação pode ter prazo: `{ acao: "pedir-exame:ecg-12", ate_minuto: 10 }`.
 
 Uma ação também pode ter:
 - `vezes: 3`: feita pelo menos 3 vezes (doses repetidas);
 - `depois_de: "prescrever:salbutamol"`: só conta se feita depois daquela ação (reavaliar depois do tratamento);
-- `espera_min: 60`, junto com `depois_de`: pelo menos 60 min depois da **última** vez que a outra ação aconteceu antes (alta 1 h depois da última dose).
+- `espera_min: 60`, junto com `depois_de`: pelo menos 60 min depois da **última** vez que a outra ação aconteceu antes (alta 1 h depois da última dose). Com a mesma ação dos dois lados, vira "repetida": `{ acao: "pedir-exame:troponina", depois_de: "pedir-exame:troponina", espera_min: 45 }` é a troponina seriada;
+- `correto: true`, só em ação `escore`: conta apenas se todos os itens foram preenchidos com valores aceitos em `escores`.
 
 Em caso com várias consultas, a ação também pode ter:
 - `ate_consulta: inicial`: prazo em consultas (feito depois, vale metade, como `ate_minuto`);
@@ -118,6 +121,9 @@ Uma variação é um arquivo próprio (ex.: `iam-csst-hemodinamica.yaml`, varia�
 
 ## 4.7 Jogador robô
 O `caminho_ideal` de todo caso é jogado automaticamente nos três níveis (`testes/casos.test.ts`): precisa tirar 100, sem alertas. Cada caso também tem `testes/robo-<caso>.test.ts` com caminhos errados (erro crítico, atraso, dose errada) e as mecânicas próprias dele. Se alguém mudar o caso, o motor ou um catálogo e quebrar a lógica clínica, o teste falha.
+
+## 4.8 Escores e escalas
+O usuário abre o escore na folha **Exames** ("Escores e escalas"), marca cada item e registra no prontuário; o sistema mostra o total e a faixa de risco. O catálogo (`conteudo/catalogos/escores.yaml`) traz itens, opções com pontos, faixas e a fonte das definições; o validador confere que todo total possível cai em exatamente uma faixa. No caso, `escores` diz os pontos aceitos, a rubrica cobra `{ acao: "escore:heart", correto: true }`, e o caminho ideal registra `{ acao: "escore:heart", escore: { historia: 2, ... } }`. O debriefing compara item por item com o esperado. Escreva a anamnese de modo que cada item **possa ser descoberto** perguntando (idade, fatores de risco, tabagismo atual ou antigo) e escolha valores que não fiquem na fronteira entre versões do escore (ex.: troponina > 3 vezes o limite vale 2 nas duas versões do HEART).
 
 ## 5. Regras de redação
 - A fala do paciente é **leiga e natural**, com o jeito de falar do personagem ("16 por 10", "dorzinha na nuca").

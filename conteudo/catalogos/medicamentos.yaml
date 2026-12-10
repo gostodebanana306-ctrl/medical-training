@@ -21,7 +21,7 @@
   vias: [vo]
   apresentacoes: ["Comprimido 100 mg"]
   doses:
-    - { indicacao: "SCA, dose de ataque (mastigado)", via: vo, min: 160, max: 325, unidade: mg, ref: ms-sca }
+    - { indicacao: "SCA, dose de ataque (mastigado)", via: vo, min: 150, max: 325, unidade: mg, ref: ms-sca }
   disponivel: { ubs: true, upa: true, sala-vermelha: true }
 - id: clopidogrel
   nome: Clopidogrel
@@ -48,9 +48,12 @@
   vias: [iv, sc]
   apresentacoes: ["Seringas preenchidas de 20, 40, 60, 80 e 100 mg"]
   doses:
-    - { indicacao: "Adjuvante à fibrinólise, < 75 anos: bolo IV", via: iv, min: 30, max: 30, unidade: mg, idade_max: 75, ref: ms-sca }
-    - { indicacao: "Adjuvante à fibrinólise, < 75 anos: 12/12 h", via: sc, min: 1, max: 1, unidade: mg/kg, idade_max: 75, ref: ms-sca }
-    - { indicacao: "Adjuvante à fibrinólise, ≥ 75 anos: 12/12 h, sem bolo", via: sc, min: 0.75, max: 0.75, unidade: mg/kg, idade_min: 75, ref: ms-sca }
+    - { indicacao: "Adjuvante à fibrinólise, < 75 anos: bolo IV", via: iv, min: 30, max: 30, unidade: mg, idade_max: 75, contexto: fibrinolise, ref: ms-sca }
+    - { indicacao: "Adjuvante à fibrinólise, < 75 anos: 12/12 h", via: sc, min: 1, max: 1, unidade: mg/kg, idade_max: 75, contexto: fibrinolise, ref: ms-sca }
+    - { indicacao: "Adjuvante à fibrinólise, ≥ 75 anos: 12/12 h, sem bolo", via: sc, min: 0.75, max: 0.75, unidade: mg/kg, idade_min: 75, contexto: fibrinolise, ref: ms-sca }
+    # SCA sem supra (evidencias/scassst.md, S7): máximo de 150 mg por dose
+    - { indicacao: "SCA sem supra, < 75 anos: 12/12 h", via: sc, min: 1, max: 1, unidade: mg/kg, idade_max: 75, contexto: sca-sem-supra, ref: sbc-scassst }
+    - { indicacao: "SCA sem supra, ≥ 75 anos: 12/12 h", via: sc, min: 0.75, max: 0.75, unidade: mg/kg, idade_min: 75, contexto: sca-sem-supra, ref: sbc-scassst }
   disponivel: { ubs: false, upa: true, sala-vermelha: true }
 - id: heparina-nao-fracionada
   nome: Heparina não fracionada

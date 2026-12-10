@@ -1,11 +1,13 @@
 /**
- * Cena da UPA: Mariana na poltrona da sala de medicação.
+ * Cena da UPA: a paciente na poltrona da sala de medicação.
  * Com falta de ar ela fica inclinada para a frente, apoiada nos joelhos, com os
  * ombros elevados, o pescoço marcado (musculatura acessória) e a boca aberta;
- * quando melhora, encosta na poltrona e relaxa. O oxímetro no dedo mostra a
- * SpO2 só depois da monitorização.
+ * quando melhora, encosta na poltrona e relaxa. Com dor no peito, leva a mão ao
+ * esterno e sua. O oxímetro no dedo mostra a SpO2 só depois da monitorização.
+ * A mesma cena serve a várias personagens: pele, cabelo, roupa e detalhes vêm de `PessoaUPA`.
  */
 import type { Sinais } from '../motor/esquemas'
+import { MARIANA, type PessoaUPA } from './pessoas'
 
 type Props = {
   descricao: string
@@ -14,6 +16,7 @@ type Props = {
   altura?: number
   preencher?: boolean
   preocupado?: boolean
+  pessoa?: PessoaUPA
 }
 
 /** Falta de ar visível: FR alta ou SpO2 baixa. */
@@ -21,11 +24,17 @@ function comDispneia(s: Sinais): boolean {
   return s.fr >= 25 || s.spo2 < 92
 }
 
-export function CenaUPA({ descricao, sinais, monitor, altura = 300, preencher, preocupado }: Props) {
+export function CenaUPA({ descricao, sinais, monitor, altura = 300, preencher, preocupado, pessoa = MARIANA }: Props) {
   const largura = (altura * 390) / 372
+  const p = pessoa
+  const g = (nome: string) => `upa-${p.id}-${nome}`
   const dispneia = comDispneia(sinais)
-  const grave = sinais.spo2 < 91 || sinais.fr > 30
-  const aflita = dispneia || preocupado
+  const grave = sinais.spo2 < 91 || sinais.fr > 30 || sinais.pas < 90
+  // dor no peito: mão no esterno e suor (só sem falta de ar, que tem a própria postura)
+  const dorNoPeito = !dispneia && sinais.dor >= 4
+  const suando = grave || dorNoPeito
+  const aflita = dispneia || preocupado || dorNoPeito
+  const pele = grave ? p.palida : p.pele
   // inclinada para a frente: cabeça mais baixa e um pouco maior (mais perto)
   const cabeca = dispneia ? 'translate(195 150) scale(1.06) translate(-195 -128)' : 'translate(0 0)'
   return (
@@ -39,25 +48,25 @@ export function CenaUPA({ descricao, sinais, monitor, altura = 300, preencher, p
       className="cena"
     >
       <defs>
-        <linearGradient id="upa-parede" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={g('parede')} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#FFF5E3" />
           <stop offset="1" stopColor="#F3E2C3" />
         </linearGradient>
-        <radialGradient id="upa-pele" cx=".44" cy=".38" r=".74">
-          <stop offset="0" stopColor={grave ? '#B98A6E' : '#C08A66'} />
-          <stop offset=".7" stopColor={grave ? '#A67A60' : '#A9714E'} />
-          <stop offset="1" stopColor={grave ? '#8E6852' : '#8C5B3E'} />
+        <radialGradient id={g('pele')} cx=".44" cy=".38" r=".74">
+          <stop offset="0" stopColor={pele[0]} />
+          <stop offset=".7" stopColor={pele[1]} />
+          <stop offset="1" stopColor={pele[2]} />
         </radialGradient>
-        <linearGradient id="upa-blusa" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#EE8B78" />
-          <stop offset="1" stopColor="#C9604F" />
+        <linearGradient id={g('blusa')} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor={p.blusa[0]} />
+          <stop offset="1" stopColor={p.blusa[1]} />
         </linearGradient>
-        <linearGradient id="upa-poltrona" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={g('poltrona')} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#4F6E8C" />
           <stop offset="1" stopColor="#3A546E" />
         </linearGradient>
       </defs>
-      <rect width="390" height="372" fill="url(#upa-parede)" />
+      <rect width="390" height="372" fill={`url(#${g('parede')})`} />
       <rect y="300" width="390" height="72" fill="#E6D3B0" />
 
       {/* régua de gases na parede: oxigênio */}
@@ -73,39 +82,63 @@ export function CenaUPA({ descricao, sinais, monitor, altura = 300, preencher, p
       <path d="M330 46h28M330 56h20" stroke="#B9A887" strokeWidth="4" strokeLinecap="round" />
 
       {/* poltrona */}
-      <rect x="92" y="138" width="206" height="200" rx="34" fill="url(#upa-poltrona)" />
+      <rect x="92" y="138" width="206" height="200" rx="34" fill={`url(#${g('poltrona')})`} />
       <rect x="62" y="250" width="56" height="110" rx="20" fill="#3A546E" />
       <rect x="272" y="250" width="56" height="110" rx="20" fill="#3A546E" />
 
       {/* pescoço (com musculatura acessória marcada na dispneia), por baixo da gola */}
-      <path d={dispneia ? 'M178 180v60h34v-60z' : 'M179 186v58h32v-58z'} fill="#A36D4C" />
+      <path d={dispneia ? 'M178 180v60h34v-60z' : 'M179 186v58h32v-58z'} fill={p.sombra} />
       {dispneia && <path d="M183 192l8 32M207 192l-8 32" stroke="#83533A" strokeWidth="2.4" strokeLinecap="round" opacity=".8" />}
 
       {/* corpo: blusa com decote redondo */}
       {dispneia ? (
-        <path d="M70 372C72 290 104 236 166 224Q195 250 224 224C286 236 318 290 320 372Z" fill="url(#upa-blusa)" />
+        <path d="M70 372C72 290 104 236 166 224Q195 250 224 224C286 236 318 290 320 372Z" fill={`url(#${g('blusa')})`} />
       ) : (
-        <path d="M74 372C78 292 112 246 168 236Q195 258 222 236C278 246 312 292 316 372Z" fill="url(#upa-blusa)" />
+        <path d="M74 372C78 292 112 246 168 236Q195 258 222 236C278 246 312 292 316 372Z" fill={`url(#${g('blusa')})`} />
       )}
-      <path d={dispneia ? 'M166 224Q195 250 224 224' : 'M168 236Q195 258 222 236'} fill="none" stroke="#B5503F" strokeWidth="3" />
+      <path d={dispneia ? 'M166 224Q195 250 224 224' : 'M168 236Q195 258 222 236'} fill="none" stroke={p.gola} strokeWidth="3" />
 
       <g transform={cabeca}>
-        {/* coque e cabelo */}
-        <circle cx="195" cy="56" r="22" fill="#2A1C17" />
-        <path d="M148 128C144 84 166 62 195 62C224 62 246 84 242 128C236 100 222 84 195 82C168 84 154 100 148 128Z" fill="#2A1C17" />
+        {/* cabelo: coque, ou curto e armado */}
+        {p.penteado === 'coque' ? (
+          <>
+            <circle cx="195" cy="56" r="22" fill={p.cabelo} />
+            <path d="M148 128C144 84 166 62 195 62C224 62 246 84 242 128C236 100 222 84 195 82C168 84 154 100 148 128Z" fill={p.cabelo} />
+          </>
+        ) : (
+          <g fill={p.cabelo} stroke="#A9A49D" strokeWidth="1.5">
+            <circle cx="160" cy="92" r="18" />
+            <circle cx="230" cy="92" r="18" />
+            <circle cx="176" cy="74" r="20" />
+            <circle cx="214" cy="74" r="20" />
+            <circle cx="195" cy="68" r="21" />
+            <path d="M144 134C138 96 160 76 195 76C230 76 252 96 246 134C240 108 224 94 195 92C166 94 150 108 144 134Z" />
+          </g>
+        )}
         {/* orelhas */}
-        <ellipse cx="151" cy="130" rx="8" ry="13" fill="#A66F4D" />
-        <ellipse cx="239" cy="130" rx="8" ry="13" fill="#9C6646" />
-        <circle cx="151" cy="142" r="2.6" fill="#E8C66A" />
-        <circle cx="239" cy="142" r="2.6" fill="#E8C66A" />
+        <ellipse cx="151" cy="130" rx="8" ry="13" fill={p.orelha[0]} />
+        <ellipse cx="239" cy="130" rx="8" ry="13" fill={p.orelha[1]} />
+        {p.brinco && (
+          <>
+            <circle cx="151" cy="142" r="2.6" fill={p.brinco} />
+            <circle cx="239" cy="142" r="2.6" fill={p.brinco} />
+          </>
+        )}
         {/* rosto */}
-        <path d="M153 124C153 92 170 80 195 80C220 80 237 92 237 124C237 162 222 186 195 192C168 186 153 162 153 124Z" fill="url(#upa-pele)" />
-        <path d="M156 112c6-18 20-28 39-28" fill="none" stroke="#2A1C17" strokeWidth="6" strokeLinecap="round" />
+        <path d="M153 124C153 92 170 80 195 80C220 80 237 92 237 124C237 162 222 186 195 192C168 186 153 162 153 124Z" fill={`url(#${g('pele')})`} />
+        {p.penteado === 'coque' ? (
+          <path d="M156 112c6-18 20-28 39-28" fill="none" stroke={p.cabelo} strokeWidth="6" strokeLinecap="round" />
+        ) : (
+          <path d="M156 108c4-14 18-22 32-22c-2 8-14 14-32 22zM234 108c-4-14-18-22-32-22c2 8 14 14 32 22z" fill={p.cabelo} />
+        )}
         {/* sobrancelhas */}
         {aflita ? (
-          <path d="M165 110q10-6 19 0M206 110q10-6 19 0" fill="none" stroke="#2A1C17" strokeWidth="4.2" strokeLinecap="round" />
+          <path d="M165 110q10-6 19 0M206 110q10-6 19 0" fill="none" stroke={p.penteado === 'coque' ? p.cabelo : '#8F8780'} strokeWidth="4.2" strokeLinecap="round" />
         ) : (
-          <path d="M165 110q10-3 19 0M206 110q10-3 19 0" fill="none" stroke="#2A1C17" strokeWidth="4.2" strokeLinecap="round" />
+          <path d="M165 110q10-3 19 0M206 110q10-3 19 0" fill="none" stroke={p.penteado === 'coque' ? p.cabelo : '#8F8780'} strokeWidth="4.2" strokeLinecap="round" />
+        )}
+        {p.rugas && (
+          <path d="M180 98q15-4 30 0M171 146q-5 9 1 17M219 146q5 9-1 17M162 128q-3 3-6 2M228 128q3 3 6 2" fill="none" stroke="#9A6A4C" strokeWidth="1.6" strokeLinecap="round" opacity=".55" />
         )}
         {/* olhos */}
         <ellipse cx="175" cy="124" rx="4" ry={aflita ? 4.2 : 3.6} fill="#241913" />
@@ -121,21 +154,43 @@ export function CenaUPA({ descricao, sinais, monitor, altura = 300, preencher, p
         ) : (
           <path d="M183 164q12 7 24 0" fill="none" stroke="#7A3A2E" strokeWidth="3" strokeLinecap="round" />
         )}
-        {grave && <path d="M172 92q2 6 0 10M222 96q2 6 0 10" stroke="#BFE3F2" strokeWidth="3" strokeLinecap="round" />}
+        {p.oculos && (
+          <g fill="none" stroke="#6B4E3D" strokeWidth="2.4">
+            <rect x="161" y="114" width="28" height="21" rx="8" />
+            <rect x="201" y="114" width="28" height="21" rx="8" />
+            <path d="M189 122q6-4 12 0M161 120l-9 4M229 120l9 4" strokeLinecap="round" />
+          </g>
+        )}
+        {suando && (
+          <path
+            d={p.penteado === 'coque' ? 'M172 92q2 6 0 10M222 96q2 6 0 10M158 140q2 5 0 8' : 'M195 95q2 5 0 8M159 140q2 5 0 8M231 138q2 5 0 8'}
+            stroke="#BFE3F2"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+        )}
       </g>
 
-      {/* braços: apoiada nos joelhos (dispneia) ou mãos no colo */}
-      {dispneia ? (
+      {/* braços: apoiada nos joelhos (dispneia), mão no peito (dor) ou mãos no colo */}
+      {dorNoPeito ? (
         <>
-          <path d="M96 300q-4 40 0 72" fill="none" stroke="url(#upa-blusa)" strokeWidth="32" strokeLinecap="round" />
-          <path d="M294 300q4 40 0 72" fill="none" stroke="url(#upa-blusa)" strokeWidth="32" strokeLinecap="round" />
-          <path d="M100 330v42M290 330v42" stroke="#A66F4D" strokeWidth="20" strokeLinecap="round" />
+          <path d="M98 300q-2 -34 40 -44q22 -4 40 4" fill="none" stroke={`url(#${g('blusa')})`} strokeWidth="32" strokeLinecap="round" />
+          <ellipse cx="190" cy="266" rx="17" ry="14" fill={p.orelha[0]} />
+          <path d="M180 258q10 -4 20 2M180 266q10 -4 20 2" fill="none" stroke={p.sombra} strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M292 300q4 34-12 52" fill="none" stroke={`url(#${g('blusa')})`} strokeWidth="32" strokeLinecap="round" />
+          <path d="M274 352q-40 12-70 2" fill="none" stroke={p.orelha[0]} strokeWidth="20" strokeLinecap="round" />
+        </>
+      ) : dispneia ? (
+        <>
+          <path d="M96 300q-4 40 0 72" fill="none" stroke={`url(#${g('blusa')})`} strokeWidth="32" strokeLinecap="round" />
+          <path d="M294 300q4 40 0 72" fill="none" stroke={`url(#${g('blusa')})`} strokeWidth="32" strokeLinecap="round" />
+          <path d="M100 330v42M290 330v42" stroke={p.orelha[0]} strokeWidth="20" strokeLinecap="round" />
         </>
       ) : (
         <>
-          <path d="M98 300q-4 34 12 52" fill="none" stroke="url(#upa-blusa)" strokeWidth="32" strokeLinecap="round" />
-          <path d="M292 300q4 34-12 52" fill="none" stroke="url(#upa-blusa)" strokeWidth="32" strokeLinecap="round" />
-          <path d="M116 352q40 12 70 2M274 352q-40 12-70 2" fill="none" stroke="#A66F4D" strokeWidth="20" strokeLinecap="round" />
+          <path d="M98 300q-4 34 12 52" fill="none" stroke={`url(#${g('blusa')})`} strokeWidth="32" strokeLinecap="round" />
+          <path d="M292 300q4 34-12 52" fill="none" stroke={`url(#${g('blusa')})`} strokeWidth="32" strokeLinecap="round" />
+          <path d="M116 352q40 12 70 2M274 352q-40 12-70 2" fill="none" stroke={p.orelha[0]} strokeWidth="20" strokeLinecap="round" />
         </>
       )}
 

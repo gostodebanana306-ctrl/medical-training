@@ -246,9 +246,12 @@ Cada ciclo termina com:
 
 ### 7.7 Ciclos 5–8 — casos do MVP
 - [ ] Recursos do motor:
-  - M8: escores interativos (HEART, classificação da dengue, CURB-65, NIHSS);
-  - M9: modo PCR.
-- [ ] Casos P2, U3, P4, V2, U4, U2, P3, V4, V3, cada um com ficha, YAML, personagem e robô.
+  - [x] M8: motor de escores interativos, com o HEART (ciclo 5a);
+  - [ ] M8: classificação da dengue, CURB-65, NIHSS (junto dos casos que os usam);
+  - [ ] M9: modo PCR.
+- [ ] Casos, cada um com ficha, YAML, personagem e robô:
+  - [x] P2 SCA sem supra na UPA (ciclo 5b): ficha SBC 2021, ECG real PTB-XL 02101, HEART, troponina seriada, enoxaparina por contexto, Dona Cida na cena da UPA, robô com 10 testes;
+  - [ ] U3, P4, V2, U4, U2, P3, V4, V3.
 
 ### 7.8 O que não depende de mim
 - Sua revisão de cada ficha e caso.
@@ -257,6 +260,7 @@ Cada ciclo termina com:
 - Nome e marca definitivos.
 - ACC/AHA 2025 de SCA: o site bloqueia o acesso automático; se você conseguir o PDF, eu confiro o V1 e a variação.
 - Revisão médica dos pontos 5 a 7 de `evidencias/iam-csst.md` (premissa de 45 min até o balão, ticagrelor no SUS, laudo × traçado).
+- Revisão médica dos 5 pontos em aberto de `evidencias/scassst.md` (versão do HEART com troponina ultrassensível, fonte explícita contra fibrinólise na SCA sem supra, fondaparinux, troponina seriada antes de transferir, clopidogrel antes do transporte).
 
 ### 7.9 Registro de andamento
 | Data | Ciclo | O que foi feito | Commit |
@@ -265,3 +269,4 @@ Cada ciclo termina com:
 | 10/12/2026 | 2a–2b | Ficha da Diretriz Brasileira de HA 2025; consultas com retorno (eventos por conduta, exames que chegam no retorno); receita com frequência, duração e dose diária; catálogo de 10 orientações; escolhas de fala pontuando em Comunicação; caso U1 HAS com Seu Antônio no consultório e robô (21 testes); ontologia com 151 intenções. Pendente: revisão médica dos pontos abertos em `evidencias/has.md` | ver `git log` |
 | 10/12/2026 | 3a–3b | Ficha da asma (GINA 2026 e PCDT da Asma 2026); motor com doses repetidas (`vezes`, `dose`), reavaliação (`depois_de`, `espera_min`, ação Reavaliar), sinais que mudam aos poucos (`ao_longo_de`), receita de alta (`receitar`) e tempo de observação por caso; caso P1 com Mariana na UPA, PFE, recaída sem corticoide e alta com corticoide inalatório; robô com 22 testes; folha Prescrever com abas, botão Aguardar e tela larga sem cena cortada. Pendente: validação com colegas e revisão médica de `evidencias/asma.md` | ver `git log` |
 | 10/12/2026 | 4a–4c | Tela inicial com cartões ilustrados e melhor nota; progresso salvo no aparelho; tutorial de 5 passos; voz pelo navegador (ditado e leitura); ECG em imagem a partir de traçados reais do PTB-XL (componente de papel milimetrado, laudos reescritos pelas medidas, crédito CC BY 4.0, offline); faixas de dose por contexto (`contextos_dose`); caso V1b com hemodinâmica e robô (6 testes). Pendente: teste da voz em celular real e revisão médica dos pontos 5–7 de `evidencias/iam-csst.md` | ver `git log` |
+| 10/12/2026 | 5a–5b | Motor de escores (M8): catálogo com o HEART (Six 2008), folha de preenchimento item a item, conferência com o esperado do caso (`correto: true`) e comparação no debriefing; caso P2 "Aperto no peito que vai e volta" (SCA sem supra na UPA) com ficha da Diretriz SBC 2021, ECG real com infra de ST (PTB-XL 02101), troponina que sobe na repetição, faixas de enoxaparina por contexto (`sca-sem-supra`), Dona Cida desenhada na cena da UPA (mão no peito com dor ≥ 4) e robô com 10 testes. Pendente: revisão médica de `evidencias/scassst.md` | ver `git log` |

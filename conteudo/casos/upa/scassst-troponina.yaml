@@ -1,0 +1,366 @@
+# Caso P2 · UPA · SCA sem supradesnível do ST (IAM sem supra), risco alto
+# ECG sem supra, troponina positiva, HEART 9: anticoagular, não trombolisar e transferir pela regulação.
+# Ficha de evidências: evidencias/scassst.md
+# Minuto 0 = a paciente entra no consultório da UPA, depois da classificação de risco (laranja).
+
+id: scassst-troponina
+versao: 1
+titulo: "Aperto no peito que vai e volta"
+cenario: upa
+niveis: [academico, padrao, plantao]
+status: rascunho
+contexto: >-
+  Você está de plantão numa UPA 24 h. Há monitor, ECG, troponina ultrassensível (resultado em cerca de 1 hora),
+  AAS, nitrato, enoxaparina, clopidogrel e tenecteplase. A UPA não tem hemodinâmica nem leito de internação:
+  quem precisa de cateterismo é transferido pela central de regulação para o hospital de referência, a 40 minutos.
+equipe: { enfermagem: "Enf. Rosa" }
+duracao_max_min: 180
+
+objetivos:
+  - Fazer o ECG em até 10 minutos e reconhecer que não há supra de ST.
+  - Pedir troponina ultrassensível na chegada e, idealmente, repetir em 1 a 2 horas.
+  - Calcular o escore HEART com os dados da paciente e classificar o risco.
+  - "Tratar a SCA sem supra: AAS, nitrato para a dor e enoxaparina na dose certa, sem fibrinólise."
+  - Transferir pela regulação para o cateterismo precoce, sem dar alta.
+
+referencias:
+  - id: sbc-scassst
+    documento: "Diretrizes da SBC sobre Angina Instável e IAM sem Supradesnível do Segmento ST – 2021. Arq Bras Cardiol 2021;117(1):181-264"
+    ano: 2021
+    url: "https://www.scielo.br/j/abc/a/QvqxLFycJhLvNGFzPhsbZPF/"
+  - id: ms-sca
+    documento: "Ministério da Saúde. Linha de Cuidado do IAM e Protocolo Clínico de Síndromes Coronarianas Agudas (Portaria GM/MS nº 2.994/2011)"
+    ano: 2011
+    url: "https://www.gov.br/saude/pt-br/assuntos/pcdt/l/linha-de-cuidado-do-infarto-agudo-do-miocardio-e-o-protocolo-de-sindromes-coronarianas-agudas.pd/view"
+  - id: heart-six-2008
+    documento: "Six AJ, Backus BE, Kelder JC. Chest pain in the emergency room: value of the HEART score. Neth Heart J 2008;16(6):191-6"
+    ano: 2008
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC2442661/"
+
+paciente:
+  nome: Aparecida Moreira
+  idade: 64
+  sexo: F
+  ocupacao: costureira aposentada
+  peso_kg: 72
+  personalidade: [tranquila, minimiza os sintomas, preocupada com a família]
+  avatar: aparecida-64
+
+impressao_inicial:
+  esperada: grave
+  fala_abertura: "Boa noite, doutor. Desculpa o incômodo, acho que não é nada… mas o peito apertou de novo."
+  achados: [Mão no peito, Sudorese, Fácies de dor]
+  distratores: [Cianose, Dispneia, Confusão]
+
+anamnese:
+  respostas:
+    QP.motivo: "Um aperto no peito, doutor. Veio, passou e voltou."
+    ID.nome: "Aparecida Moreira. Pode me chamar de Dona Cida."
+    ID.idade: "Sessenta e quatro."
+    ID.ocupacao: "Fui costureira a vida inteira. Hoje sou aposentada."
+    ID.peso: "Uns 72 quilos."
+    ID.estado_civil: "Viúva. Moro com a minha filha."
+    HDA.inicio: "A primeira vez foi faz umas 3 horas, vendo televisão. Durou uma meia hora e passou. Faz uma hora voltou."
+    HDA.evolucao: "Passou sozinho da primeira vez. Agora voltou e tá demorando mais."
+    HDA.localizacao: "Aqui no meio do peito, atrás do osso."
+    HDA.irradiacao: "Sobe pro queixo, parece que trava o maxilar."
+    HDA.carater: "Uma pressão, um aperto, como se tivesse um peso em cima."
+    HDA.intensidade: "Agora tá uns 4. Da primeira vez chegou a 7."
+    HDA.fatores_melhora: "Nada. Esperei passar."
+    HDA.fatores_piora: "Não muda se eu respiro fundo, nem se aperto aqui."
+    HDA.relacao_esforco: "Começou parada, sentada no sofá. Mas essa semana já tinha cansado na ladeira de casa."
+    HDA.posicao: "Não muda deitada ou sentada."
+    HDA.duracao_episodio: "A primeira durou uma meia hora. Essa começou faz uma hora e ainda tá aqui, mais fraca."
+    HDA.episodios_previos: "Essa semana senti um aperto rápido subindo a ladeira, mas passava parando. Assim, em repouso, nunca."
+    HDA.tratamento_previo: "Não tomei nada. Minha filha que me trouxe."
+    HDA.dor_dorso: "Nas costas, não. É na frente."
+    ISDA.sudorese: "Suei frio da primeira vez, molhou a blusa."
+    ISDA.nausea_vomito: "Deu um enjoo, mas não vomitei."
+    ISDA.dispneia: "Falta de ar, não. Só o aperto."
+    ISDA.sincope: "Não desmaiei."
+    ISDA.tontura: "Um pouco zonza da primeira vez."
+    ISDA.palpitacoes: "Não senti o coração disparar."
+    ISDA.febre: "Febre, não."
+    ISDA.tosse: "Não tô com tosse."
+    ISDA.dor_panturrilha: "As pernas tão boas, sem dor."
+    ISDA.edema: "Às vezes o tornozelo incha no fim do dia, de ficar sentada."
+    ISDA.deficit_neurologico: "Não, mexo tudo direitinho."
+    AP.doencas: "Tenho pressão alta, diabetes e colesterol."
+    AP.hipertensao: "Pressão alta há uns 15 anos. Tomo losartana."
+    AP.diabetes: "Diabetes há uns 8 anos. Tomo metformina, duas vezes por dia."
+    AP.dislipidemia: "Colesterol alto. Tomo sinvastatina de noite."
+    AP.cardiopatia: "Do coração nunca tive nada. Nunca fiz cateterismo."
+    AP.avc_previo: "Derrame, nunca."
+    AP.medicacoes: "Losartana, metformina e sinvastatina. Mais nada."
+    AP.alergias: "Não tenho alergia a remédio."
+    AP.sangramento: "Nunca tive sangramento. Nem úlcera."
+    AP.anticoagulante: "Não tomo remédio pra afinar o sangue."
+    AP.anti_inflamatorio: "Não, evito por causa da pressão."
+    AP.trauma_recente: "Não caí, não bati nada."
+    AP.cirurgias: "Só a cesárea da minha filha, faz muitos anos."
+    AP.renal: "Os rins, o doutor do posto disse que tão bons."
+    AP.adesao: "Tomo direitinho, minha filha separa na caixinha."
+    AP.inibidor_pde5: "Não, doutor, não tomo nada disso."
+    AF.doencas: "Meu irmão mais velho teve infarto com 70 anos."
+    AF.cardiopatia_precoce: "Infarto cedo na família, não. Meu irmão teve já com 70."
+    HV.tabagismo: "Fumei dos 20 aos 54. Parei faz 10 anos."
+    HV.parar_fumar: "Parei faz 10 anos, quando a diabetes apareceu."
+    HV.etilismo: "Não bebo."
+    HV.atividade_fisica: "Caminho na praça de vez em quando."
+    GO.menopausa: "Já parei de menstruar faz uns 12 anos."
+    COM.preocupacao: "Tenho medo de ser do coração e de dar trabalho pra minha filha."
+
+exame_fisico:
+  geral.estado_geral: "Regular estado geral, lúcida e orientada, um pouco ansiosa. Fácies de dor leve, com a mão sobre o esterno."
+  geral.coloracao: "Corada, discretamente sudoreica, acianótica, hidratada."
+  cardio.ausculta: "Ritmo cardíaco regular em 2 tempos, bulhas normofonéticas, sem sopros, B3 ou atritos."
+  resp.ausculta: "Murmúrio vesicular presente bilateralmente, sem ruídos adventícios."
+  cardio.pulsos: "Pulsos radiais e femorais presentes, simétricos e cheios."
+  cardio.pa_bracos: "PA de 156/92 mmHg no braço direito e 152/90 mmHg no esquerdo: sem diferença significativa."
+  ext.edema: "Edema discreto de tornozelos (+/4+), simétrico, sem empastamento de panturrilhas."
+
+exames:
+  ecg-12:
+    resultado: "Ritmo sinusal, FC 77 bpm. Infradesnivelamento do segmento ST de 1 a 2 mm em DI, DII, aVF e V4 a V6, com supradesnivelamento de cerca de 1,5 mm em aVR. Sem supradesnivelamento do ST em derivações contíguas."
+    tracado: ptbxl-02101
+  troponina:
+    resultado: "Troponina T ultrassensível: 48 ng/L (percentil 99 do método: 14 ng/L)."
+  glicemia-capilar:
+    resultado: "Glicemia capilar: 184 mg/dL."
+  hemograma:
+    resultado: "Hemoglobina 13,1 g/dL; leucócitos 8.200/mm³; plaquetas 236.000/mm³."
+  funcao-renal-eletrolitos:
+    resultado: "Creatinina 0,9 mg/dL (clearance estimado de 68 mL/min); ureia 38 mg/dL; potássio 4,3 mEq/L; sódio 139 mEq/L."
+  raio-x-torax:
+    resultado: "Área cardíaca normal, sem congestão, sem alargamento do mediastino, sem consolidações."
+
+# escolhe as faixas de dose da SCA sem supra no catálogo (enoxaparina 1 mg/kg SC 12/12 h)
+contextos_dose: [sca-sem-supra]
+
+estado_inicial: { fc: 77, pas: 156, pad: 92, fr: 18, spo2: 97, temp: 36.5, ritmo: sinusal, dor: 4, glasgow: 15 }
+
+eventos:
+  # sem nitrato, o aperto volta mais forte
+  - id: dor-volta
+    quando:
+      minuto: 25
+      a_menos_que: { acao: "prescrever:dinitrato-isossorbida" }
+    sinais: { dor: 7, fc: 88, pas: 164, pad: 96 }
+    ao_longo_de: 5
+    fala: { personagem: paciente, texto: "Doutor… apertou de novo, mais forte agora." }
+    anamnese:
+      HDA.intensidade: "Uns 7 agora… tá apertando de novo."
+      HDA.evolucao: "Melhorou um pouco e voltou mais forte."
+    exame_fisico:
+      geral.coloracao: "Corada, sudoreica, acianótica, hidratada."
+  - id: alivio-nitrato
+    quando: { apos: "prescrever:dinitrato-isossorbida", minuto: 5 }
+    sinais: { dor: 1, fc: 74, pas: 142, pad: 86 }
+    ao_longo_de: 5
+    fala: { personagem: paciente, texto: "Aliviou, doutor. Ficou só um incômodo." }
+    anamnese:
+      HDA.intensidade: "Agora quase nada, uns 1."
+      HDA.fatores_melhora: "Aquele comprimido embaixo da língua aliviou bastante."
+  # a troponina continua subindo: quem repete o exame vê a curva
+  - id: troponina-sobe
+    quando: { apos: "pedir-exame:troponina", minuto: 45 }
+    exames:
+      troponina: "Troponina T ultrassensível: 112 ng/L (percentil 99: 14 ng/L). Subiu 64 ng/L em relação à primeira: curva ascendente."
+
+diagnostico:
+  principal: iam-ssst
+  diferenciais: [angina-instavel, iam-csst, disseccao-aorta, pericardite-aguda, tep]
+
+escores:
+  heart:
+    itens:
+      historia: [2]
+      ecg: [2]
+      idade: [1]
+      fatores: [2]
+      troponina: [2]
+
+rubrica:
+  # --- reconhecimento ---
+  - id: impressao-grave
+    tipo: obrigatorio
+    categoria: impressao
+    peso: 4
+    condicao: { acao: "impressao:grave" }
+    feedback: "Dor torácica típica, em repouso, com sudorese, numa mulher diabética de 64 anos: é SCA até prova em contrário, mesmo com a paciente minimizando e os sinais vitais estáveis."
+    ref: sbc-scassst
+  - id: ecg-10-min
+    tipo: obrigatorio
+    categoria: tempo
+    peso: 14
+    condicao: { acao: "pedir-exame:ecg-12", ate_minuto: 10 }
+    marco: Porta-ECG
+    dica: "Na dor torácica, existe um exame que precisa sair em até 10 minutos da chegada."
+    feedback: "O ECG em até 10 minutos separa a SCA com supra (reperfusão imediata) da SCA sem supra. Aqui ele não tem supra, mas mostra infra de ST em várias derivações: isquemia."
+    ref: sbc-scassst
+  - id: troponina-admissao
+    tipo: obrigatorio
+    categoria: conduta
+    peso: 8
+    condicao: { acao: "pedir-exame:troponina", ate_minuto: 20 }
+    feedback: "Na suspeita de SCA sem supra, a troponina ultrassensível é dosada na chegada: é ela que separa angina instável de infarto sem supra."
+    ref: sbc-scassst
+  - id: troponina-seriada
+    tipo: desejavel
+    categoria: conduta
+    peso: 4
+    condicao: { acao: "pedir-exame:troponina", depois_de: "pedir-exame:troponina", espera_min: 45 }
+    feedback: "A troponina ultrassensível se repete em 1 a 2 horas. Aqui, a segunda veio em 112 ng/L: a curva ascendente confirma lesão aguda. Repetir não deve atrasar a transferência; o resultado pode seguir com a paciente."
+    ref: sbc-scassst
+  - id: heart-correto
+    tipo: obrigatorio
+    categoria: diagnostico
+    peso: 10
+    condicao: { acao: "escore:heart", correto: true }
+    dica: "Há um escore de 5 itens para a dor torácica na emergência. Calcule com a história, o ECG, a idade, os fatores de risco e a troponina."
+    feedback: "HEART 9, alto risco: história altamente suspeita (2), infra de ST significativo (2), 64 anos (1), três fatores de risco, HAS, diabetes e dislipidemia (2), e troponina acima de 2 vezes o limite (2). Ex-tabagismo de 10 anos não conta como fator."
+    ref: heart-six-2008
+  - id: diagnostico-iamssst
+    tipo: obrigatorio
+    categoria: diagnostico
+    peso: 10
+    condicao: { acao: "diagnostico:iam-ssst" }
+    feedback: "Dor típica, ECG sem supra mas com infra de ST e troponina acima do percentil 99, subindo: infarto sem supra. Seria angina instável se a troponina fosse normal."
+    ref: sbc-scassst
+
+  # --- medidas iniciais ---
+  - id: monitorizacao
+    tipo: desejavel
+    categoria: conduta
+    peso: 3
+    condicao: { acao: "procedimento:monitorizacao" }
+    feedback: "Monitorização contínua: a paciente com SCA pode fazer arritmia a qualquer momento."
+    ref: sbc-scassst
+  - id: acesso-venoso
+    tipo: desejavel
+    categoria: conduta
+    peso: 2
+    condicao: { acao: "procedimento:acesso-venoso" }
+    feedback: "Acesso venoso periférico para medicações e coleta, antes da transferência."
+    ref: ms-sca
+  - id: glicemia
+    tipo: desejavel
+    categoria: conduta
+    peso: 2
+    condicao: { acao: "pedir-exame:glicemia-capilar" }
+    feedback: "A glicemia se mede na admissão de toda suspeita de infarto, ainda mais numa diabética em uso de metformina."
+    ref: sbc-scassst
+  - id: aas
+    tipo: obrigatorio
+    categoria: conduta
+    peso: 10
+    condicao: { acao: "prescrever:aas" }
+    feedback: "AAS mastigado o mais cedo possível, 150 a 300 mg de ataque, em toda SCA sem contraindicação."
+    ref: sbc-scassst
+  - id: nitrato
+    tipo: desejavel
+    categoria: conduta
+    peso: 4
+    condicao: { acao: "prescrever:dinitrato-isossorbida" }
+    feedback: "Nitrato sublingual alivia a angina. Ela estava com dor e PA de 156/92, sem contraindicação: sem ele, a dor voltou mais forte."
+    ref: sbc-scassst
+  - id: pergunta-pde5
+    tipo: desejavel
+    categoria: seguranca
+    peso: 2
+    condicao: { acao: "perguntar:AP.inibidor_pde5" }
+    feedback: "Antes do nitrato, pergunte sobre inibidores da fosfodiesterase (sildenafil, tadalafil): o uso recente contraindica o nitrato. Vale também para mulheres, que usam sildenafil para hipertensão pulmonar."
+    ref: ms-sca
+  - id: oxigenio-sem-indicacao
+    tipo: desnecessario
+    categoria: conduta
+    peso: 3
+    condicao: { acao: "procedimento:oxigenio" }
+    feedback: "Com SpO2 de 97% e sem desconforto respiratório, oxigênio não está indicado: só com saturação abaixo de 90%."
+    ref: sbc-scassst
+
+  # --- anticoagulação ---
+  - id: enoxaparina
+    tipo: obrigatorio
+    categoria: conduta
+    peso: 12
+    condicao:
+      alguma:
+        - { acao: "prescrever:enoxaparina" }
+        - { acao: "prescrever:heparina-nao-fracionada" }
+    feedback: "Na SCA sem supra, anticoagular todos. A preferida é a enoxaparina 1 mg/kg SC a cada 12 h, ou seja, 72 mg para 72 kg (0,75 mg/kg a partir de 75 anos; máximo de 150 mg por dose). Fondaparinux 2,5 mg SC é alternativa; a heparina não fracionada fica para quem vai ao cateterismo imediato."
+    ref: sbc-scassst
+
+  # --- destino ---
+  - id: regulacao
+    tipo: desejavel
+    categoria: conduta
+    peso: 3
+    condicao: { acao: "procedimento:regulacao" }
+    feedback: "A transferência da UPA é feita pela central de regulação, que encontra o leito no hospital com hemodinâmica."
+    ref: sbc-scassst
+  - id: transferencia
+    tipo: obrigatorio
+    categoria: conduta
+    peso: 13
+    condicao: { acao: "destino:transferencia" }
+    marco: Transferência
+    feedback: "Alto risco (troponina positiva, infra de ST, HEART 9) pede cateterismo em até 24 horas. A UPA não tem hemodinâmica: transferir para o hospital de referência."
+    ref: sbc-scassst
+
+  # --- erros críticos ---
+  - id: fibrinolise-sem-supra
+    tipo: erro-critico
+    categoria: seguranca
+    peso: 0
+    condicao:
+      alguma:
+        - { acao: "prescrever:tenecteplase" }
+        - { acao: "prescrever:alteplase" }
+        - { acao: "prescrever:estreptoquinase" }
+    feedback: "Fibrinolítico é tratamento do IAM com supra. Na SCA sem supra a artéria não está totalmente ocluída, e a fibrinólise só traz risco de sangramento, sem benefício."
+    ref: ms-sca
+  - id: alta-indevida
+    tipo: erro-critico
+    categoria: seguranca
+    peso: 0
+    condicao:
+      alguma:
+        - { acao: "destino:alta" }
+        - { acao: "destino:alta-com-retorno" }
+    feedback: "Alta numa SCA de alto risco é um erro grave. A alta precoce só vale para HEART até 3, com troponina negativa, ECG sem isquemia e sem doença coronariana conhecida."
+    ref: sbc-scassst
+
+pontos_chave:
+  - "ECG sem supra não é ECG normal: infra de ST em várias derivações é isquemia, e a troponina decide entre angina instável e infarto sem supra."
+  - "O HEART organiza o raciocínio: história, ECG, idade, fatores de risco e troponina. De 7 a 10 é alto risco."
+  - "SCA sem supra de alto risco: AAS, nitrato para a dor, enoxaparina 1 mg/kg SC 12/12 h, sem fibrinólise, e cateterismo em até 24 h (transferir se a unidade não tiver hemodinâmica)."
+
+# Sequência que tira 100 (o jogador robô joga; o debriefing mostra).
+caminho_ideal:
+  - { acao: "impressao:grave", achados: [Mão no peito, Sudorese, Fácies de dor] }
+  - { acao: "pedir-exame:ecg-12", nota: "ECG antes de tudo: meta de 10 minutos." }
+  - { acao: "procedimento:monitorizacao", nota: "A equipe monitoriza enquanto você conversa." }
+  - procedimento:acesso-venoso
+  - { acao: "pedir-exame:troponina", nota: "Troponina ultrassensível na chegada." }
+  - { acao: "pedir-exame:glicemia-capilar", nota: "Diabética: glicemia na admissão." }
+  - perguntar:QP.motivo
+  - perguntar:HDA.inicio
+  - perguntar:HDA.carater
+  - perguntar:HDA.irradiacao
+  - perguntar:HDA.dor_dorso
+  - { acao: "prescrever:aas", dose: 300, unidade: mg, via: vo, nota: "Mastigado, já na suspeita." }
+  - { acao: "perguntar:AP.inibidor_pde5", nota: "Antes do nitrato." }
+  - { acao: "prescrever:dinitrato-isossorbida", dose: 5, unidade: mg, via: sl, nota: "Ela ainda tem dor." }
+  - perguntar:AP.doencas
+  - perguntar:HV.tabagismo
+  - perguntar:AP.sangramento
+  - examinar:cardio.ausculta
+  - examinar:cardio.pulsos
+  - { aguardar: 60, nota: "Esperar a troponina da admissão (cerca de 1 hora)." }
+  - { acao: "escore:heart", escore: { historia: 2, ecg: 2, idade: 1, fatores: 2, troponina: 2 }, nota: "HEART 9: alto risco." }
+  - { acao: "diagnostico:iam-ssst", nota: "Troponina 48 ng/L com infra de ST: infarto sem supra." }
+  - { acao: "prescrever:enoxaparina", dose: 72, unidade: mg, via: sc, nota: "1 mg/kg (72 kg) a cada 12 h." }
+  - { acao: "pedir-exame:troponina", nota: "Segunda troponina, uma hora depois da primeira." }
+  - { acao: "procedimento:regulacao", nota: "Pedir a vaga no hospital com hemodinâmica." }
+  - { acao: "destino:transferencia", nota: "Cateterismo em até 24 h." }

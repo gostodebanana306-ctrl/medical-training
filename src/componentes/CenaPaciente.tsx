@@ -6,6 +6,7 @@
 import type { Sinais } from '../motor/esquemas'
 import { CenaConsultorio } from './CenaConsultorio'
 import { CenaUPA } from './CenaUPA'
+import { APARECIDA, MARIANA } from './pessoas'
 
 type Props = {
   avatar: string
@@ -24,8 +25,11 @@ type Props = {
 
 export function CenaPaciente({ avatar, sinais, monitor, descricao, altura = 300, preencher, preocupado, pa }: Props) {
   if (avatar === 'antonio-54') return <CenaConsultorio descricao={descricao} altura={altura} preencher={preencher} preocupado={preocupado} pa={pa} />
-  if (avatar === 'mariana-34')
-    return <CenaUPA descricao={descricao} sinais={sinais} monitor={monitor} altura={altura} preencher={preencher} preocupado={preocupado} />
+  const pessoaUPA = avatar === 'mariana-34' ? MARIANA : avatar === 'aparecida-64' ? APARECIDA : undefined
+  if (pessoaUPA)
+    return (
+      <CenaUPA descricao={descricao} sinais={sinais} monitor={monitor} altura={altura} preencher={preencher} preocupado={preocupado} pessoa={pessoaUPA} />
+    )
   if (avatar !== 'jose-58') return <CenaGenerica descricao={descricao} altura={altura} />
   const dorForte = sinais.dor >= 6
   const sudoreico = sinais.dor >= 5 || sinais.pas < 100

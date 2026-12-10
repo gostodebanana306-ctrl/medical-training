@@ -6,6 +6,7 @@ Traçados **reais** usados nos laudos dos casos (campo `tracado:` em `exames` do
 |---|---|---|---|
 | `ptbxl-08773.json` | 08773 (500 Hz) | Ritmo sinusal ~92 bpm, supra de ST V1–V4 (≈2/4/3/1 mm), laudo original: "ST elevation antero-septally consistent with transmural ischaemia" | `sala-vermelha/iam-csst-anterior` (e a variação) |
 | `ptbxl-00304.json` | 00304 (500 Hz) | Ritmo sinusal ~79 bpm, ECG normal (Sokolow 16 mm, Cornell 8 mm) | `ubs/has-diagnostico` |
+| `ptbxl-02101.json` | 02101 (500 Hz) | Ritmo sinusal ~77 bpm, infra de ST em DI, DII, aVF e V4–V6 (≈1–2 mm) com supra de ≈1,5 mm em aVR; laudo original: "st segments are depressed in i, ii, avl, avf, v4,5,6. this may be due to lv strain or ischaemia" (validado por humano) | `upa/scassst-troponina` |
 
 ## Fonte e licença
 
