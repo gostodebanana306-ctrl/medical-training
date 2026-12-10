@@ -13,6 +13,7 @@ contexto: >-
   Você está de plantão na sala vermelha de um pronto-socorro sem serviço de hemodinâmica.
   O hospital de referência com hemodinâmica fica a cerca de 3 horas de transporte.
   Há tenecteplase disponível na unidade.
+equipe: { enfermagem: "Enf. Carla" }
 
 objetivos:
   - Reconhecer o paciente grave no primeiro contato e realizar o ECG em até 10 minutos.
@@ -120,30 +121,53 @@ eventos:
       a_menos_que: { alguma: [{ acao: "prescrever:dinitrato-isossorbida" }, { acao: "prescrever:morfina" }] }
     sinais: { dor: 9, fc: 104 }
     fala: { personagem: paciente, texto: "Tá piorando, doutor… aperta muito." }
+    anamnese:
+      HDA.intensidade: "Nove… tá pior, doutor."
+      HDA.evolucao: "Tá piorando. Não passa de jeito nenhum." 
   - id: hipotensao
     quando:
       minuto: 40
       a_menos_que: { alguma: [{ acao: "prescrever:tenecteplase" }, { acao: "prescrever:alteplase" }] }
     sinais: { pas: 96, pad: 60, fc: 112 }
     fala: { personagem: "Enf. Carla", texto: "Doutor, a pressão caiu para 96 por 60 e ele está mais pálido." }
+    anamnese:
+      ISDA.tontura: "Tô tonto, doutor… parece que vou apagar."
+    exame_fisico:
+      geral.coloracao: "Pálido (++/4+), sudorese fria profusa, extremidades frias, enchimento capilar de 4 segundos."
+      geral.estado_geral: "Regular para mau estado geral, ansioso, lúcido, com fala mais lenta."
 
   # --- resposta ao tratamento (simplificação didática; a avaliação formal da reperfusão é aos 60-90 min) ---
   - id: alivio-nitrato
     quando: { apos: "prescrever:dinitrato-isossorbida", minuto: 5 }
     sinais: { dor: 6 }
     fala: { personagem: paciente, texto: "Aliviou um pouquinho… mas ainda aperta." }
+    anamnese:
+      HDA.intensidade: "Uns 6. Aliviou um pouco com aquele remédio embaixo da língua."
+      HDA.fatores_melhora: "O remédio embaixo da língua aliviou um pouco." 
   - id: alivio-morfina
     quando: { apos: "prescrever:morfina", minuto: 5 }
     sinais: { dor: 4 }
     fala: { personagem: paciente, texto: "Melhorou um pouco a dor, doutor." }
+    anamnese:
+      HDA.intensidade: "Uns 4 agora." 
   - id: melhora-pos-fibrinolise
     quando: { apos: "prescrever:tenecteplase", minuto: 30 }
     sinais: { dor: 2, fc: 86, pas: 130, pad: 80 }
     fala: { personagem: paciente, texto: "Doutor, parece que tá passando. Tá bem mais leve agora." }
+    anamnese:
+      HDA.intensidade: "Agora tá fraquinha, uns 2."
+      HDA.evolucao: "Melhorou muito depois do remédio na veia."
+    exames:
+      ecg-12: "Ritmo sinusal, FC 86 bpm. Redução de mais de 50% do supradesnivelamento do ST em V1 a V4 em relação ao ECG da admissão."
   - id: melhora-pos-alteplase
     quando: { apos: "prescrever:alteplase", minuto: 45 }
     sinais: { dor: 2, fc: 86, pas: 130, pad: 80 }
     fala: { personagem: paciente, texto: "Doutor, parece que tá passando. Tá bem mais leve agora." }
+    anamnese:
+      HDA.intensidade: "Agora tá fraquinha, uns 2."
+      HDA.evolucao: "Melhorou muito depois do remédio na veia."
+    exames:
+      ecg-12: "Ritmo sinusal, FC 86 bpm. Redução de mais de 50% do supradesnivelamento do ST em V1 a V4 em relação ao ECG da admissão."
 
 diagnostico:
   principal: iam-csst
@@ -163,6 +187,8 @@ rubrica:
     categoria: tempo
     peso: 15
     condicao: { acao: "pedir-exame:ecg-12", ate_minuto: 10 }
+    marco: Porta-ECG
+    dica: "Na dor torácica, existe um exame que precisa sair em até 10 minutos da chegada." 
     feedback: "Na suspeita de síndrome coronariana aguda, o ECG deve ser feito em até 10 minutos da chegada. Não espere a troponina para decidir a reperfusão no IAM com supra."
     ref: ms-sca
   - id: diagnostico-iamcsst
@@ -208,6 +234,7 @@ rubrica:
     tipo: obrigatorio
     categoria: seguranca
     peso: 10
+    dica: "Antes de um tratamento que pode sangrar, o que você precisa perguntar?"
     condicao:
       todas:
         - { acao: "perguntar:AP.avc_previo" }
@@ -250,6 +277,8 @@ rubrica:
       alguma:
         - { acao: "prescrever:tenecteplase", ate_minuto: 30 }
         - { acao: "prescrever:alteplase", ate_minuto: 30 }
+    marco: Porta-agulha
+    dica: "Sem hemodinâmica por perto, qual é a reperfusão possível aqui, e em quanto tempo?"
     feedback: "Sem angioplastia primária disponível a tempo e com menos de 12 h de sintomas, a fibrinólise deve começar em até 30 minutos da chegada. O tenecteplase, em bolo único, é o fibrinolítico de escolha em UPAs."
     ref: ms-sca
   - id: clopidogrel
@@ -285,3 +314,34 @@ rubrica:
     condicao: { acao: "destino:alta" }
     feedback: "Dar alta a um paciente com IAM com supra é um erro grave: ele precisa de reperfusão imediata e de cuidados intensivos."
     ref: ms-sca
+
+pontos_chave:
+  - "Dor torácica com sudorese é grave até prova em contrário: ECG em até 10 minutos, antes de qualquer exame de sangue."
+  - "Sem angioplastia possível a tempo, a reperfusão é a fibrinólise em até 30 minutos da chegada, depois de checar as contraindicações."
+  - "Fibrinólise vem com AAS, clopidogrel e anticoagulação, e todo paciente trombolisado é transferido para um centro com hemodinâmica."
+
+# Sequência que tira 100 (o jogador robô joga; o debriefing mostra).
+caminho_ideal:
+  - { acao: "impressao:grave", achados: [Sudorese, Palidez, Fácies de dor, Mão no peito] }
+  - { acao: "procedimento:monitorizacao", nota: "Monitor desde a chegada: arritmias são mais comuns nas primeiras horas." }
+  - { acao: "pedir-exame:ecg-12", nota: "ECG antes de tudo: meta de 10 minutos." }
+  - { acao: "procedimento:acesso-venoso", nota: "A equipe punciona em paralelo, enquanto você conversa." }
+  - { acao: "prescrever:aas", dose: 300, unidade: mg, via: vo, nota: "Mastigado, já na suspeita." }
+  - perguntar:QP.motivo
+  - perguntar:HDA.inicio
+  - perguntar:HDA.irradiacao
+  - { acao: "perguntar:AP.inibidor_pde5", nota: "Antes do nitrato." }
+  - { acao: "prescrever:dinitrato-isossorbida", dose: 5, unidade: mg, via: sl }
+  - { acao: "perguntar:HDA.dor_dorso", nota: "Afastar dissecção de aorta antes de trombolisar." }
+  - examinar:cardio.pulsos
+  - { acao: "perguntar:ID.peso", nota: "A dose do tenecteplase depende do peso." }
+  - perguntar:AP.avc_previo
+  - perguntar:AP.sangramento
+  - perguntar:AP.trauma_recente
+  - perguntar:AP.cirurgias
+  - { acao: "diagnostico:iam-csst", nota: "Supra de V1 a V4 com imagem recíproca inferior." }
+  - { acao: "prescrever:tenecteplase", dose: 45, unidade: mg, via: iv, nota: "82 kg → 45 mg em bolo único." }
+  - { acao: "prescrever:clopidogrel", dose: 300, unidade: mg, via: vo, nota: "Ataque de 300 mg (menos de 75 anos)." }
+  - { acao: "prescrever:enoxaparina", dose: 30, unidade: mg, via: iv, nota: "Bolo IV (menos de 75 anos)…" }
+  - { acao: "prescrever:enoxaparina", dose: 82, unidade: mg, via: sc, nota: "…e 1 mg/kg SC a cada 12 h." }
+  - { acao: "destino:transferencia", nota: "Todo paciente trombolisado vai para um centro com hemodinâmica." }

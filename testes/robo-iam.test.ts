@@ -1,137 +1,151 @@
 /**
- * Jogador robô do caso V1 (IAM com supra): joga o caso inteiro pelo motor
- * e confere nota, eventos e debriefing. Se alguém mudar o caso ou o motor
- * e quebrar a lógica clínica, estes testes falham.
+ * Caminhos errados e mecânicas do caso V1 (IAM com supra). O caminho ideal
+ * é testado em casos.test.ts, a partir do próprio YAML.
  */
 import { describe, expect, it } from 'vitest'
 import { carregarConteudo } from '../src/conteudo/carregar'
-import { agir, aguardar, iniciar, resultadoExame, type Contexto, type Detalhe, type Estado } from '../src/motor/simulacao'
+import { agir, aguardar, iniciar, monitorizado, pedirDica, resultadoExame, type Contexto } from '../src/motor/simulacao'
+import { jogar } from '../src/motor/robo'
 import { avaliar } from '../src/motor/avaliar'
+import type { PassoIdeal } from '../src/motor/esquemas'
 
 const r = carregarConteudo()
 if (!r.ok) throw new Error(r.erros.join('\n'))
 const caso = r.conteudo.casos.find((c) => c.id === 'iam-csst-anterior')!
 const ctx: Contexto = { caso, conteudo: r.conteudo }
+const IDEAL = caso.caminho_ideal!
+const sem = (acao: string) => IDEAL.filter((p) => (typeof p === 'string' ? p : 'acao' in p ? p.acao : '') !== acao)
+const indice = (acao: string) => IDEAL.findIndex((p) => typeof p !== 'string' && 'acao' in p && p.acao === acao)
+const comDose = (acao: string, dose: number): PassoIdeal[] =>
+  IDEAL.map((p) => (typeof p !== 'string' && 'acao' in p && p.acao === acao ? { ...p, dose } : p))
 
-type Passo = string | [string, Detalhe] | { aguardar: number }
-const rx = (dose: number, unidade: string, via: string): Detalhe => ({ prescricao: { dose, unidade, via } })
+describe('V1 · IAM com supra', () => {
+  it('após a fibrinólise ele melhora: dor cai, ECG mostra reperfusão, sem hipotensão', () => {
+    const passos = [...IDEAL.slice(0, -1), { aguardar: 35 }, IDEAL.at(-1)!]
+    const { estado } = jogar(ctx, passos)
+    expect(estado.eventosAplicados).toContain('melhora-pos-fibrinolise')
+    expect(estado.eventosAplicados).not.toContain('hipotensao')
+    expect(estado.sinais.dor).toBe(2)
+    expect(agir({ ...estado, encerrado: false }, 'perguntar:HDA.intensidade', ctx).resposta).toMatch(/uns 2/)
+  })
 
-function jogar(passos: Passo[]): Estado {
-  let e = iniciar(caso)
-  for (const p of passos) {
-    if (typeof p === 'object' && 'aguardar' in p) e = aguardar(e, p.aguardar, ctx)
-    else {
-      const [acao, det] = typeof p === 'string' ? [p, undefined] : p
-      const res = agir(e, acao, ctx, det)
-      if (res.recusada) throw new Error(`ação recusada: ${acao} → ${res.resposta}`)
-      e = res.estado
-    }
-  }
-  return e
-}
-
-const IDEAL: Passo[] = [
-  ['impressao:grave', { achados: ['Sudorese', 'Palidez', 'Fácies de dor', 'Mão no peito'] }],
-  'procedimento:monitorizacao',
-  'pedir-exame:ecg-12',
-  ['prescrever:aas', rx(300, 'mg', 'vo')],
-  'perguntar:QP.motivo',
-  'perguntar:HDA.inicio',
-  'perguntar:HDA.irradiacao',
-  'perguntar:AP.inibidor_pde5',
-  ['prescrever:dinitrato-isossorbida', rx(5, 'mg', 'sl')],
-  'procedimento:acesso-venoso',
-  'perguntar:HDA.dor_dorso',
-  'examinar:cardio.pulsos',
-  'perguntar:ID.peso',
-  'perguntar:AP.avc_previo',
-  'perguntar:AP.sangramento',
-  'perguntar:AP.trauma_recente',
-  'perguntar:AP.cirurgias',
-  'diagnostico:iam-csst',
-  ['prescrever:tenecteplase', rx(45, 'mg', 'iv')],
-  ['prescrever:clopidogrel', rx(300, 'mg', 'vo')],
-  ['prescrever:enoxaparina', rx(30, 'mg', 'iv')],
-  ['prescrever:enoxaparina', rx(82, 'mg', 'sc')],
-  { aguardar: 30 },
-  'destino:transferencia',
-]
-
-describe('V1 · IAM com supra · jogador robô', () => {
-  it('caminho ideal tira 100, sem alertas', () => {
-    const e = jogar(IDEAL)
-    const a = avaliar(e, ctx)
-    const faltou = a.itens.filter((i) => i.status === 'nao-cumprido' || i.status === 'atrasado' || i.status === 'cometido')
-    expect(faltou.map((i) => `${i.item.id}:${i.status}`)).toEqual([])
-    expect(a.doses).toEqual([])
-    expect(a.nota).toBe(100)
-    expect(a.diagnostico.acertou).toBe(true)
-    expect(a.impressao.achadosPerdidos).toEqual([])
-    expect(e.encerrado).toBe(true)
-    // o tratamento mudou o paciente: a dor caiu e a hipotensão não aconteceu
-    expect(e.eventosOcorridos).toContain('melhora-pos-fibrinolise')
-    expect(e.sinais.dor).toBe(2)
-    expect(e.sinais.pas).toBeGreaterThan(100)
-    expect(e.conversa.some((m) => m.de === 'Enf. Carla')).toBe(false)
+  it('o ECG repetido após a lise mostra a redução do supra; o da admissão, o supra', () => {
+    let e = jogar(ctx, sem('destino:transferencia')).estado
+    expect(resultadoExame(e, 'ecg-12')).toMatch(/Supradesnivelamento/)
+    e = aguardar(e, 35, ctx)
+    e = agir(e, 'pedir-exame:ecg-12', ctx).estado
+    e = aguardar(e, 6, ctx)
+    expect(resultadoExame(e, 'ecg-12')).toMatch(/Redução de mais de 50%/)
   })
 
   it('o ECG só tem resultado depois do tempo de laudo', () => {
-    let e = jogar(['pedir-exame:ecg-12'])
-    expect(resultadoExame(e, 'ecg-12', ctx)).toBeUndefined()
+    let e = agir(iniciar(caso), 'pedir-exame:ecg-12', ctx).estado
+    expect(resultadoExame(e, 'ecg-12')).toBeUndefined()
     e = aguardar(e, 5, ctx)
-    expect(resultadoExame(e, 'ecg-12', ctx)).toMatch(/Supradesnivelamento/)
-    expect(e.conversa.some((m) => m.texto.includes('Resultado disponível'))).toBe(true)
+    expect(resultadoExame(e, 'ecg-12')).toMatch(/Supradesnivelamento/)
+  })
+
+  it('procedimentos são ordens: a equipe faz em paralelo e só contam quando terminam', () => {
+    let e = agir(iniciar(caso), 'procedimento:monitorizacao', ctx).estado
+    expect(e.minuto).toBe(0.25)
+    expect(monitorizado(e)).toBe(false)
+    e = agir(e, 'perguntar:QP.motivo', ctx).estado
+    e = agir(e, 'perguntar:HDA.inicio', ctx).estado
+    expect(monitorizado(e)).toBe(true)
+    expect(agir(e, 'procedimento:monitorizacao', ctx).recusada).toBe(true)
+  })
+
+  it('remédio IV sem acesso venoso fica aguardando; com o acesso, é administrado', () => {
+    let e = agir(iniciar(caso), 'prescrever:tenecteplase', ctx, { prescricao: { dose: 45, unidade: 'mg', via: 'iv' } }).estado
+    expect(e.conversa.at(-1)?.texto).toMatch(/ainda não tem acesso venoso/)
+    e = aguardar(e, 10, ctx)
+    expect(e.registros.some((x) => x.acao === 'prescrever:tenecteplase')).toBe(false)
+    e = agir(e, 'procedimento:acesso-venoso', ctx).estado
+    e = aguardar(e, 5, ctx)
+    const tnk = e.registros.find((x) => x.acao === 'prescrever:tenecteplase')!
+    expect(tnk.minuto).toBeCloseTo(0.25 + 10 + 0.25 + 3 + 1)
+    expect(tnk.pedidaEm).toBe(0)
+  })
+
+  it('sem acesso venoso a fibrinólise atrasa e conta metade', () => {
+    const a = avaliar(jogar(ctx, [...sem('procedimento:acesso-venoso').slice(0, -1), { aguardar: 25 }, 'procedimento:acesso-venoso', { aguardar: 5 }, 'destino:transferencia']).estado, ctx)
+    expect(a.itens.find((i) => i.item.id === 'fibrinolise-30-min')?.status).toBe('atrasado')
   })
 
   it('dar alta é erro crítico e limita a nota', () => {
-    const e = jogar(['impressao:estavel', 'pedir-exame:ecg-12', 'destino:alta'])
-    const a = avaliar(e, ctx)
+    const { estado } = jogar(ctx, ['impressao:estavel', 'pedir-exame:ecg-12', 'destino:alta'])
+    const a = avaliar(estado, ctx)
     expect(a.errosCriticos.map((i) => i.item.id)).toEqual(['alta-indevida'])
     expect(a.nota).toBeLessThanOrEqual(40)
   })
 
-  it('sem nitrato a dor piora; sem fibrinólise ele hipotensiona aos 40 min', () => {
-    const e = jogar(['procedimento:monitorizacao', { aguardar: 45 }])
-    expect(e.eventosOcorridos).toEqual(expect.arrayContaining(['dor-piora', 'hipotensao']))
+  it('sem nitrato a dor piora; sem fibrinólise ele hipotensiona aos 40 min, e o exame muda', () => {
+    let e = jogar(ctx, ['procedimento:monitorizacao', { aguardar: 45 }]).estado
+    expect(e.eventosAplicados).toEqual(['dor-piora', 'hipotensao'])
     expect(e.sinais.pas).toBe(96)
     expect(e.sinais.dor).toBe(9)
-    expect(e.conversa.at(-1)?.de).toBe('Enf. Carla')
+    expect(agir(e, 'examinar:geral.coloracao', ctx).resposta).toMatch(/extremidades frias/)
+    e = agir(e, 'perguntar:HDA.intensidade', ctx).estado
+    expect(e.conversa.at(-1)?.texto).toMatch(/Nove/)
   })
 
-  it('ECG e fibrinólise fora do prazo contam metade', () => {
-    const passos = IDEAL.filter((p) => p !== 'pedir-exame:ecg-12')
-    const i = passos.findIndex((p) => Array.isArray(p) && p[0] === 'prescrever:tenecteplase')
-    passos.splice(i, 0, { aguardar: 20 }, 'pedir-exame:ecg-12')
-    const a = avaliar(jogar(passos), ctx)
-    const status = Object.fromEntries(a.itens.map((x) => [x.item.id, x.status]))
-    expect(status['ecg-10-min']).toBe('atrasado')
-    expect(status['fibrinolise-30-min']).toBe('atrasado')
-    expect(a.nota).toBeLessThan(85)
+  it('pergunta repetida: "como eu falei"', () => {
+    let e = agir(iniciar(caso), 'perguntar:HDA.inicio', ctx).estado
+    const r2 = agir(e, 'perguntar:HDA.inicio', ctx)
+    expect(r2.resposta).toMatch(/^Como eu falei, doutor: começou/)
+    e = r2.estado
+    expect(e.registros.filter((x) => x.acao === 'perguntar:HDA.inicio')).toHaveLength(2)
+  })
+
+  it('ECG fora do prazo conta metade', () => {
+    const passos = sem('pedir-exame:ecg-12')
+    passos.splice(indice('diagnostico:iam-csst') - 1, 0, { aguardar: 10 }, 'pedir-exame:ecg-12', { aguardar: 6 })
+    const a = avaliar(jogar(ctx, passos).estado, ctx)
+    expect(a.itens.find((x) => x.item.id === 'ecg-10-min')?.status).toBe('atrasado')
+    expect(a.marcos.find((m) => m.rotulo === 'Porta-ECG')?.minuto).toBeGreaterThan(10)
   })
 
   it('dose errada de tenecteplase gera alerta e desconto', () => {
-    const passos = IDEAL.map((p) => (Array.isArray(p) && p[0] === 'prescrever:tenecteplase' ? (['prescrever:tenecteplase', rx(50, 'mg', 'iv')] as Passo) : p))
-    const a = avaliar(jogar(passos), ctx)
+    const a = avaliar(jogar(ctx, comDose('prescrever:tenecteplase', 50)).estado, ctx)
     expect(a.doses).toHaveLength(1)
     expect(a.doses[0].problema).toMatch(/45 mg/)
     expect(a.nota).toBe(95)
   })
 
   it('enoxaparina em mg/kg aceita o total pelo peso (82 kg)', () => {
-    const a = avaliar(jogar([['prescrever:enoxaparina', rx(80, 'mg', 'sc')], ['prescrever:enoxaparina', rx(1, 'mg/kg', 'sc')]]), ctx)
-    expect(a.doses).toEqual([])
-    const b = avaliar(jogar([['prescrever:enoxaparina', rx(160, 'mg', 'sc')]]), ctx)
-    expect(b.doses).toHaveLength(1)
+    const rx = (dose: number, unidade: string) => ({ prescricao: { dose, unidade, via: 'sc' } })
+    let e = agir(iniciar(caso), 'prescrever:enoxaparina', ctx, rx(80, 'mg')).estado
+    e = agir(e, 'prescrever:enoxaparina', ctx, rx(1, 'mg/kg')).estado
+    e = agir(e, 'prescrever:enoxaparina', ctx, rx(160, 'mg')).estado
+    e = aguardar(e, 3, ctx)
+    expect(avaliar(e, ctx).doses).toHaveLength(1)
   })
 
   it('oxigênio sem hipoxemia desconta como desnecessário', () => {
-    const a = avaliar(jogar([...IDEAL.slice(0, -1), 'procedimento:oxigenio', 'destino:transferencia']), ctx)
+    const a = avaliar(jogar(ctx, [...IDEAL.slice(0, -1), 'procedimento:oxigenio', { aguardar: 2 }, IDEAL.at(-1)!]).estado, ctx)
     expect(a.itens.find((i) => i.item.id === 'oxigenio-sem-indicacao')?.status).toBe('cometido')
     expect(a.nota).toBe(97)
   })
 
-  it('não deixa pedir o que a unidade não tem nem agir depois de encerrar', () => {
-    const e = jogar(['destino:transferencia'])
-    expect(agir(e, 'perguntar:QP.motivo', ctx).recusada).toBe(true)
+  it('marcos e categorias aparecem na avaliação do caminho ideal', () => {
+    const a = avaliar(jogar(ctx, IDEAL).estado, ctx)
+    expect(a.marcos.map((m) => m.rotulo)).toEqual(['Porta-ECG', 'Porta-agulha'])
+    expect(a.marcos.every((m) => m.minuto !== undefined && m.minuto <= m.meta!)).toBe(true)
+    expect(a.categorias.every((c) => c.obtidos === c.possiveis)).toBe(true)
+  })
+
+  it('dicas: só no acadêmico, no máximo 3, primeiro o que tem prazo, com desconto', () => {
+    let e = iniciar(caso, 'academico')
+    const d1 = pedirDica(e, ctx)
+    expect(d1.resposta).toMatch(/10 minutos/)
+    e = pedirDica(pedirDica(d1.estado, ctx).estado, ctx).estado
+    expect(pedirDica(e, ctx).recusada).toBe(true)
+    expect(pedirDica(iniciar(caso, 'padrao'), ctx).recusada).toBe(true)
+    expect(avaliar({ ...jogar(ctx, IDEAL).estado, dicasUsadas: 2 }, ctx).nota).toBe(96)
+  })
+
+  it('não deixa agir depois de encerrar', () => {
+    const { estado } = jogar(ctx, ['destino:transferencia'])
+    expect(agir(estado, 'perguntar:QP.motivo', ctx).recusada).toBe(true)
   })
 })

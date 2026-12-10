@@ -201,7 +201,7 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
 
       {typeof painel === 'object' && 'resultado' in painel && (
         <Folha titulo={conteudo.exames.find((x) => x.id === painel.resultado)?.nome ?? 'Resultado'} aoFechar={() => setPainel(undefined)}>
-          <p className="laudo">{resultadoExame(estado, painel.resultado, ctx) ?? 'Ainda sem resultado.'}</p>
+          <p className="laudo">{resultadoExame(estado, painel.resultado) ?? 'Ainda sem resultado.'}</p>
         </Folha>
       )}
 
@@ -266,7 +266,7 @@ function Mensagem({ m, estado, ctx, abrirResultado }: { m: Estado['conversa'][nu
     return (
       <p className="nota-sistema">
         {m.texto}
-        {exame && resultadoExame(estado, exame.id, ctx) && (
+        {exame && resultadoExame(estado, exame.id) && (
           <button type="button" className="link" onClick={() => abrirResultado(exame.id)}>
             Ver resultado
           </button>

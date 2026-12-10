@@ -127,7 +127,23 @@ export function validarConteudo(bruto: ConteudoBruto): ResultadoValidacao {
       ...caso.rubrica.map((r) => ({ onde: `rubrica "${r.id}"`, c: r.condicao })),
       ...caso.eventos.flatMap((ev) => (ev.quando.a_menos_que ? [{ onde: `evento "${ev.id}"`, c: ev.quando.a_menos_que }] : [])),
     ]
-    for (const ev of caso.eventos) if (ev.quando.apos) condicoes.push({ onde: `evento "${ev.id}" (apos)`, c: { acao: ev.quando.apos } })
+    for (const ev of caso.eventos) {
+      if (ev.quando.apos) condicoes.push({ onde: `evento "${ev.id}" (apos)`, c: { acao: ev.quando.apos } })
+      for (const id of Object.keys(ev.anamnese ?? {}))
+        if (!alvos.perguntar.has(id)) e(`evento "${ev.id}": a intenção "${id}" não existe na ontologia`)
+      for (const id of Object.keys(ev.exame_fisico ?? {}))
+        if (!alvos.examinar.has(id)) e(`evento "${ev.id}": a manobra "${id}" não existe no catálogo`)
+      for (const id of Object.keys(ev.exames ?? {}))
+        if (!alvos['pedir-exame'].has(id)) e(`evento "${ev.id}": o exame "${id}" não existe no catálogo`)
+    }
+    for (const [i, p] of (caso.caminho_ideal ?? []).entries()) {
+      const a = typeof p === 'string' ? p : 'acao' in p ? p.acao : undefined
+      if (a) condicoes.push({ onde: `caminho_ideal[${i}]`, c: { acao: a } })
+    }
+    if (caso.status !== 'exemplo') {
+      if (!caso.caminho_ideal?.length) e('falta o caminho_ideal (o jogador robô precisa dele)')
+      if (!caso.pontos_chave || caso.pontos_chave.length < 2) e('faltam os pontos_chave (2 a 4 frases para levar para casa)')
+    }
     for (const { onde, c } of condicoes) {
       for (const a of acoesDaCondicao(c)) {
         const [tipo, alvo] = a.split(':') as [TipoAcao, string]

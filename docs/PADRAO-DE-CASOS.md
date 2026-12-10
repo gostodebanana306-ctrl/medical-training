@@ -27,9 +27,12 @@ Veja o exemplo completo em `conteudo/casos/exemplo/exemplo-formato.yaml`. Os blo
 | `exame_fisico` | Só os achados **alterados**; o resto usa o normal do catálogo |
 | `exames` | Só os resultados **alterados** (e o tempo, se diferente do catálogo) |
 | `estado_inicial` | Sinais vitais, ritmo, dor e Glasgow no início |
-| `eventos` | O que acontece com o tempo: num minuto fixo (`minuto: 40`, "a menos que" X tenha sido feito) ou X minutos depois de uma ação (`apos: "prescrever:morfina", minuto: 5`), como a resposta a um tratamento |
+| `eventos` | O que acontece com o tempo: num minuto fixo (`minuto: 40`, "a menos que" X tenha sido feito) ou X minutos depois de uma ação (`apos: "prescrever:morfina", minuto: 5`), como a resposta a um tratamento. Um evento pode trocar respostas (`anamnese`), achados (`exame_fisico`) e laudos (`exames`) a partir dali: o paciente que piora fala e examina diferente |
 | `diagnostico` | Diagnóstico principal e diferenciais aceitos (ids do catálogo) |
-| `rubrica` | Itens avaliados: tipo, categoria, peso, condição, feedback do preceptor e referência |
+| `rubrica` | Itens avaliados: tipo, categoria, peso, condição, feedback do preceptor e referência. Itens com prazo ganham `marco` (nome na linha do tempo, ex.: "Porta-ECG"); qualquer item pode ter `dica` (nível acadêmico) |
+| `caminho_ideal` | **Obrigatório.** A sequência que tira 100, com dose nos remédios e `nota` curta nos passos importantes. O jogador robô joga e o debriefing mostra |
+| `pontos_chave` | **Obrigatório.** 2 a 4 frases "para levar para casa" |
+| `equipe` | Nome de quem executa as ordens (ex.: `{ enfermagem: "Enf. Carla" }`) |
 
 ## 3. Ações
 Toda condição da rubrica e dos eventos usa ações escritas como `tipo:alvo`:
@@ -58,11 +61,17 @@ Como a nota é calculada (`src/motor/avaliar.ts`):
 - Item com prazo (`ate_minuto`) feito depois do prazo vale **metade** e aparece como "fora do tempo".
 - Cada prescrição com dose ou via fora das faixas do catálogo desconta 5 pontos. Remédio sem faixa no catálogo não é conferido.
 
-## 4.1 Tempo simulado
-O relógio anda a cada ação (pergunta 0,5 min, exame físico 1 min, pedir exame 0,5 min, prescrição 1 min, procedimento 1 a 5 min) e no botão "+5 min". O caso termina no destino escolhido ou aos 90 min. Ao escrever prazos e eventos, confira com o jogador robô que o caminho ideal cabe no tempo.
+## 4.1 Tempo simulado e ordens à equipe
+- O **tempo do médico** faz o relógio andar: pergunta 0,5 min, exame físico 1 min, impressão inicial 0,5 min; dar uma ordem (exame, remédio, procedimento) custa 0,25 min.
+- **Ordens** são executadas pela equipe em paralelo e só entram nos registros (que valem para rubrica e eventos) quando terminam: monitorização 1 min, oxigênio 1 min, acesso venoso 3 min, regulação 5 min, administrar remédio 1 min.
+- Remédio **IV** só é feito com acesso venoso pronto: sem acesso pedido, a enfermagem avisa e a ordem fica aguardando.
+- O exame tem o resultado do **momento da coleta** (se um evento mudou o laudo, só o exame pedido depois mostra a mudança).
+- Ao escolher o destino, a equipe conclui as ordens em andamento antes de o paciente sair.
+- Nível acadêmico: por turnos, com até 3 dicas (−2 pontos cada). Padrão e plantão: o relógio corre sozinho (1 s real = 6 e 10 s simulados).
+- O caso termina no destino escolhido ou aos 90 min.
 
 ## 4.2 Jogador robô
-Todo caso tem um teste em `testes/robo-<caso>.test.ts` que joga o caminho ideal (precisa tirar 100, sem alertas) e alguns caminhos errados (erro crítico, atraso, dose errada). Se alguém mudar o caso, o motor ou um catálogo e quebrar a lógica clínica, o teste falha.
+O `caminho_ideal` de todo caso é jogado automaticamente nos três níveis (`testes/casos.test.ts`): precisa tirar 100, sem alertas. Cada caso também tem `testes/robo-<caso>.test.ts` com caminhos errados (erro crítico, atraso, dose errada) e as mecânicas próprias dele. Se alguém mudar o caso, o motor ou um catálogo e quebrar a lógica clínica, o teste falha.
 
 ## 5. Regras de redação
 - A fala do paciente é **leiga e natural**, com o jeito de falar do personagem ("16 por 10", "dorzinha na nuca").

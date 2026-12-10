@@ -20,6 +20,7 @@ export const idManobra = z.string().regex(/^[a-z]+\.[a-z0-9_]+$/, 'formato siste
 export const CENARIOS = ['ubs', 'upa', 'sala-vermelha'] as const
 export const cenario = z.enum(CENARIOS)
 export const NIVEIS = ['academico', 'padrao', 'plantao'] as const
+export type Nivel = (typeof NIVEIS)[number]
 export const IMPRESSOES = ['estavel', 'potencialmente-grave', 'grave'] as const
 export const RITMOS = [
   'sinusal',
@@ -190,7 +191,12 @@ export const EventoSchema = z.strictObject({
   }),
   sinais: SinaisSchema.partial().optional(),
   fala: z.strictObject({ personagem: z.string(), texto: z.string() }).optional(),
+  /** A partir do evento, estas respostas, achados e resultados substituem os do caso. */
+  anamnese: z.record(idIntencao, z.string().min(1)).optional(),
+  exame_fisico: z.record(idManobra, z.string().min(1)).optional(),
+  exames: z.record(slug, z.string().min(1)).optional(),
 })
+export type Evento = z.infer<typeof EventoSchema>
 
 export const ItemRubricaSchema = z.strictObject({
   id: slug,
@@ -202,8 +208,27 @@ export const ItemRubricaSchema = z.strictObject({
   feedback: z.string().min(10),
   /** id de uma entrada em `referencias` deste caso. */
   ref: z.string(),
+  /** Nome curto do item na linha do tempo do debriefing (ex.: "Porta-ECG"); use em itens com prazo. */
+  marco: z.string().optional(),
+  /** Dica da preceptora no nível acadêmico; sem ela, usa uma dica genérica da categoria. */
+  dica: z.string().optional(),
 })
 export type ItemRubrica = z.infer<typeof ItemRubricaSchema>
+
+/** Um passo do caminho ideal: ação simples, ação com detalhes (dose, achados) ou espera. */
+export const PassoIdealSchema = z.union([
+  acao,
+  z.strictObject({
+    acao,
+    dose: z.number().positive().optional(),
+    unidade: z.enum(UNIDADES_DOSE).optional(),
+    via: z.enum(VIAS).optional(),
+    achados: z.array(z.string()).optional(),
+    nota: z.string().optional(),
+  }),
+  z.strictObject({ aguardar: z.number().positive(), nota: z.string().optional() }),
+])
+export type PassoIdeal = z.infer<typeof PassoIdealSchema>
 
 export const CasoSchema = z.strictObject({
   id: slug,
@@ -256,5 +281,11 @@ export const CasoSchema = z.strictObject({
   eventos: z.array(EventoSchema).default([]),
   diagnostico: z.strictObject({ principal: slug, diferenciais: z.array(slug).default([]) }),
   rubrica: z.array(ItemRubricaSchema).min(1),
+  /** Sequência que tira 100: o jogador robô joga e o debriefing mostra. Obrigatório fora dos exemplos. */
+  caminho_ideal: z.array(PassoIdealSchema).optional(),
+  /** 2 a 4 frases "para levar para casa" no debriefing. Obrigatório fora dos exemplos. */
+  pontos_chave: z.array(z.string().min(10)).max(5).optional(),
+  /** Nomes da equipe que fala com o usuário. */
+  equipe: z.strictObject({ enfermagem: z.string() }).optional(),
 })
 export type Caso = z.infer<typeof CasoSchema>

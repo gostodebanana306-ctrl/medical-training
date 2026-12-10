@@ -3,8 +3,8 @@
  * erros críticos, doses fora da faixa, impressão inicial e diagnóstico.
  * O debriefing da preceptora é montado a partir daqui.
  */
-import type { ItemRubrica } from './esquemas'
-import { cumpre, nomeDoAlvo, separar, type Contexto, type Estado } from './simulacao'
+import type { Condicao, ItemRubrica } from './esquemas'
+import { cumpre, nomeDoAlvo, separar, type Contexto, type Estado, type Registro } from './simulacao'
 
 export type StatusItem =
   /** obrigatório/desejável feito dentro do prazo */
@@ -38,10 +38,17 @@ export type Avaliacao = {
   }
   diagnostico: { dados: string[]; principal: string; acertou: boolean }
   duracaoMin: number
+  dicasUsadas: number
+  /** Pontos por categoria (só obrigatórios e desejáveis). */
+  categorias: { categoria: ItemRubrica['categoria']; obtidos: number; possiveis: number }[]
+  /** Metas de tempo (itens com `marco`): meta em minutos e quando o usuário cumpriu. */
+  marcos: { rotulo: string; meta?: number; minuto?: number }[]
 }
 
 /** Pontos descontados por prescrição com dose ou via inadequada. */
 export const PENALIDADE_DOSE = 5
+/** Pontos descontados por dica da preceptora. */
+export const PENALIDADE_DICA = 2
 /** Com qualquer erro crítico, a nota não passa disto. */
 export const TETO_COM_ERRO_CRITICO = 40
 
@@ -74,7 +81,8 @@ export function avaliar(estado: Estado, ctx: Contexto): Avaliacao {
 
   const pontosPossiveis = caso.rubrica.filter((i) => i.tipo === 'obrigatorio' || i.tipo === 'desejavel').reduce((s, i) => s + i.peso, 0)
   const positivos = itens.filter((i) => i.pontos > 0).reduce((s, i) => s + i.pontos, 0)
-  const penalidades = -itens.filter((i) => i.pontos < 0).reduce((s, i) => s + i.pontos, 0) + doses.length * PENALIDADE_DOSE
+  const penalidades =
+    -itens.filter((i) => i.pontos < 0).reduce((s, i) => s + i.pontos, 0) + doses.length * PENALIDADE_DOSE + estado.dicasUsadas * PENALIDADE_DICA
   const errosCriticos = itens.filter((i) => i.item.tipo === 'erro-critico' && i.status === 'cometido')
   let nota = pontosPossiveis ? Math.round(((positivos - penalidades) / pontosPossiveis) * 100) : 0
   nota = Math.max(0, Math.min(100, nota))
@@ -103,5 +111,36 @@ export function avaliar(estado: Estado, ctx: Contexto): Avaliacao {
     },
     diagnostico: { dados, principal: caso.diagnostico.principal, acertou: dados.includes(caso.diagnostico.principal) },
     duracaoMin: estado.minuto,
+    dicasUsadas: estado.dicasUsadas,
+    categorias: porCategoria(itens),
+    marcos: caso.rubrica
+      .filter((i) => i.marco)
+      .map((i) => ({ rotulo: i.marco!, meta: prazo(i.condicao), minuto: quandoCumpriu(i.condicao, reg) })),
   }
+}
+
+function porCategoria(itens: ItemAvaliado[]): Avaliacao['categorias'] {
+  const mapa = new Map<ItemRubrica['categoria'], { obtidos: number; possiveis: number }>()
+  for (const i of itens) {
+    if (i.item.tipo !== 'obrigatorio' && i.item.tipo !== 'desejavel') continue
+    const c = mapa.get(i.item.categoria) ?? { obtidos: 0, possiveis: 0 }
+    c.obtidos += i.pontos
+    c.possiveis += i.item.peso
+    mapa.set(i.item.categoria, c)
+  }
+  return [...mapa].map(([categoria, v]) => ({ categoria, ...v }))
+}
+
+/** Maior prazo (ate_minuto) dentro de uma condição. */
+function prazo(c: Condicao): number | undefined {
+  if ('acao' in c) return c.ate_minuto
+  const filhos = 'todas' in c ? c.todas : 'alguma' in c ? c.alguma : [c.nao]
+  const ps = filhos.map(prazo).filter((x): x is number => x !== undefined)
+  return ps.length ? Math.max(...ps) : undefined
+}
+
+/** Primeiro minuto em que a condição ficou cumprida (ignorando prazos). */
+function quandoCumpriu(c: Condicao, reg: Registro[]): number | undefined {
+  const tempos = [...new Set(reg.map((r) => r.minuto))].sort((a, b) => a - b)
+  return tempos.find((t) => cumpre(c, reg, { ignorarPrazo: true, ateMinuto: t }))
 }
