@@ -108,11 +108,12 @@ exame_fisico:
 
 exames:
   ecg-12:
-    resultado: "Ritmo sinusal, FC 98 bpm. Supradesnivelamento do segmento ST de 3 a 4 mm de V1 a V4 e de 1 mm em DI e aVL, com infradesnivelamento recíproco em DII, DIII e aVF."
+    resultado: "Ritmo sinusal, FC 92 bpm. Supradesnivelamento do segmento ST de V1 a V4 (cerca de 2 mm em V1, 4 mm em V2, 3 mm em V3 e 1 mm em V4), com ondas T proeminentes nessas derivações. Sem imagem recíproca evidente na parede inferior."
+    tracado: ptbxl-08773
   troponina:
     resultado: "Elevada (acima do percentil 99)."
 
-estado_inicial: { fc: 98, pas: 150, pad: 90, fr: 20, spo2: 96, temp: 36.4, ritmo: sinusal, dor: 8, glasgow: 15 }
+estado_inicial: { fc: 92, pas: 150, pad: 90, fr: 20, spo2: 96, temp: 36.4, ritmo: sinusal, dor: 8, glasgow: 15 }
 
 eventos:
   - id: dor-piora
@@ -196,7 +197,7 @@ rubrica:
     categoria: diagnostico
     peso: 10
     condicao: { acao: "diagnostico:iam-csst" }
-    feedback: "Supra de ST de 3 a 4 mm de V1 a V4 (mais de 2 mm em precordiais contíguas) com imagem recíproca na parede inferior caracteriza IAM com supra de parede anterior."
+    feedback: "Supra de ST de V1 a V4, com 4 mm em V2 e 3 mm em V3 (acima de 2 mm em duas precordiais contíguas), caracteriza IAM com supra de parede anterior. A imagem recíproca reforça o diagnóstico, mas a ausência dela não o afasta."
     ref: ms-sca
 
   # --- medidas iniciais ---
@@ -339,7 +340,7 @@ caminho_ideal:
   - perguntar:AP.sangramento
   - perguntar:AP.trauma_recente
   - perguntar:AP.cirurgias
-  - { acao: "diagnostico:iam-csst", nota: "Supra de V1 a V4 com imagem recíproca inferior." }
+  - { acao: "diagnostico:iam-csst", nota: "Supra de ST de V1 a V4: IAM com supra anterior." }
   - { acao: "prescrever:tenecteplase", dose: 45, unidade: mg, via: iv, nota: "82 kg → 45 mg em bolo único." }
   - { acao: "prescrever:clopidogrel", dose: 300, unidade: mg, via: vo, nota: "Ataque de 300 mg (menos de 75 anos)." }
   - { acao: "prescrever:enoxaparina", dose: 30, unidade: mg, via: iv, nota: "Bolo IV (menos de 75 anos)…" }

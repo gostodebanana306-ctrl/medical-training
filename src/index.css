@@ -287,3 +287,12 @@ body { overflow-x: clip; }
 .tela-atendimento.larga .coluna-paciente { overflow: hidden; }
 .tela-atendimento.larga .palco { flex: none; }
 .tela-atendimento.larga .prontuario-lateral { flex: 1 1 auto; min-height: 120px; overflow-y: auto; }
+
+/* ECG em imagem (ciclo 4c) */
+.ecg { margin: 0 0 12px; display: flex; flex-direction: column; gap: 6px; }
+.ecg-papel { border-radius: 10px; overflow-x: auto; border: 1px solid #f1c7c4; background: #fff7f6; }
+.ecg-svg { display: block; width: 100%; height: auto; }
+.ecg-papel.ampliado .ecg-svg { width: 1040px; max-width: none; }
+.ecg figcaption { font-size: 12px; color: var(--suave); display: flex; flex-direction: column; align-items: flex-start; gap: 2px; line-height: 1.4; }
+.ecg figcaption a { color: inherit; }
+.ecg-carregando { display: grid; place-items: center; color: var(--suave); font-size: 14px; }

@@ -126,7 +126,9 @@ exame_fisico:
   abd.inspecao: "Abdome globoso, sem estrias violáceas."
 
 exames:
-  ecg-12: { resultado: "Ritmo sinusal, FC 78 bpm, eixo normal. Sokolow-Lyon 27 mm; R de aVL 8 mm: sem critérios de sobrecarga ventricular esquerda. Sem alterações isquêmicas." }
+  ecg-12:
+    resultado: "Ritmo sinusal, FC 79 bpm, eixo normal. Sokolow-Lyon 16 mm; Cornell 8 mm: sem critérios de sobrecarga ventricular esquerda. Sem alterações isquêmicas."
+    tracado: ptbxl-00304
   funcao-renal-eletrolitos: { resultado: "Ureia 34 · creatinina 1,0 mg/dL (TFGe CKD-EPI 89 mL/min/1,73 m²) · Na 140 · K 4,4 mEq/L" }
   urina-1: { resultado: "Densidade 1,020, pH 6,0. Sem proteínas, glicose, sangue ou leucócitos." }
   albuminuria: { resultado: "RAC 18 mg/g (normal: < 30 mg/g)" }

@@ -29,6 +29,7 @@ import { Monitor } from '../componentes/Monitor'
 import { Folha, ListaBusca } from '../componentes/Folha'
 import { Icone, type NomeIcone } from '../componentes/Icone'
 import { Prontuario } from '../componentes/Prontuario'
+import { TracadoECG } from '../componentes/TracadoECG'
 import { NOME_DESTINO, NOME_GRUPO, NOME_VIA } from './rotulos'
 import { calar, ditadoDisponivel, falar, gravarLeitura, leituraDisponivel, leituraLigada, useDitado, vozDaMensagem } from '../voz'
 
@@ -401,6 +402,10 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
 
       {typeof painel === 'object' && 'resultado' in painel && (
         <Folha titulo={conteudo.exames.find((x) => x.id === painel.resultado)?.nome ?? 'Resultado'} aoFechar={() => setPainel(undefined)}>
+          {(() => {
+            const tracado = tracadoDoResultado(estado, ctx, painel.resultado)
+            return tracado && <TracadoECG url={tracado.url} registro={tracado.registro} />
+          })()}
           <p className="laudo">{resultadoExame(estado, painel.resultado) ?? 'Ainda sem resultado.'}</p>
           <p className="dica">
             Pedido em: {momentoNoCaso(caso, estado.exames.find((e) => e.id === painel.resultado)?.pedidoEm ?? 0)}.
@@ -588,6 +593,15 @@ function Mensagem({ m, estado, ctx, abrirResultado }: { m: Estado['conversa'][nu
       <strong>{m.de}:</strong> {m.texto}
     </p>
   )
+}
+
+/** O traçado só aparece com o laudo original do caso (um evento que muda o resultado, como o ECG pós-reperfusão, fica só no texto). */
+function tracadoDoResultado(estado: Estado, ctx: Contexto, id: string): { url: string; registro: string } | undefined {
+  const doCaso = ctx.caso.exames[id]
+  const resultado = resultadoExame(estado, id)
+  if (!doCaso?.tracado || !resultado || resultado !== doCaso.resultado) return undefined
+  const url = ctx.conteudo.tracados[doCaso.tracado]
+  return url ? { url, registro: doCaso.tracado.replace(/^ptbxl-/, '') } : undefined
 }
 
 /** Unidades: primeiro as que o catálogo usa para este remédio, depois as comuns. */

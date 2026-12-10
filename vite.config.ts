@@ -21,6 +21,8 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg'],
+      // traçados de ECG (.json) também ficam disponíveis offline
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,json}'] },
       manifest: {
         name: 'Medical Training',
         short_name: 'Medical Training',

@@ -16,6 +16,18 @@ describe('conteúdo do repositório', () => {
     if (!r.ok) throw new Error('Conteúdo inválido:\n' + r.erros.join('\n'))
     expect(r.conteudo.casos.length).toBeGreaterThan(0)
   })
+  it('os traçados de ECG citados existem e têm 12 derivações a 250 Hz', async () => {
+    const r = carregarConteudo()
+    if (!r.ok) throw new Error(r.erros.join('\n'))
+    const citados = r.conteudo.casos.flatMap((c) => Object.values(c.exames).flatMap((e) => (e.tracado ? [e.tracado] : [])))
+    expect(citados).toEqual(expect.arrayContaining(['ptbxl-08773', 'ptbxl-00304']))
+    for (const id of citados) {
+      const t = (await import(`../conteudo/tracados/${id}.json`)).default
+      expect(t.hz).toBe(250)
+      expect(Object.keys(t.derivacoes)).toHaveLength(12)
+      for (const amostras of Object.values(t.derivacoes) as number[][]) expect(amostras).toHaveLength(2500)
+    }
+  })
 })
 
 /** Cria um conteúdo com uma cópia modificada do caso de exemplo. */
@@ -31,6 +43,11 @@ function erros(b: ConteudoBruto): string[] {
 }
 
 describe('o validador pega erros de autoria', () => {
+  it('traçado de ECG que não existe', () => {
+    expect(erros(comCaso((c) => (c.exames['ecg-12'] = { resultado: 'x', tracado: 'ptbxl-99999' })))).toEqual(
+      expect.arrayContaining([expect.stringMatching(/ptbxl-99999/)]),
+    )
+  })
   it('campo com nome errado', () => {
     expect(erros(comCaso((c) => (c.pacient = {})))).toEqual(expect.arrayContaining([expect.stringMatching(/pacient/)]))
   })

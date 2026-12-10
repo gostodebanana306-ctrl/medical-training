@@ -29,6 +29,8 @@ export type ConteudoBruto = {
   orientacoes: unknown
   /** caminho do arquivo → conteúdo */
   casos: Record<string, unknown>
+  /** caminho do arquivo do traçado (ECG) → URL para carregar */
+  tracados?: Record<string, string>
 }
 
 export type Conteudo = {
@@ -40,6 +42,8 @@ export type Conteudo = {
   diagnosticos: z.infer<typeof DiagnosticoSchema>[]
   orientacoes: z.infer<typeof OrientacaoSchema>[]
   casos: Caso[]
+  /** id do traçado (ex.: ptbxl-08773) → URL do arquivo */
+  tracados: Record<string, string>
 }
 
 export type ResultadoValidacao = { ok: true; conteudo: Conteudo } | { ok: false; erros: string[] }
@@ -78,6 +82,9 @@ function acoesDaCondicao(c: Condicao): string[] {
 
 export function validarConteudo(bruto: ConteudoBruto): ResultadoValidacao {
   const erros: string[] = []
+  const tracados = Object.fromEntries(
+    Object.entries(bruto.tracados ?? {}).map(([caminho, url]) => [caminho.replace(/^.*\//, '').replace(/\.json$/, ''), url]),
+  )
 
   const ontologia = analisar('ontologia', OntologiaSchema, bruto.ontologia, erros) ?? []
   const exames = analisar('catálogo de exames', z.array(ExameSchema), bruto.exames, erros) ?? []
@@ -130,6 +137,8 @@ export function validarConteudo(bruto: ConteudoBruto): ResultadoValidacao {
       const ex = exames.find((x) => x.id === id)
       if (!ex) e(`exames: o exame "${id}" não existe no catálogo`)
       else if (!ex.disponivel[caso.cenario]) e(`exames: "${id}" não está disponível no cenário ${caso.cenario}`)
+      const tracado = caso.exames[id].tracado
+      if (tracado && !tracados[tracado]) e(`exames: o traçado "${tracado}" não existe em /conteudo/tracados`)
     }
     for (const id of [caso.diagnostico.principal, ...caso.diagnostico.diferenciais])
       if (!alvos.diagnostico.has(id)) e(`diagnostico: "${id}" não existe no catálogo de diagnósticos`)
@@ -211,5 +220,5 @@ export function validarConteudo(bruto: ConteudoBruto): ResultadoValidacao {
   idsRepetidos('casos', casos.map((c) => c.id), erros)
 
   if (erros.length) return { ok: false, erros }
-  return { ok: true, conteudo: { ontologia, exames, exameFisico, medicamentos, procedimentos, diagnosticos, orientacoes, casos } }
+  return { ok: true, conteudo: { ontologia, exames, exameFisico, medicamentos, procedimentos, diagnosticos, orientacoes, casos, tracados } }
 }

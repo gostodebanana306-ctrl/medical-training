@@ -411,7 +411,17 @@ export const CasoSchema = z.strictObject({
     respostas: z.record(idIntencao, z.string().min(1)),
   }),
   exame_fisico: z.record(idManobra, z.string().min(1)).default({}),
-  exames: z.record(slug, z.strictObject({ resultado: z.string().min(1), tempo_min: z.number().int().nonnegative().optional() })).default({}),
+  exames: z
+    .record(
+      slug,
+      z.strictObject({
+        resultado: z.string().min(1),
+        tempo_min: z.number().int().nonnegative().optional(),
+        /** Traçado real mostrado com o laudo (arquivo em /conteudo/tracados, sem a extensão). */
+        tracado: slug.optional(),
+      }),
+    )
+    .default({}),
   estado_inicial: SinaisSchema,
   /** Tempo máximo de cada consulta (padrão 90 min); casos com observação longa (UPA) precisam de mais. */
   duracao_max_min: z.number().int().min(30).max(480).optional(),

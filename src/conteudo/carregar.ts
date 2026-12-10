@@ -13,7 +13,9 @@ import diagnosticos from '../../conteudo/catalogos/diagnosticos.yaml'
 import orientacoes from '../../conteudo/catalogos/orientacoes.yaml'
 
 const casos = import.meta.glob<unknown>('/conteudo/casos/**/*.yaml', { eager: true, import: 'default' })
+// traçados de ECG: só a URL entra no pacote; o arquivo é baixado quando o resultado é aberto
+const tracados = import.meta.glob<string>('/conteudo/tracados/*.json', { eager: true, query: '?url', import: 'default' })
 
 export function carregarConteudo(): ResultadoValidacao {
-  return validarConteudo({ ontologia, exames, exameFisico, medicamentos, procedimentos, diagnosticos, orientacoes, casos })
+  return validarConteudo({ ontologia, exames, exameFisico, medicamentos, procedimentos, diagnosticos, orientacoes, casos, tracados })
 }
