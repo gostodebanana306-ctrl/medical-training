@@ -142,6 +142,8 @@ export const TOMADAS_DIA: Record<Frequencia, number | undefined> = {
   'dose-unica': 1,
 }
 
+export const CLASSES_MEDICAMENTO = ['analgesia', 'antitromboticos', 'cardiovascular', 'respiratorio', 'corticoides', 'antimicrobianos', 'solucoes', 'vasoativos', 'outros'] as const
+
 export const MedicamentoSchema = z.strictObject({
   id: slug,
   nome: z.string().min(1),
@@ -149,6 +151,8 @@ export const MedicamentoSchema = z.strictObject({
   vias: z.array(z.enum(VIAS)).min(1),
   /** Como o remédio existe na unidade (ex.: "Comprimido 100 mg"); aparece na hora de prescrever. */
   apresentacoes: z.array(z.string()).default([]),
+  /** Grupo para os filtros da folha de prescrição. */
+  classe: z.enum(CLASSES_MEDICAMENTO).default('outros'),
   /** Infusão contínua (ex.: noradrenalina): prescrever de novo ajusta a dose da que já está correndo. */
   infusao: z.boolean().default(false),
   /** Unidade sugerida no formulário quando o catálogo ainda não tem faixa de dose (ex.: mL para soros). */

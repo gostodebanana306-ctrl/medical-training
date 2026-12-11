@@ -359,19 +359,22 @@ Fiz um tour pelas telas no celular (390 px) e numa tela larga (1280 px). Os prob
 - Aceite: todos os casos com o paciente animado; movimento reduzido mostra a cena parada, como hoje.
 
 **E4 — Encontrar as coisas (listas e folhas)**
-- [ ] Busca com ícone, maior e fixa no alto da folha ao rolar.
-- [ ] Filtros em fichas (chips) por grupo:
-  - exames: laboratório, imagem, ECG e outros;
-  - medicamentos: classe;
-  - diagnósticos: sistema.
-  - Os grupos vêm de um campo novo e opcional no catálogo; sem ele, cai em "Outros".
-- [ ] Escores: primeiro os que o caso usa; os outros ficam em "Outros escores", recolhidos.
-- [ ] Itens já feitos com marca visual (✓) e cor, além do texto.
+- [x] Busca com ícone, maior e fixa no alto da folha ao rolar.
+- [x] Filtros em fichas (chips) por grupo, nas listas com mais de 8 itens e 3 ou mais grupos. Escrever na busca procura em todos os grupos.
+  - Exames: pela `categoria` que já existia (laboratório, ECG e traçados, imagem, beira-leito).
+  - Medicamentos: campo novo `classe` no catálogo, que vale `outros` quando falta. As 47 drogas foram classificadas em analgesia, antitrombóticos, cardiovascular, respiratório, corticoides, antimicrobianos, soros e soluções, vasoativos e outros.
+  - Diagnósticos: capítulo da CID-10 pela letra do código. Choque, R57, fica em "Sinais, sintomas e choque", como na CID.
+  - Roteiro e exame físico: os grupos que já existiam ganharam os filtros.
+- [x] Escores: **decisão revista.** Mostrar primeiro os escores que o caso usa entregaria a resposta ("este caso quer o HEART"). Por isso a folha mostra todos os escores do cenário, como uma calculadora real, e o estadiamento da dengue num caso de dor torácica é um distrator legítimo.
+- [x] Resultado pronto destacado na lista de exames (borda e fundo verdes), e a folha com busca tem altura fixa, para não pular ao filtrar.
+- [x] Itens já feitos com marca visual (✓) e cor, além do texto.
 - Aceite: os caminhos do robô continuam funcionando; Playwright joga 1 caso por cenário.
 
 **E5 — Tela larga como painel lateral**
-- [ ] A partir de 900 px, as folhas abrem como painel na coluna da conversa: o paciente e o monitor continuam à vista.
-- [ ] Barra de ações à esquerda da conversa, em vez de embaixo.
+- [x] A partir de 900 px, as folhas abrem como painel na coluna da conversa: o paciente e o monitor continuam à vista.
+- [x] Barra de ações à esquerda da conversa, em vez de embaixo.
+- [x] O botão da folha aberta fica marcado na barra (escuro; "Decidir" em verde). Isso vale também no celular.
+- [x] As folhas de fora do atendimento ("Sair do caso?", "Como jogar") continuam como janela no meio da tela.
 - Aceite: na tela larga, o paciente nunca fica coberto.
 
 **E6 — Tela inicial**
@@ -397,3 +400,5 @@ E1 → E2 → E3 → E4 → E5 → E6 → E7, e depois o **ciclo 8 (U4 cistite)*
 | 11/12/2026 | E1 | Tokens de design e de movimento; movimento reduzido global; topo do atendimento sem cortes (idade em linha própria, "O que já fiz" como pílula com rótulo sobre a cena); folhas que sobem com alça; itens das folhas sem encolher (busca e "Reavaliar agora" inteiros); busca com lupa; resposta ao toque nos botões | ver `git log` |
 | 11/12/2026 | E2 | Conversa viva: "digitando…" antes da fala do paciente e da equipe (exceto plantão e movimento reduzido), mensagens que entram deslizando, avatares com a inicial, avisos flutuantes (resultado pronto com "Ver"; fala da equipe com folha aberta), setas ↑/↓ e realce por sentido clínico nos sinais do monitor. Partidas no navegador com as mesmas notas de antes | ver `git log` |
 | 11/12/2026 | E3 | Paciente vivo nas 3 cenas (UPA/sala vermelha, leito do V1, consultório da UBS): respiração no ritmo da FR, maior na dispneia; piscar com intervalo próprio (não pisca com Glasgow < 15 nem na careta de dor); suor que escorre; mão no peito que treme com dor ≥ 7; pele que muda aos poucos (palidez do choque) e postura que assenta ao mudar. Tudo para com movimento reduzido | ver `git log` |
+| 11/12/2026 | E4 | Busca fixa no alto da folha; filtros em fichas (exames por categoria, medicamentos pela nova `classe`, diagnósticos por capítulo da CID-10, roteiro e exame físico por grupo); marca ✓ em itens feitos e resultado pronto destacado; escores do cenário mantidos todos, para não entregar a resposta | ver `git log` (commit junto com E5) |
+| 11/12/2026 | E5 | Tela larga: folhas abrem como painel na coluna da conversa (paciente e monitor à vista), barra de ações vira trilho vertical com o botão ativo marcado; conversa com mais respiro | ver `git log` |

@@ -3,6 +3,7 @@
 # (pasta /evidencias) e passam pela revisão médica. `ref` = id da fonte na ficha.
 - id: dipirona
   nome: Dipirona
+  classe: analgesia
   sinonimos: [metamizol, novalgina]
   vias: [vo, iv, im]
   apresentacoes: ["Comprimido 500 mg", "Ampola 500 mg/mL (2 mL)"]
@@ -12,6 +13,7 @@
   disponivel: { ubs: true, upa: true, sala-vermelha: true }
 - id: paracetamol
   nome: Paracetamol
+  classe: analgesia
   sinonimos: [acetaminofeno, tylenol]
   vias: [vo]
   apresentacoes: ["Comprimido 500 mg", "Comprimido 750 mg"]
@@ -22,6 +24,7 @@
 # --- síndrome coronariana aguda (ficha: evidencias/iam-csst.md) ---
 - id: aas
   nome: Ácido acetilsalicílico (AAS)
+  classe: antitromboticos
   sinonimos: [aspirina, aas, ácido acetilsalicílico]
   vias: [vo]
   apresentacoes: ["Comprimido 100 mg"]
@@ -30,6 +33,7 @@
   disponivel: { ubs: true, upa: true, sala-vermelha: true }
 - id: clopidogrel
   nome: Clopidogrel
+  classe: antitromboticos
   sinonimos: [plavix]
   vias: [vo]
   apresentacoes: ["Comprimido 75 mg"]
@@ -41,6 +45,7 @@
   disponivel: { ubs: false, upa: true, sala-vermelha: true }
 - id: ticagrelor
   nome: Ticagrelor
+  classe: antitromboticos
   sinonimos: [brilinta]
   vias: [vo]
   apresentacoes: ["Comprimido 90 mg"]
@@ -49,6 +54,7 @@
   disponivel: { ubs: false, upa: false, sala-vermelha: true }
 - id: enoxaparina
   nome: Enoxaparina
+  classe: antitromboticos
   sinonimos: [clexane, heparina de baixo peso molecular, hbpm]
   vias: [iv, sc]
   apresentacoes: ["Seringas preenchidas de 20, 40, 60, 80 e 100 mg"]
@@ -62,12 +68,14 @@
   disponivel: { ubs: false, upa: true, sala-vermelha: true }
 - id: heparina-nao-fracionada
   nome: Heparina não fracionada
+  classe: antitromboticos
   sinonimos: [hnf, heparina]
   vias: [iv, sc]
   apresentacoes: ["Frasco 5.000 UI/mL"]
   disponivel: { ubs: false, upa: true, sala-vermelha: true }
 - id: tenecteplase
   nome: Tenecteplase (TNK)
+  classe: antitromboticos
   sinonimos: [tnk, metalyse, trombolítico, fibrinolítico]
   vias: [iv]
   apresentacoes: ["Frasco-ampola 40 mg e 50 mg (pó para solução)"]
@@ -81,18 +89,21 @@
   disponivel: { ubs: false, upa: true, sala-vermelha: true }
 - id: alteplase
   nome: Alteplase (tPA)
+  classe: antitromboticos
   sinonimos: [tpa, actilyse, rtpa]
   vias: [iv]
   apresentacoes: ["Frasco-ampola 50 mg (pó para solução)"]
   disponivel: { ubs: false, upa: false, sala-vermelha: true }
 - id: estreptoquinase
   nome: Estreptoquinase
+  classe: antitromboticos
   sinonimos: [sk, streptase]
   vias: [iv]
   apresentacoes: ["Frasco-ampola 1.500.000 UI"]
   disponivel: { ubs: false, upa: false, sala-vermelha: true }
 - id: dinitrato-isossorbida
   nome: Dinitrato de isossorbida
+  classe: cardiovascular
   sinonimos: [isordil, nitrato, nitrato sublingual]
   vias: [sl, vo]
   apresentacoes: ["Comprimido sublingual 5 mg"]
@@ -101,6 +112,7 @@
   disponivel: { ubs: true, upa: true, sala-vermelha: true }
 - id: morfina
   nome: Morfina
+  classe: analgesia
   sinonimos: [dimorf]
   vias: [iv, sc, im]
   apresentacoes: ["Ampola 10 mg/mL (1 mL)"]
@@ -112,6 +124,7 @@
 # Receita para casa: min/max por tomada; diaria_min/diaria_max = dose × tomadas por dia.
 - id: losartana
   nome: Losartana
+  classe: cardiovascular
   sinonimos: [losartana potássica, bra, cozaar]
   vias: [vo]
   apresentacoes: ["Comprimido 50 mg"]
@@ -120,6 +133,7 @@
   disponivel: { ubs: true, upa: true, sala-vermelha: true }
 - id: enalapril
   nome: Enalapril
+  classe: cardiovascular
   sinonimos: [maleato de enalapril, ieca, renitec]
   vias: [vo]
   apresentacoes: ["Comprimido 5 mg", "Comprimido 10 mg", "Comprimido 20 mg"]
@@ -128,6 +142,7 @@
   disponivel: { ubs: true, upa: true, sala-vermelha: true }
 - id: captopril
   nome: Captopril
+  classe: cardiovascular
   sinonimos: [ieca, capoten]
   vias: [vo, sl]
   apresentacoes: ["Comprimido 25 mg"]
@@ -136,6 +151,7 @@
   disponivel: { ubs: true, upa: true, sala-vermelha: true }
 - id: anlodipino
   nome: Anlodipino
+  classe: cardiovascular
   sinonimos: [anlodipina, besilato de anlodipino, bcc, norvasc]
   vias: [vo]
   apresentacoes: ["Comprimido 5 mg", "Comprimido 10 mg"]
@@ -144,6 +160,7 @@
   disponivel: { ubs: true, upa: true, sala-vermelha: true }
 - id: hidroclorotiazida
   nome: Hidroclorotiazida
+  classe: cardiovascular
   sinonimos: [hctz, tiazídico, diurético]
   vias: [vo]
   apresentacoes: ["Comprimido 12,5 mg", "Comprimido 25 mg"]
@@ -152,6 +169,7 @@
   disponivel: { ubs: true, upa: true, sala-vermelha: true }
 - id: clortalidona
   nome: Clortalidona
+  classe: cardiovascular
   sinonimos: [tiazídico, diurético]
   vias: [vo]
   apresentacoes: ["Comprimido 12,5 mg", "Comprimido 25 mg"]
@@ -160,6 +178,7 @@
   disponivel: { ubs: true, upa: true, sala-vermelha: true }
 - id: atenolol
   nome: Atenolol
+  classe: cardiovascular
   sinonimos: [betabloqueador, bb]
   vias: [vo]
   apresentacoes: ["Comprimido 25 mg", "Comprimido 50 mg", "Comprimido 100 mg"]
@@ -171,6 +190,7 @@
 # Spray: dose em "jatos"; pó ou cápsula inalante: dose em "inalacoes".
 - id: salbutamol
   nome: Salbutamol spray 100 mcg/jato
+  classe: respiratorio
   sinonimos: [aerolin, bombinha, broncodilatador, beta-2, saba, albuterol, aerosol]
   vias: [inalatoria]
   apresentacoes: ["Aerossol 100 mcg/jato, com espaçador", "Solução para nebulização 5 mg/mL"]
@@ -180,6 +200,7 @@
   disponivel: { ubs: true, upa: true, sala-vermelha: true }
 - id: ipratropio
   nome: Brometo de ipratrópio spray 20 mcg/jato
+  classe: respiratorio
   sinonimos: [atrovent, ipratrópio, anticolinérgico]
   vias: [inalatoria]
   apresentacoes: ["Aerossol 20 mcg/jato, com espaçador", "Solução para nebulização 0,25 mg/mL"]
@@ -188,6 +209,7 @@
   disponivel: { ubs: false, upa: true, sala-vermelha: true }
 - id: prednisona
   nome: Prednisona
+  classe: corticoides
   sinonimos: [meticorten, corticoide oral, corticoide]
   vias: [vo]
   apresentacoes: ["Comprimido 5 mg", "Comprimido 20 mg"]
@@ -196,6 +218,7 @@
   disponivel: { ubs: true, upa: true, sala-vermelha: true }
 - id: prednisolona
   nome: Prednisolona solução oral 3 mg/mL
+  classe: corticoides
   sinonimos: [predsim, prelone, corticoide oral]
   vias: [vo]
   apresentacoes: ["Solução oral 3 mg/mL", "Solução oral 1 mg/mL"]
@@ -204,18 +227,21 @@
   disponivel: { ubs: true, upa: true, sala-vermelha: true }
 - id: hidrocortisona
   nome: Hidrocortisona
+  classe: corticoides
   sinonimos: [solu-cortef, flebocortid, corticoide venoso]
   vias: [iv]
   apresentacoes: ["Frasco-ampola 100 mg", "Frasco-ampola 500 mg"]
   disponivel: { ubs: false, upa: true, sala-vermelha: true }
 - id: metilprednisolona
   nome: Metilprednisolona
+  classe: corticoides
   sinonimos: [solu-medrol, corticoide venoso]
   vias: [iv]
   apresentacoes: ["Frasco-ampola 125 mg"]
   disponivel: { ubs: false, upa: true, sala-vermelha: true }
 - id: budesonida-formoterol
   nome: Budesonida + formoterol 200/6 mcg
+  classe: respiratorio
   sinonimos: [alenia, symbicort, vannair, foraseq, corticoide inalatório, ci-formoterol, mart, bombinha de controle]
   vias: [inalatoria]
   apresentacoes: ["Cápsula ou pó inalante 6/200 mcg"]
@@ -224,36 +250,42 @@
   disponivel: { ubs: true, upa: true, sala-vermelha: true }
 - id: beclometasona
   nome: Beclometasona spray 250 mcg/jato
+  classe: respiratorio
   sinonimos: [clenil, beclosol, corticoide inalatório]
   vias: [inalatoria]
   apresentacoes: ["Aerossol 250 mcg/jato", "Aerossol 50 mcg/jato"]
   disponivel: { ubs: true, upa: true, sala-vermelha: true }
 - id: diazepam
   nome: Diazepam
+  classe: outros
   sinonimos: [valium, calmante, benzodiazepínico, sedativo]
   vias: [vo, iv]
   apresentacoes: ["Comprimido 5 mg", "Ampola 10 mg/2 mL"]
   disponivel: { ubs: true, upa: true, sala-vermelha: true }
 - id: aminofilina
   nome: Aminofilina
+  classe: respiratorio
   sinonimos: [teofilina, xantina]
   vias: [iv, vo]
   apresentacoes: ["Ampola 240 mg/10 mL", "Comprimido 100 mg"]
   disponivel: { ubs: false, upa: true, sala-vermelha: true }
 - id: sulfato-magnesio
   nome: Sulfato de magnésio 50%
+  classe: respiratorio
   sinonimos: [magnésio, mgso4]
   vias: [iv]
   apresentacoes: ["Ampola 50% (10 mL)"]
   disponivel: { ubs: false, upa: true, sala-vermelha: true }
 - id: amoxicilina
   nome: Amoxicilina
+  classe: antimicrobianos
   sinonimos: [antibiótico, amoxil]
   vias: [vo]
   apresentacoes: ["Cápsula 500 mg"]
   disponivel: { ubs: true, upa: true, sala-vermelha: true }
 - id: azitromicina
   nome: Azitromicina
+  classe: antimicrobianos
   sinonimos: [antibiótico, zitromax]
   vias: [vo]
   apresentacoes: ["Comprimido 500 mg"]
@@ -262,6 +294,7 @@
 # --- dengue (ficha: evidencias/dengue.md) ---
 - id: soro-fisiologico
   nome: Soro fisiológico 0,9%
+  classe: solucoes
   sinonimos: [sf, sf 0,9%, cloreto de sódio 0,9%, soro, solução salina, hidratação venosa, expansão volêmica]
   vias: [iv]
   apresentacoes: ["Bolsa 500 mL", "Bolsa 1.000 mL"]
@@ -272,24 +305,28 @@
   disponivel: { ubs: true, upa: true, sala-vermelha: true }
 - id: ibuprofeno
   nome: Ibuprofeno
+  classe: analgesia
   sinonimos: [advil, alivium, anti-inflamatório, aine]
   vias: [vo]
   apresentacoes: ["Comprimido 400 mg", "Comprimido 600 mg"]
   disponivel: { ubs: true, upa: true, sala-vermelha: true }
 - id: diclofenaco
   nome: Diclofenaco
+  classe: analgesia
   sinonimos: [voltaren, cataflam, anti-inflamatório, aine]
   vias: [vo, im]
   apresentacoes: ["Comprimido 50 mg", "Ampola 75 mg/3 mL"]
   disponivel: { ubs: true, upa: true, sala-vermelha: true }
 - id: ondansetrona
   nome: Ondansetrona
+  classe: outros
   sinonimos: [vonau, zofran, antiemético, remédio para enjoo]
   vias: [vo, iv]
   apresentacoes: ["Comprimido 4 mg e 8 mg", "Ampola 2 mg/mL (4 mL)"]
   disponivel: { ubs: true, upa: true, sala-vermelha: true }
 - id: noradrenalina
   nome: Noradrenalina (infusão contínua)
+  classe: vasoativos
   sinonimos: [norepinefrina, nora, noradrenalina, vasopressor, droga vasoativa, dva]
   vias: [iv]
   apresentacoes: ["Ampola 4 mg/4 mL, diluída em bomba de infusão (dose em mcg/kg/min)"]
@@ -298,6 +335,7 @@
   disponivel: { ubs: false, upa: true, sala-vermelha: true }
 - id: vasopressina
   nome: Vasopressina (infusão contínua)
+  classe: vasoativos
   sinonimos: [vasopressina, pitressin]
   vias: [iv]
   apresentacoes: ["Ampola 20 U/mL, em bomba de infusão"]
@@ -306,6 +344,7 @@
   disponivel: { ubs: false, upa: false, sala-vermelha: true }
 - id: dopamina
   nome: Dopamina (infusão contínua)
+  classe: vasoativos
   sinonimos: [dopamina, revivan]
   vias: [iv]
   apresentacoes: ["Ampola 50 mg/10 mL, em bomba de infusão"]
@@ -314,6 +353,7 @@
   disponivel: { ubs: false, upa: true, sala-vermelha: true }
 - id: dobutamina
   nome: Dobutamina (infusão contínua)
+  classe: vasoativos
   sinonimos: [dobutamina, dobutrex, inotrópico]
   vias: [iv]
   apresentacoes: ["Ampola 250 mg/20 mL, em bomba de infusão"]
@@ -322,6 +362,7 @@
   disponivel: { ubs: false, upa: true, sala-vermelha: true }
 - id: ringer-lactato
   nome: Ringer lactato
+  classe: solucoes
   sinonimos: [ringer, rl, solução de ringer, cristaloide balanceado, hidratação venosa, expansão volêmica]
   vias: [iv]
   apresentacoes: ["Bolsa 500 mL", "Bolsa 1.000 mL"]
@@ -329,6 +370,7 @@
   disponivel: { ubs: true, upa: true, sala-vermelha: true }
 - id: ceftriaxona
   nome: Ceftriaxona
+  classe: antimicrobianos
   sinonimos: [ceftriaxone, rocefin, cefalosporina de terceira geração, antibiótico]
   vias: [iv, im]
   apresentacoes: ["Frasco-ampola 1 g"]
@@ -336,6 +378,7 @@
   disponivel: { ubs: false, upa: true, sala-vermelha: true }
 - id: cefepima
   nome: Cefepima
+  classe: antimicrobianos
   sinonimos: [cefepime, maxcef, cefalosporina de quarta geração, antibiótico]
   vias: [iv]
   apresentacoes: ["Frasco-ampola 1 g", "Frasco-ampola 2 g"]
@@ -343,6 +386,7 @@
   disponivel: { ubs: false, upa: true, sala-vermelha: true }
 - id: piperacilina-tazobactam
   nome: Piperacilina + tazobactam
+  classe: antimicrobianos
   sinonimos: [pip-tazo, tazocin, piperacilina, antibiótico]
   vias: [iv]
   apresentacoes: ["Frasco-ampola 4 g + 0,5 g"]
@@ -350,6 +394,7 @@
   disponivel: { ubs: false, upa: true, sala-vermelha: true }
 - id: meropenem
   nome: Meropenem
+  classe: antimicrobianos
   sinonimos: [meronem, carbapenêmico, antibiótico]
   vias: [iv]
   apresentacoes: ["Frasco-ampola 500 mg", "Frasco-ampola 1 g"]
@@ -357,6 +402,7 @@
   disponivel: { ubs: false, upa: true, sala-vermelha: true }
 - id: vancomicina
   nome: Vancomicina
+  classe: antimicrobianos
   sinonimos: [vanco, vancocina, cobertura de mrsa, antibiótico]
   vias: [iv]
   apresentacoes: ["Frasco-ampola 500 mg"]
@@ -364,6 +410,7 @@
   disponivel: { ubs: false, upa: true, sala-vermelha: true }
 - id: bicarbonato-sodio
   nome: Bicarbonato de sódio 8,4%
+  classe: solucoes
   sinonimos: [bicarbonato, bic]
   vias: [iv]
   apresentacoes: ["Ampola 10 mL", "Frasco 250 mL"]

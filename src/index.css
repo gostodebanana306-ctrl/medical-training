@@ -465,3 +465,43 @@ body { overflow-x: clip; }
 @keyframes tremer { from { rotate: -1.5deg; } to { rotate: 1.5deg; } }
 .cena stop { transition: stop-color 1.2s ease; }
 @media (prefers-reduced-motion: reduce) { .vivo-respira, .vivo-torso, .vivo-olhos, .vivo-suor, .vivo-dor { animation: none !important; } .cena stop { transition: none; } }
+
+/* ---------------------------------------------- E4: encontrar as coisas */
+.busca-fixa { position: sticky; top: 0; z-index: 2; background: var(--fundo); margin: 0 -16px; padding: 4px 16px 8px; display: flex; flex-direction: column; gap: 8px; }
+.busca-fixa .busca { width: 100%; }
+.filtros { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px 2px; scroll-padding: 16px; }
+.filtros::-webkit-scrollbar { display: none; }
+.filtro { flex: none; min-height: 34px; border-radius: var(--raio-pilula); border: 1.5px solid var(--borda); background: #fff; font-size: 13px; font-weight: 800; padding: 4px 12px; cursor: pointer; color: var(--suave); white-space: nowrap; transition: background-color var(--medio) ease, color var(--medio) ease, border-color var(--medio) ease; }
+.filtro[aria-pressed='true'] { background: var(--primaria); border-color: var(--primaria); color: #fff; }
+.item-nome { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.item-nome svg { flex: none; color: var(--primaria); }
+.item-acao.feito { background: #f3f9f7; border-color: #bfe0d6; }
+.item-acao.feito small { color: var(--primaria); font-weight: 800; }
+.item-acao.destaque { border-color: var(--primaria); background: var(--primaria-clara); box-shadow: 0 0 0 3px rgba(14, 124, 107, .12); }
+.item-acao.destaque small { color: var(--primaria); font-weight: 800; }
+.lista-acoes li { animation: entrar var(--medio) var(--suave-saida) both; }
+.lista-acoes li:nth-child(n+12) { animation: none; }
+/* folhas com busca têm altura fixa: filtrar não faz a folha encolher e pular */
+.folha:has(.busca-fixa) { height: 82dvh; }
+@media (min-width: 900px) { .folha:has(.busca-fixa) { height: 86dvh; } }
+
+/* ---------------------------------------------- E5: tela larga como painel lateral */
+.dialogo-principal { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
+.botao-acao.ativo { background: var(--tinta); color: #fff; }
+.botao-acao.destaque.ativo { background: var(--primaria); }
+@media (min-width: 900px) {
+  .tela-atendimento.larga .coluna-dialogo { flex-direction: row; }
+  .tela-atendimento.larga .barra-acoes { order: -1; display: flex; flex-direction: column; gap: 6px; width: 96px; flex: none; padding: 10px 8px; border-top: none; border-right: 1px solid var(--borda); background: #fbfdfc; }
+  .tela-atendimento.larga .botao-acao { min-height: 68px; font-size: 12px; }
+  .tela-atendimento.larga .botao-acao.destaque { margin-top: auto; }
+  .ancora-folha:empty { display: none; }
+  .ancora-folha { position: absolute; inset: 0; z-index: 10; }
+  .folha-fundo.lateral { position: absolute; inset: 0; background: rgba(16, 35, 31, .06); align-items: stretch; justify-content: stretch; animation: none; }
+  .folha-fundo.lateral .folha { max-width: none; max-height: none; height: 100%; border-radius: 0; box-shadow: none; animation: deslizar var(--medio) var(--suave-saida) both; }
+  .folha-fundo.lateral .folha:has(.busca-fixa) { height: 100%; }
+  .folha-fundo.lateral .folha-cabeca { padding-top: 16px; }
+  @keyframes deslizar { from { transform: translateX(24px); opacity: 0; } }
+  /* a conversa usa melhor a largura: balões mais largos e respiro maior */
+  .tela-atendimento.larga .conversa { padding: 18px 24px; gap: 10px; }
+  .tela-atendimento.larga .compositor { padding: 10px 16px; }
+}

@@ -34,8 +34,9 @@ import { Prontuario } from '../componentes/Prontuario'
 import { TracadoECG } from '../componentes/TracadoECG'
 import { Avisos } from '../componentes/Avisos'
 import { useAvisos } from '../componentes/useAvisos'
+import { AncoraFolha } from '../componentes/ancoraFolha'
 import { useRevelacao } from './useRevelacao'
-import { NOME_DESTINO, NOME_GRUPO, NOME_VIA } from './rotulos'
+import { NOME_CATEGORIA_EXAME, NOME_CLASSE_MEDICAMENTO, NOME_DESTINO, NOME_GRUPO, NOME_VIA, capituloCid, ordenarPorGrupo } from './rotulos'
 import { calar, ditadoDisponivel, falar, gravarLeitura, leituraDisponivel, leituraLigada, useDitado, vozDaMensagem } from '../voz'
 
 type Painel =
@@ -82,6 +83,7 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
   const indice = useMemo(() => criarIndice(conteudo.ontologia), [conteudo.ontologia])
   const fimConversa = useRef<HTMLDivElement>(null)
   const larga = useTelaLarga()
+  const [ancora, setAncora] = useState<HTMLDivElement | null>(null)
   const monit = monitorizado(estado)
   const nivel = estado.nivel
   const velocidade = VELOCIDADE_RELOGIO[nivel]
@@ -183,8 +185,12 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
   const abrirResultado = (id: string) => setPainel({ resultado: id })
   const examesProntosNaoVistos = estado.exames.some((e) => e.prontoEm <= estado.minuto + 1e-9)
   const dicasRestantes = MAX_DICAS - estado.dicasUsadas
+  // botão da barra que corresponde à folha aberta (resultado e escore pertencem a Exames)
+  const grupoPainel =
+    typeof painel === 'object' ? ('prescrever' in painel ? 'prescrever' : 'exames') : painel
 
   return (
+    <AncoraFolha.Provider value={larga ? ancora : null}>
     <div className={`tela-atendimento${larga ? ' larga' : ''}`}>
       <CabecalhoCaso caso={caso} minuto={estado.minuto - inicio} etapa={caso.consultas ? consultaAtual.rotulo : undefined} aoVoltar={aoVoltar}>
         {nivel === 'academico' && (
@@ -262,6 +268,8 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
       </div>
 
       <div className="coluna-dialogo">
+        <div className="dialogo-principal">
+        {larga && <div className="ancora-folha" ref={setAncora} />}
         {pausado && <p className="faixa-pausa">Relógio pausado</p>}
         <div className="conversa" aria-live="polite">
           {mostradas.map((m, i) => (
@@ -360,18 +368,19 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
             <Icone nome="enviar" />
           </button>
         </form>
+        </div>
 
         <nav className="barra-acoes" aria-label="Ações">
-          <BotaoAcao icone="estetoscopio" rotulo="Examinar" onClick={() => setPainel('examinar')} />
-          <BotaoAcao icone="exames" rotulo="Exames" onClick={() => setPainel('exames')} aviso={examesProntosNaoVistos} />
-          <BotaoAcao icone="prescrever" rotulo={receita ? 'Receita' : 'Prescrever'} onClick={() => setPainel('prescrever')} />
+          <BotaoAcao icone="estetoscopio" rotulo="Examinar" onClick={() => setPainel('examinar')} ativo={grupoPainel === 'examinar'} />
+          <BotaoAcao icone="exames" rotulo="Exames" onClick={() => setPainel('exames')} aviso={examesProntosNaoVistos} ativo={grupoPainel === 'exames'} />
+          <BotaoAcao icone="prescrever" rotulo={receita ? 'Receita' : 'Prescrever'} onClick={() => setPainel('prescrever')} ativo={grupoPainel === 'prescrever'} />
           {ubs ? (
-            <BotaoAcao icone="orientar" rotulo="Orientar" onClick={() => setPainel('orientar')} />
+            <BotaoAcao icone="orientar" rotulo="Orientar" onClick={() => setPainel('orientar')} ativo={grupoPainel === 'orientar'} />
           ) : (
-            <BotaoAcao icone="procedimento" rotulo="Procedim." onClick={() => setPainel('procedimentos')} />
+            <BotaoAcao icone="procedimento" rotulo="Procedim." onClick={() => setPainel('procedimentos')} ativo={grupoPainel === 'procedimentos'} />
           )}
-          <BotaoAcao icone="relogio" rotulo="Aguardar" onClick={() => setPainel('aguardar')} />
-          <BotaoAcao icone="decidir" rotulo="Decidir" onClick={() => setPainel('decidir')} destaque />
+          <BotaoAcao icone="relogio" rotulo="Aguardar" onClick={() => setPainel('aguardar')} ativo={grupoPainel === 'aguardar'} />
+          <BotaoAcao icone="decidir" rotulo="Decidir" onClick={() => setPainel('decidir')} destaque ativo={grupoPainel === 'decidir'} />
         </nav>
       </div>
 
@@ -391,7 +400,7 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
               nome: i.rotulo,
               sinonimos: i.exemplos,
               grupo: NOME_GRUPO[i.id.split('.')[0]] ?? i.id.split('.')[0],
-              detalhe: estado.registros.some((r) => r.acao === `perguntar:${i.id}`) ? 'já perguntado' : undefined,
+              ...(estado.registros.some((r) => r.acao === `perguntar:${i.id}`) ? { detalhe: 'já perguntado', feito: true } : {}),
             }))}
             aoEscolher={(id) => fazer(`perguntar:${id}`)}
           />
@@ -415,7 +424,7 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
               id: m.id,
               nome: m.nome,
               grupo: m.sistema,
-              detalhe: estado.registros.some((r) => r.acao === `examinar:${m.id}` && r.minuto >= inicio - 1e-9) ? 'já examinado' : undefined,
+              ...(estado.registros.some((r) => r.acao === `examinar:${m.id}` && r.minuto >= inicio - 1e-9) ? { detalhe: 'já examinado', feito: true } : {}),
             }))}
             aoEscolher={(id) => fazer(`examinar:${id}`)}
           />
@@ -440,7 +449,8 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
           )}
           <ListaBusca
             placeholder="Buscar exame"
-            itens={conteudo.exames
+            itens={ordenarPorGrupo(
+              conteudo.exames
               .filter((x) => x.disponivel[caso.cenario])
               .map((x) => {
                 const pedido = estado.exames.find((p) => p.id === x.id)
@@ -449,13 +459,18 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
                   id: x.id,
                   nome: x.nome,
                   sinonimos: x.sinonimos,
+                  grupo: NOME_CATEGORIA_EXAME[x.categoria],
+                  feito: !!pedido,
+                  destaque: !!pronto,
                   detalhe: pronto
                     ? 'resultado pronto · ver'
                     : pedido
                       ? quandoSai(pedido.prontoEm - estado.minuto, ultimaConsulta(estado, ctx))
                       : `leva ${tempoLegivel(caso.exames[x.id]?.tempo_min ?? x.tempo_min[caso.cenario], !ultimaConsulta(estado, ctx))}`,
                 }
-              })}
+              }),
+              Object.values(NOME_CATEGORIA_EXAME),
+            )}
             aoEscolher={(id) => {
               const pedido = estado.exames.find((p) => p.id === id)
               if (pedido && pedido.prontoEm <= estado.minuto + 1e-9) setPainel({ resultado: id })
@@ -516,9 +531,18 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
               </p>
               <ListaBusca
                 placeholder="Buscar medicamento"
-                itens={conteudo.medicamentos
-                  .filter((m) => receita || abaPrescrever === 'receita' || m.disponivel[caso.cenario])
-                  .map((m) => ({ id: m.id, nome: m.nome, sinonimos: m.sinonimos, detalhe: m.apresentacoes[0] ?? m.vias.map(siglaVia).join(' · ') }))}
+                itens={ordenarPorGrupo(
+                  conteudo.medicamentos
+                    .filter((m) => receita || abaPrescrever === 'receita' || m.disponivel[caso.cenario])
+                    .map((m) => ({
+                      id: m.id,
+                      nome: m.nome,
+                      sinonimos: m.sinonimos,
+                      grupo: NOME_CLASSE_MEDICAMENTO[m.classe],
+                      detalhe: m.apresentacoes[0] ?? m.vias.map(siglaVia).join(' · '),
+                    })),
+                  Object.values(NOME_CLASSE_MEDICAMENTO),
+                )}
                 aoEscolher={(id) => setPainel({ prescrever: id, receita: receita || abaPrescrever === 'receita' })}
               />
             </>
@@ -584,6 +608,7 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
 
       {painel === 'decidir' && <FolhaDecidir ctx={ctx} estado={estado} aoFechar={() => setPainel(undefined)} fazer={fazer} />}
     </div>
+    </AncoraFolha.Provider>
   )
 }
 
@@ -598,18 +623,19 @@ function ListaProcedimentos({ estado, ctx, aoEscolher }: { estado: Estado; ctx: 
           const acao = `procedimento:${p.id}`
           const feito = estado.registros.some((r) => r.acao === acao)
           const andamento = estado.ordens.some((o) => o.acao === acao)
-          return { id: p.id, nome: p.nome, desabilitado: feito || andamento, detalhe: feito ? 'feito' : andamento ? 'em andamento' : undefined }
+          return { id: p.id, nome: p.nome, desabilitado: feito || andamento, feito, detalhe: feito ? 'feito' : andamento ? 'em andamento' : undefined }
         })}
       aoEscolher={aoEscolher}
     />
   )
 }
 
-function BotaoAcao(props: { icone: NomeIcone; rotulo: string; onClick: () => void; aviso?: boolean; destaque?: boolean }) {
+function BotaoAcao(props: { icone: NomeIcone; rotulo: string; onClick: () => void; aviso?: boolean; destaque?: boolean; ativo?: boolean }) {
   return (
     <button
       type="button"
-      className={`botao-acao${props.destaque ? ' destaque' : ''}`}
+      className={`botao-acao${props.destaque ? ' destaque' : ''}${props.ativo ? ' ativo' : ''}`}
+      aria-current={props.ativo ? 'true' : undefined}
       onClick={props.onClick}
       aria-label={props.aviso ? `${props.rotulo} (há resultado novo)` : undefined}
     >
@@ -631,7 +657,7 @@ function ListaOrientacoes(props: { estado: Estado; ctx: Contexto; inicio: number
         placeholder="Buscar orientação"
         itens={ctx.conteudo.orientacoes.map((o) => {
           const dada = estado.registros.some((r) => r.acao === `orientar:${o.id}` && r.minuto >= inicio - 1e-9)
-          return { id: o.id, nome: o.nome, sinonimos: o.sinonimos, desabilitado: dada, detalhe: dada ? 'orientado' : undefined }
+          return { id: o.id, nome: o.nome, sinonimos: o.sinonimos, desabilitado: dada, feito: dada, detalhe: dada ? 'orientado' : undefined }
         })}
         aoEscolher={props.aoEscolher}
       />
@@ -907,7 +933,17 @@ function FolhaDecidir({ ctx, estado, aoFechar, fazer }: { ctx: Contexto; estado:
           {hipoteses.length > 0 && <p className="dica">Registrada: {hipoteses.map(nomeDx).join(', ')}</p>}
           <ListaBusca
             placeholder="Buscar diagnóstico (nome, sigla ou CID)"
-            itens={ctx.conteudo.diagnosticos.map((d) => ({ id: d.id, nome: d.nome, sinonimos: [...d.sinonimos, d.cid10 ?? ''], detalhe: d.cid10 }))}
+            itens={ordenarPorGrupo(
+              ctx.conteudo.diagnosticos.map((d) => ({
+                id: d.id,
+                nome: d.nome,
+                sinonimos: [...d.sinonimos, d.cid10 ?? ''],
+                detalhe: d.cid10,
+                grupo: capituloCid(d.cid10),
+                feito: hipoteses.includes(d.id),
+              })),
+              ['Circulatório', 'Respiratório', 'Infecciosas', 'Sinais, sintomas e choque', 'Endócrinas e metabólicas', 'Geniturinário', 'Digestivo', 'Saúde mental', 'Lesões e intoxicações', 'Outros'],
+            )}
             aoEscolher={(id) => {
               fazer(`diagnostico:${id}`)
             }}
