@@ -1,5 +1,6 @@
 import { PENALIDADE_DOSE, type Avaliacao, type ItemAvaliado } from '../motor/avaliar'
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { movimentoReduzido } from './useRevelacao'
 import { descreverReceita, formatarMinuto, momentoNoCaso, nomeDoAlvo, type Contexto, type Estado } from '../motor/simulacao'
 import { detalheDoPasso, jogar } from '../motor/robo'
 import { NOME_CATEGORIA, NOME_NIVEL } from './rotulos'
@@ -31,15 +32,83 @@ function mensagemGeral(a: Avaliacao): string {
   return 'Este caso ficou difícil. Leia com calma os pontos abaixo e tente de novo: é assim que se aprende.'
 }
 
-export function Debriefing({ ctx, estado, avaliacao: a, aoRepetir, aoSair }: { ctx: Contexto; estado: Estado; avaliacao: Avaliacao; aoRepetir: () => void; aoSair: () => void }) {
+/** Conta de 0 até o valor (nota que "sobe"); com movimento reduzido, mostra direto. */
+function useContagem(alvo: number, ms = 900): number {
+  const [valor, setValor] = useState(() => (movimentoReduzido() ? alvo : 0))
+  useEffect(() => {
+    if (movimentoReduzido()) return
+    let quadro = 0
+    const inicio = performance.now()
+    const passo = (agora: number) => {
+      const t = Math.min(1, (agora - inicio) / ms)
+      setValor(Math.round(alvo * (1 - Math.pow(1 - t, 3))))
+      if (t < 1) quadro = requestAnimationFrame(passo)
+    }
+    quadro = requestAnimationFrame(passo)
+    return () => cancelAnimationFrame(quadro)
+  }, [alvo, ms])
+  return valor
+}
+
+/** Seção que abre e fecha, com a contagem de itens no título. */
+function Secao({ titulo, aberta, contagem, className, children }: { titulo: string; aberta?: boolean; contagem?: number; className?: string; children: ReactNode }) {
+  return (
+    <details className={`bloco secao${className ? ` ${className}` : ''}`} open={aberta}>
+      <summary>
+        <h2>{titulo}</h2>
+        {contagem !== undefined && <span className="secao-contagem">{contagem}</span>}
+      </summary>
+      <div className="secao-corpo">{children}</div>
+    </details>
+  )
+}
+
+function NotaAnimada({ nota, cor }: { nota: number; cor: string }) {
+  const valor = useContagem(nota)
+  const raio = 34
+  const volta = 2 * Math.PI * raio
+  return (
+    <div className="nota-anel" role="img" aria-label={`Nota ${nota} de 100`}>
+      <svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true">
+        <circle cx="44" cy="44" r={raio} fill="none" stroke="#e9efed" strokeWidth="8" />
+        <circle cx="44" cy="44" r={raio} fill="none" stroke={cor} strokeWidth="8" strokeLinecap="round" strokeDasharray={volta} strokeDashoffset={volta * (1 - valor / 100)} transform="rotate(-90 44 44)" />
+      </svg>
+      <span className="nota" style={{ color: cor }} aria-hidden="true">
+        {valor}
+      </span>
+    </div>
+  )
+}
+
+export function Debriefing({
+  ctx,
+  estado,
+  avaliacao: a,
+  aoRepetir,
+  aoSair,
+  proximo,
+}: {
+  ctx: Contexto
+  estado: Estado
+  avaliacao: Avaliacao
+  aoRepetir: () => void
+  aoSair: () => void
+  proximo?: { titulo: string; ir: () => void }
+}) {
   const { caso, conteudo } = ctx
   const grupo = (f: (i: ItemAvaliado) => boolean) => a.itens.filter(f)
   const bem = grupo((i) => i.status === 'cumprido')
   const tarde = grupo((i) => i.status === 'atrasado')
-  const faltou = grupo((i) => i.status === 'nao-cumprido').sort((x, y) => (x.item.tipo === 'obrigatorio' ? -1 : 1) - (y.item.tipo === 'obrigatorio' ? -1 : 1))
+  // obrigatórios primeiro; dentro de cada tipo, o que valia mais
+  const faltou = grupo((i) => i.status === 'nao-cumprido').sort(
+    (x, y) => (x.item.tipo === 'obrigatorio' ? -1 : 1) - (y.item.tipo === 'obrigatorio' ? -1 : 1) || y.item.peso - x.item.peso,
+  )
   const evitar = grupo((i) => i.status === 'cometido')
   const nomeDx = (id: string) => conteudo.diagnosticos.find((d) => d.id === id)?.nome ?? id
   const cor = a.errosCriticos.length ? '#B42318' : a.nota >= 70 ? '#0E7C6B' : '#B45309'
+  // resumo: os 3 acertos que mais valeram e os 3 pontos que mais pesaram
+  const acertos = [...bem].sort((x, y) => y.pontos - x.pontos).slice(0, 3)
+  const melhorar = [...a.errosCriticos, ...faltou, ...tarde, ...evitar.filter((i) => i.item.tipo !== 'erro-critico')].slice(0, 3)
   const caminho = useMemo(() => {
     if (!caso.caminho_ideal) return undefined
     try {
@@ -76,17 +145,41 @@ export function Debriefing({ ctx, estado, avaliacao: a, aoRepetir, aoSair }: { c
       </header>
 
       <section className="nota-cartao" style={{ borderColor: cor }}>
-        <div className="nota" style={{ color: cor }}>
-          {a.nota}
-          <small>/100</small>
+        <div className="nota-linha">
+          <NotaAnimada nota={a.nota} cor={cor} />
+          <p>{mensagemGeral(a)}</p>
         </div>
-        <p>{mensagemGeral(a)}</p>
         <p className="dica">
           Nível {NOME_NIVEL[estado.nivel].nome.toLowerCase()} · tempo de atendimento {formatarMinuto(a.duracaoMin)} ·{' '}
           {estado.motivoFim === 'tempo' ? 'o tempo acabou' : 'encerrado por você'}
           {a.dicasUsadas > 0 && ` · ${a.dicasUsadas} dica(s) usada(s)`}
         </p>
       </section>
+
+      {(acertos.length > 0 || melhorar.length > 0) && (
+        <section className="resumo-debrief" aria-label="Resumo">
+          {acertos.length > 0 && (
+            <div className="resumo-coluna bom">
+              <h2>Acertou</h2>
+              <ul>
+                {acertos.map((i) => (
+                  <li key={i.item.id}>{i.item.feedback}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {melhorar.length > 0 && (
+            <div className="resumo-coluna melhorar">
+              <h2>Para melhorar</h2>
+              <ul>
+                {melhorar.map((i) => (
+                  <li key={i.item.id}>{i.item.feedback}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
+      )}
 
       {caso.pontos_chave && (
         <section className="bloco levar">
@@ -146,8 +239,7 @@ export function Debriefing({ ctx, estado, avaliacao: a, aoRepetir, aoSair }: { c
       </section>
 
       {a.falas.length > 0 && (
-        <section className="bloco">
-          <h2>Comunicação</h2>
+        <Secao titulo="Comunicação" aberta={a.falas.some((f) => f.escolhida?.nota !== 1)} contagem={a.falas.length}>
           <ul className="falas-debrief">
             {a.falas.map((f) => {
               const otima = f.escolhida?.nota === 1
@@ -176,7 +268,7 @@ export function Debriefing({ ctx, estado, avaliacao: a, aoRepetir, aoSair }: { c
               )
             })}
           </ul>
-        </section>
+        </Secao>
       )}
 
       {a.errosCriticos.length > 0 && (
@@ -186,8 +278,7 @@ export function Debriefing({ ctx, estado, avaliacao: a, aoRepetir, aoSair }: { c
         </section>
       )}
 
-      <section className="bloco">
-        <h2>Impressão inicial</h2>
+      <Secao titulo="Impressão inicial" aberta={a.impressao.escolhida !== a.impressao.esperada}>
         <p>
           Você marcou <strong>{a.impressao.escolhida ? NOME_IMPRESSAO[a.impressao.escolhida] : '—'}</strong>; a esperada era{' '}
           <strong>{NOME_IMPRESSAO[a.impressao.esperada]}</strong>.
@@ -195,16 +286,15 @@ export function Debriefing({ ctx, estado, avaliacao: a, aoRepetir, aoSair }: { c
         {a.impressao.achadosNotados.length > 0 && <p>✔ Notou: {a.impressao.achadosNotados.join(', ')}.</p>}
         {a.impressao.achadosPerdidos.length > 0 && <p>✘ Passou despercebido: {a.impressao.achadosPerdidos.join(', ')}.</p>}
         {a.impressao.distratoresMarcados.length > 0 && <p>⚠ Marcou, mas não estava presente: {a.impressao.distratoresMarcados.join(', ')}.</p>}
-      </section>
+      </Secao>
 
-      <section className="bloco">
-        <h2>Diagnóstico</h2>
+      <Secao titulo="Diagnóstico" aberta={!a.diagnostico.acertou}>
         <p>
           {a.diagnostico.dados.length ? `Sua hipótese: ${a.diagnostico.dados.map(nomeDx).join(', ')}. ` : 'Você não registrou hipótese diagnóstica. '}
           {a.diagnostico.acertou ? '✔ Correto.' : `O diagnóstico era ${nomeDx(a.diagnostico.principal)}.`}
         </p>
         {caso.diagnostico.diferenciais.length > 0 && <p className="dica">Diferenciais a considerar: {caso.diagnostico.diferenciais.map(nomeDx).join(', ')}.</p>}
-      </section>
+      </Secao>
 
       {a.escores.map(({ id, conferencia }) => {
         const escore = ctx.conteudo.escores.find((x) => x.id === id)
@@ -212,8 +302,7 @@ export function Debriefing({ ctx, estado, avaliacao: a, aoRepetir, aoSair }: { c
         const rotuloOpcao = (itemId: string, pontos: number) =>
           escore.itens.find((i) => i.id === itemId)?.opcoes.find((o) => o.pontos === pontos)?.rotulo ?? String(pontos)
         return (
-          <section className="bloco" key={id}>
-            <h2>{escore.nome}</h2>
+          <Secao key={id} titulo={escore.nome} aberta={!conferencia?.certo}>
             {!conferencia ? (
               <p>Você não calculou o {escore.nome}.</p>
             ) : (
@@ -248,25 +337,22 @@ export function Debriefing({ ctx, estado, avaliacao: a, aoRepetir, aoSair }: { c
                 </ul>
               </>
             )}
-          </section>
+          </Secao>
         )
       })}
 
       {faltou.length > 0 && (
-        <section className="bloco">
-          <h2>O que faltou</h2>
+        <Secao titulo="O que faltou" aberta contagem={faltou.length}>
           <ul>{faltou.map((i) => <Item key={i.item.id} i={i} />)}</ul>
-        </section>
+        </Secao>
       )}
       {tarde.length > 0 && (
-        <section className="bloco">
-          <h2>{caso.consultas ? 'Feito, mas fora da hora certa (vale metade)' : 'Feito, mas fora do tempo (vale metade)'}</h2>
+        <Secao titulo={caso.consultas ? 'Feito, mas fora da hora certa (vale metade)' : 'Feito, mas fora do tempo (vale metade)'} aberta contagem={tarde.length}>
           <ul>{tarde.map((i) => <Item key={i.item.id} i={i} />)}</ul>
-        </section>
+        </Secao>
       )}
       {(evitar.filter((i) => i.item.tipo !== 'erro-critico').length > 0 || a.doses.length > 0) && (
-        <section className="bloco">
-          <h2>Cuidado</h2>
+        <Secao titulo="Cuidado" aberta contagem={evitar.filter((i) => i.item.tipo !== 'erro-critico').length + a.doses.length}>
           <ul>
             {evitar
               .filter((i) => i.item.tipo !== 'erro-critico')
@@ -285,13 +371,12 @@ export function Debriefing({ ctx, estado, avaliacao: a, aoRepetir, aoSair }: { c
               </li>
             ))}
           </ul>
-        </section>
+        </Secao>
       )}
       {bem.length > 0 && (
-        <section className="bloco">
-          <h2>O que você fez bem</h2>
+        <Secao titulo="O que você fez bem" contagem={bem.length}>
           <ul>{bem.map((i) => <Item key={i.item.id} i={i} />)}</ul>
-        </section>
+        </Secao>
       )}
 
       {caminho && (
@@ -331,13 +416,18 @@ export function Debriefing({ ctx, estado, avaliacao: a, aoRepetir, aoSair }: { c
         </p>
       </section>
 
-      <div className="linha rodape-debrief">
+      <div className="rodape-debrief">
         <button type="button" className="botao-secundario" onClick={aoSair}>
           Outros casos
         </button>
-        <button type="button" className="botao-principal" onClick={aoRepetir}>
-          Jogar de novo
+        <button type="button" className="botao-secundario" onClick={aoRepetir}>
+          Repetir
         </button>
+        {proximo && (
+          <button type="button" className="botao-principal" onClick={proximo.ir} title={proximo.titulo}>
+            Próximo caso
+          </button>
+        )}
       </div>
     </div>
   )

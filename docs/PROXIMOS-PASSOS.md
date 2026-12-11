@@ -389,13 +389,17 @@ Fiz um tour pelas telas no celular (390 px) e numa tela larga (1280 px). Os prob
 - Aceite: cartão com a mesma informação de hoje e mais as novas.
 
 **E7 — Debriefing**
-- [ ] Nota com contagem animada e anel colorido.
-- [ ] Resumo no topo (3 acertos e 3 pontos a melhorar). As seções abrem e fecham.
-- [ ] Botões "Jogar de novo" e "Próximo caso".
+- [x] Nota com contagem animada e anel colorido.
+- [x] Resumo no topo:
+  - "Acertou": os 3 itens que mais valeram;
+  - "Para melhorar": erro crítico, depois os obrigatórios e depois o que valia mais.
+- [x] As seções de detalhe abrem e fecham, com a contagem de itens. Vêm abertas quando há algo a corrigir: o que faltou, fora do tempo, cuidado, diagnóstico errado, escore divergente, impressão diferente ou fala a melhorar. "Para levar para casa", metas, áreas e erro crítico ficam sempre à vista.
+- [x] As barras de área e de metas crescem ao abrir a tela.
+- [x] Botões "Outros casos", "Repetir" e "Próximo caso". O próximo caso é o primeiro ainda não jogado, na ordem da tela inicial.
 - Aceite: todas as seções de hoje continuam; leitura em telas menores.
 
 ### 8.4 Ordem
-E1 → E2 → E3 → E4 → E5 → E6 → E7, e depois o **ciclo 8 (U4 cistite)**. Os casos seguintes já nascem com a interface nova.
+E1 → E2 → E3 → E4 → E5 → E6 → E7 (**concluídas em 11/12/2026**), e depois o **ciclo 8 (U4 cistite)**. Os casos seguintes já nascem com a interface nova.
 
 ### 8.5 Registro do projeto
 | Data | Etapa | O que foi feito | Commit |
@@ -406,3 +410,4 @@ E1 → E2 → E3 → E4 → E5 → E6 → E7, e depois o **ciclo 8 (U4 cistite)*
 | 11/12/2026 | E4 | Busca fixa no alto da folha; filtros em fichas (exames por categoria, medicamentos pela nova `classe`, diagnósticos por capítulo da CID-10, roteiro e exame físico por grupo); marca ✓ em itens feitos e resultado pronto destacado; escores do cenário mantidos todos, para não entregar a resposta | ver `git log` (commit junto com E5) |
 | 11/12/2026 | E5 | Tela larga: folhas abrem como painel na coluna da conversa (paciente e monitor à vista), barra de ações vira trilho vertical com o botão ativo marcado; conversa com mais respiro | ver `git log` |
 | 11/12/2026 | E6 | Tela inicial: painel de progresso com anel (casos jogados, média das melhores notas, tentativas), filtro por cenário com contagem, cartões com tema/tempo estimado/dificuldade, grade de 2–3 colunas na tela larga, entrada escalonada dos cartões | ver `git log` |
+| 11/12/2026 | E7 | Debriefing: nota que sobe com anel colorido, resumo "Acertou / Para melhorar", seções que abrem e fecham (abertas quando há algo a corrigir), barras que crescem, botões Outros casos · Repetir · Próximo caso (primeiro ainda não jogado) | ver `git log` |

@@ -61,7 +61,11 @@ export default function App() {
 
   const casos = resultado.conteudo.casos
   const caso = casos.find((c) => c.id === casoId)
-  if (caso)
+  if (caso) {
+    // próximo caso: o primeiro ainda não jogado depois deste, na ordem da tela inicial
+    const ordem = CENARIOS.flatMap((c) => casos.filter((x) => x.status !== 'exemplo' && x.cenario === c))
+    const depois = [...ordem.slice(ordem.indexOf(caso) + 1), ...ordem.slice(0, ordem.indexOf(caso))]
+    const prox = depois.find((x) => !progresso[x.id]) ?? depois[0]
     return (
       <Partida
         key={caso.id}
@@ -72,8 +76,18 @@ export default function App() {
           setProgresso(lerProgresso())
           setCasoId(undefined)
         }}
+        proximo={
+          prox && {
+            titulo: prox.titulo,
+            ir: () => {
+              setProgresso(lerProgresso())
+              setCasoId(prox.id)
+            },
+          }
+        }
       />
     )
+  }
 
   const visiveis = casos.filter((x) => x.status !== 'exemplo')
   const r = resumo(progresso, visiveis.map((c) => c.id))

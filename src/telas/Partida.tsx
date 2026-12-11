@@ -10,7 +10,7 @@ import { Folha } from '../componentes/Folha'
 import { registrarResultado } from '../progresso'
 
 /** Uma partida de um caso: impressão inicial → atendimento → debriefing. */
-export function Partida({ caso, conteudo, nivel, aoSair }: { caso: Caso; conteudo: Conteudo; nivel: Nivel; aoSair: () => void }) {
+export function Partida({ caso, conteudo, nivel, aoSair, proximo }: { caso: Caso; conteudo: Conteudo; nivel: Nivel; aoSair: () => void; proximo?: { titulo: string; ir: () => void } }) {
   const ctx: Contexto = useMemo(() => ({ caso, conteudo }), [caso, conteudo])
   const [estado, setEstado] = useState<Estado>(() => iniciar(caso, nivel))
   const [comecou, setComecou] = useState(false)
@@ -44,6 +44,7 @@ export function Partida({ caso, conteudo, nivel, aoSair }: { caso: Caso; conteud
         estado={estado}
         avaliacao={avaliacao}
         aoSair={aoSair}
+        proximo={proximo}
         aoRepetir={() => {
           setEstado(iniciar(caso, nivel))
           setComecou(false)

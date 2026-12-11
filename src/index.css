@@ -536,3 +536,30 @@ body { overflow-x: clip; }
   .caso { height: 100%; }
 }
 @media (max-width: 899px) { .filtros-inicio { margin: 6px -16px 0; padding: 0 16px 2px; } }
+
+/* ---------------------------------------------- E7: debriefing */
+.nota-cartao { animation: entrar var(--lento) var(--suave-saida) both; box-shadow: var(--sombra-1); }
+.nota-linha { display: flex; align-items: center; gap: 16px; }
+.nota-linha > p { margin: 0; font-size: 15px; line-height: 1.45; font-weight: 600; }
+.nota-anel { position: relative; width: 88px; height: 88px; flex: none; }
+.nota-anel .nota { position: absolute; inset: 0; display: grid; place-items: center; font-size: 30px; font-variant-numeric: tabular-nums; }
+.resumo-debrief { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; animation: entrar var(--lento) var(--suave-saida) .12s both; }
+.resumo-coluna { background: #fff; border-radius: var(--raio-g); padding: 12px 14px; border-left: 5px solid; }
+.resumo-coluna.bom { border-color: var(--primaria); }
+.resumo-coluna.melhorar { border-color: var(--atencao); }
+.resumo-coluna h2 { margin: 0 0 6px; font-size: 13px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; }
+.resumo-coluna.bom h2 { color: var(--primaria); }
+.resumo-coluna.melhorar h2 { color: var(--atencao); }
+.resumo-coluna ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.4; }
+.secao > summary { list-style: none; display: flex; align-items: center; gap: 8px; cursor: pointer; min-height: 32px; }
+.secao > summary::-webkit-details-marker { display: none; }
+.secao > summary h2 { margin: 0; flex: 1; }
+.secao > summary::after { content: ''; width: 9px; height: 9px; border-right: 2.5px solid var(--suave); border-bottom: 2.5px solid var(--suave); transform: rotate(45deg) translateY(-3px); transition: transform var(--medio) ease; margin-right: 4px; }
+.secao[open] > summary::after { transform: rotate(-135deg) translateY(-2px); }
+.secao-contagem { min-width: 24px; height: 22px; border-radius: 11px; background: #e9efed; color: var(--suave); font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; padding: 0 7px; }
+.secao[open] > .secao-corpo { margin-top: 8px; animation: entrar var(--medio) var(--suave-saida) both; }
+.barra span, .marco-voce { animation: crescer 1s var(--suave-saida) .2s both; transform-origin: left center; }
+@keyframes crescer { from { transform: scaleX(0); } }
+.rodape-debrief { display: flex; gap: 8px; z-index: 2; }
+.rodape-debrief > button { flex: 1; min-width: 0; padding: 0 10px; }
+@media (max-width: 420px) { .rodape-debrief > button { font-size: 14px; } }
