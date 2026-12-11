@@ -8,6 +8,7 @@
  */
 import type { Sinais } from '../motor/esquemas'
 import { MARIANA, type PessoaUPA } from './pessoas'
+import { estiloPiscar, estiloRespiracao } from './vivo'
 
 type Props = {
   descricao: string
@@ -63,9 +64,9 @@ export function CenaUPA({ descricao, sinais, monitor, altura = 300, preencher, p
           <stop offset="1" stopColor={maca ? '#E2E8EB' : '#F3E2C3'} />
         </linearGradient>
         <radialGradient id={g('pele')} cx=".44" cy=".38" r=".74">
-          <stop offset="0" stopColor={pele[0]} />
-          <stop offset=".7" stopColor={pele[1]} />
-          <stop offset="1" stopColor={pele[2]} />
+          <stop offset="0" style={{ stopColor: pele[0] }} />
+          <stop offset=".7" style={{ stopColor: pele[1] }} />
+          <stop offset="1" style={{ stopColor: pele[2] }} />
         </radialGradient>
         <linearGradient id={g('blusa')} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor={p.blusa[0]} />
@@ -138,15 +139,17 @@ export function CenaUPA({ descricao, sinais, monitor, altura = 300, preencher, p
         </>
       )}
 
+      {/* paciente vivo: o corpo respira no ritmo da FR; ao mudar de postura, assenta suavemente */}
+      <g className="vivo-respira" style={estiloRespiracao(sinais.fr, dispneia)} key={`${dispneia}-${dorNoPeito}-${dorNaBarriga}`}>
       {/* pescoço (com musculatura acessória marcada na dispneia), por baixo da gola */}
       <path d={dispneia ? 'M178 180v60h34v-60z' : 'M179 186v58h32v-58z'} fill={p.sombra} />
       {dispneia && <path d="M183 192l8 32M207 192l-8 32" stroke="#83533A" strokeWidth="2.4" strokeLinecap="round" opacity=".8" />}
 
       {/* corpo: blusa com decote redondo */}
       {dispneia ? (
-        <path d="M70 372C72 290 104 236 166 224Q195 250 224 224C286 236 318 290 320 372Z" fill={`url(#${g('blusa')})`} />
+        <path className="vivo-torso" d="M70 372C72 290 104 236 166 224Q195 250 224 224C286 236 318 290 320 372Z" fill={`url(#${g('blusa')})`} />
       ) : (
-        <path d="M74 372C78 292 112 246 168 236Q195 258 222 236C278 246 312 292 316 372Z" fill={`url(#${g('blusa')})`} />
+        <path className="vivo-torso" d="M74 372C78 292 112 246 168 236Q195 258 222 236C278 246 312 292 316 372Z" fill={`url(#${g('blusa')})`} />
       )}
       <path d={dispneia ? 'M166 224Q195 250 224 224' : 'M168 236Q195 258 222 236'} fill="none" stroke={p.gola} strokeWidth="3" />
 
@@ -202,8 +205,10 @@ export function CenaUPA({ descricao, sinais, monitor, altura = 300, preencher, p
           <path d="M180 98q15-4 30 0M171 146q-5 9 1 17M219 146q5 9-1 17M162 128q-3 3-6 2M228 128q3 3 6 2" fill="none" stroke="#9A6A4C" strokeWidth="1.6" strokeLinecap="round" opacity=".55" />
         )}
         {/* olhos */}
-        <ellipse cx="175" cy="124" rx="4" ry={aflita ? 4.2 : 3.6} fill="#241913" />
-        <ellipse cx="215" cy="124" rx="4" ry={aflita ? 4.2 : 3.6} fill="#241913" />
+        <g className={sonolenta ? undefined : 'vivo-olhos'} style={sonolenta ? undefined : estiloPiscar(p.id)}>
+          <ellipse cx="175" cy="124" rx="4" ry={aflita ? 4.2 : 3.6} fill="#241913" />
+          <ellipse cx="215" cy="124" rx="4" ry={aflita ? 4.2 : 3.6} fill="#241913" />
+        </g>
         <path d="M168 117q7-3 14 0M208 117q7-3 14 0" fill="none" stroke="#241913" strokeWidth="1.6" opacity=".7" />
         {sonolenta && (
           // pálpebras pesadas: olhos semicerrados na confusão ou sonolência
@@ -228,6 +233,7 @@ export function CenaUPA({ descricao, sinais, monitor, altura = 300, preencher, p
         )}
         {suando && (
           <path
+            className="vivo-suor"
             d={p.penteado === 'coque' ? 'M172 92q2 6 0 10M222 96q2 6 0 10M158 140q2 5 0 8' : 'M195 95q2 5 0 8M159 140q2 5 0 8M231 138q2 5 0 8'}
             stroke="#BFE3F2"
             strokeWidth="3"
@@ -240,8 +246,10 @@ export function CenaUPA({ descricao, sinais, monitor, altura = 300, preencher, p
       {dorNoPeito ? (
         <>
           <path d="M98 300q-2 -34 40 -44q22 -4 40 4" fill="none" stroke={`url(#${g('blusa')})`} strokeWidth="32" strokeLinecap="round" />
-          <ellipse cx="190" cy="266" rx="17" ry="14" fill={p.orelha[0]} />
-          <path d="M180 258q10 -4 20 2M180 266q10 -4 20 2" fill="none" stroke={p.sombra} strokeWidth="1.8" strokeLinecap="round" />
+          <g className={sinais.dor >= 7 ? 'vivo-dor' : undefined}>
+            <ellipse cx="190" cy="266" rx="17" ry="14" fill={p.orelha[0]} />
+            <path d="M180 258q10 -4 20 2M180 266q10 -4 20 2" fill="none" stroke={p.sombra} strokeWidth="1.8" strokeLinecap="round" />
+          </g>
           <path d="M292 300q4 34-12 52" fill="none" stroke={`url(#${g('blusa')})`} strokeWidth="32" strokeLinecap="round" />
           <path d="M274 352q-40 12-70 2" fill="none" stroke={p.orelha[0]} strokeWidth="20" strokeLinecap="round" />
         </>
@@ -277,6 +285,7 @@ export function CenaUPA({ descricao, sinais, monitor, altura = 300, preencher, p
         </text>
       </g>
       )}
+      </g>
     </svg>
   )
 }

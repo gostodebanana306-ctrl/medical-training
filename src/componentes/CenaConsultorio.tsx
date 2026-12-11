@@ -3,6 +3,8 @@
  * Mesmo estilo da cena da sala vermelha (B semi-realista sobre interface leve).
  * O rosto fica preocupado quando ele espera uma resposta do médico.
  */
+import { estiloPiscar, estiloRespiracao } from './vivo'
+
 type Props = {
   descricao: string
   altura?: number
@@ -60,8 +62,9 @@ export function CenaConsultorio({ descricao, altura = 300, preencher, preocupado
       {/* encosto da cadeira */}
       <rect x="112" y="150" width="166" height="150" rx="26" fill="#2F4A44" />
 
-      {/* corpo */}
-      <path d="M66 372C68 282 108 236 195 226C282 236 322 282 324 372Z" fill="url(#cons-camisa)" />
+      {/* corpo: respira calmo (consulta ambulatorial) */}
+      <g className="vivo-respira" style={estiloRespiracao(16, false)}>
+      <path className="vivo-torso" d="M66 372C68 282 108 236 195 226C282 236 322 282 324 372Z" fill="url(#cons-camisa)" />
       <path d="M124 344q71 28 142 0" fill="none" stroke="#2D5582" strokeWidth="3" opacity=".45" />
       <path d="M195 250v100" stroke="#2D5582" strokeWidth="2.5" />
       <circle cx="195" cy="268" r="2.6" fill="#E8EEF6" />
@@ -92,8 +95,10 @@ export function CenaConsultorio({ descricao, altura = 300, preencher, preocupado
       )}
       {preocupado && <path d="M188 104l4 4M202 104l-4 4" stroke="#9C6A4E" strokeWidth="1.6" strokeLinecap="round" />}
       {/* olhos */}
-      <ellipse cx="174" cy="125" rx="4" ry="3.6" fill="#2E241D" />
-      <ellipse cx="216" cy="125" rx="4" ry="3.6" fill="#2E241D" />
+      <g className="vivo-olhos" style={estiloPiscar('antonio')}>
+        <ellipse cx="174" cy="125" rx="4" ry="3.6" fill="#2E241D" />
+        <ellipse cx="216" cy="125" rx="4" ry="3.6" fill="#2E241D" />
+      </g>
       <path d="M166 133q8 3 16 0M208 133q8 3 16 0" fill="none" stroke="#A06B4C" strokeWidth="1.4" opacity=".6" />
       {/* nariz */}
       <path d="M195 126c-2 12-8 18-5 23c5 3 11 3 13 0" fill="none" stroke="#99644A" strokeWidth="2.2" strokeLinecap="round" />
@@ -105,6 +110,8 @@ export function CenaConsultorio({ descricao, altura = 300, preencher, preocupado
       ) : (
         <path d="M182 171q13 6 26 0" fill="none" stroke="#7A4433" strokeWidth="3" strokeLinecap="round" />
       )}
+
+      </g>
 
       {/* braços sobre a mesa (manga curta de uniforme) */}
       <path d="M96 300q-6 26 6 40" fill="none" stroke="url(#cons-camisa)" strokeWidth="34" strokeLinecap="round" />

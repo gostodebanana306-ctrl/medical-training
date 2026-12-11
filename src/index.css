@@ -451,3 +451,17 @@ body { overflow-x: clip; }
 @keyframes realce-pior { 0% { background: rgba(255, 107, 91, .45); } 100% { background: transparent; } }
 @keyframes realce-melhor { 0% { background: rgba(94, 224, 181, .35); } 100% { background: transparent; } }
 
+/* ---------------------------------------------- E3: paciente vivo */
+.vivo-respira { transform-box: view-box; transform-origin: 50% 100%; animation: assentar var(--lento) var(--suave-saida) both, respirar var(--ciclo, 4s) ease-in-out infinite; }
+.vivo-torso { transform-box: fill-box; transform-origin: 50% 100%; animation: expandir var(--ciclo, 4s) ease-in-out infinite; }
+@keyframes respirar { 0%, 100% { translate: 0 0; } 45% { translate: 0 var(--amplitude, -1.4px); } }
+@keyframes expandir { 0%, 100% { scale: 1 1; } 45% { scale: var(--expansao, 1.009) var(--expansao, 1.009); } }
+@keyframes assentar { from { opacity: .55; transform: translateY(5px); } }
+.vivo-olhos { transform-box: fill-box; transform-origin: 50% 50%; animation: piscar-olhos var(--intervalo, 4.4s) linear infinite; }
+@keyframes piscar-olhos { 0%, 94%, 100% { scale: 1 1; } 96.5% { scale: 1 .12; } }
+.vivo-suor { animation: escorrer 2.6s ease-in infinite; }
+@keyframes escorrer { 0% { translate: 0 -2px; opacity: 0; } 25% { opacity: 1; } 100% { translate: 0 7px; opacity: 0; } }
+.vivo-dor { transform-box: fill-box; transform-origin: 50% 50%; animation: tremer .32s ease-in-out infinite alternate; }
+@keyframes tremer { from { rotate: -1.5deg; } to { rotate: 1.5deg; } }
+.cena stop { transition: stop-color 1.2s ease; }
+@media (prefers-reduced-motion: reduce) { .vivo-respira, .vivo-torso, .vivo-olhos, .vivo-suor, .vivo-dor { animation: none !important; } .cena stop { transition: none; } }

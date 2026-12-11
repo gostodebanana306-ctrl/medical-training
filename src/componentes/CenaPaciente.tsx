@@ -3,6 +3,7 @@
  * O monitor da cena mostra os sinais atuais e o rosto muda com a dor,
  * então a "impressão" do paciente evolui com o caso.
  */
+import { estiloPiscar, estiloRespiracao } from './vivo'
 import type { Sinais } from '../motor/esquemas'
 import { CenaConsultorio } from './CenaConsultorio'
 import { CenaUPA } from './CenaUPA'
@@ -69,9 +70,9 @@ export function CenaPaciente({ avatar, sinais, monitor, descricao, altura = 300,
           <stop offset="1" stopColor="#EFD3CE" />
         </linearGradient>
         <radialGradient id="cena-pele" cx=".44" cy=".38" r=".72">
-          <stop offset="0" stopColor={palido ? '#EDD3C0' : '#E9C3A6'} />
-          <stop offset=".7" stopColor={palido ? '#DDB9A1' : '#D9A988'} />
-          <stop offset="1" stopColor={palido ? '#C7A089' : '#C08E6F'} />
+          <stop offset="0" style={{ stopColor: palido ? '#EDD3C0' : '#E9C3A6' }} />
+          <stop offset=".7" style={{ stopColor: palido ? '#DDB9A1' : '#D9A988' }} />
+          <stop offset="1" style={{ stopColor: palido ? '#C7A089' : '#C08E6F' }} />
         </radialGradient>
         <linearGradient id="cena-camisola" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#B7CFE6" />
@@ -112,7 +113,8 @@ export function CenaPaciente({ avatar, sinais, monitor, descricao, altura = 300,
         {/* maca e paciente */}
         <path d="M60 330C64 244 92 200 120 176L260 176C288 200 316 244 320 330Z" fill="#FFFFFF" />
         <rect x="116" y="70" width="150" height="96" rx="40" fill="#FFFFFF" />
-        <path d="M96 330C96 262 132 232 190 226C248 232 284 262 284 330Z" fill="url(#cena-camisola)" />
+        <g className="vivo-respira" style={estiloRespiracao(sinais.fr, sinais.fr >= 25)} key={dorForte ? 'dor' : 'calmo'}>
+        <path className="vivo-torso" d="M96 330C96 262 132 232 190 226C248 232 284 262 284 330Z" fill="url(#cena-camisola)" />
         <circle cx="140" cy="286" r="3" fill="#6E91B6" />
         <circle cx="232" cy="270" r="3" fill="#6E91B6" />
         <circle cx="250" cy="306" r="3" fill="#6E91B6" />
@@ -133,10 +135,10 @@ export function CenaPaciente({ avatar, sinais, monitor, descricao, altura = 300,
         {dorForte ? (
           <path d="M164 128q8 4 16 0M200 128q8 4 16 0" fill="none" stroke="#3B2C22" strokeWidth="2.8" strokeLinecap="round" />
         ) : (
-          <>
+          <g className="vivo-olhos" style={estiloPiscar('jose')}>
             <ellipse cx="172" cy="127" rx="4" ry="3.4" fill="#3B2C22" />
             <ellipse cx="208" cy="127" rx="4" ry="3.4" fill="#3B2C22" />
-          </>
+          </g>
         )}
         <path d="M190 128c-2 12-6 18-4 22c4 3 8 3 10 0" fill="none" stroke="#A9765C" strokeWidth="2.2" strokeLinecap="round" />
         {/* boca: careta de dor ou neutra */}
@@ -148,6 +150,7 @@ export function CenaPaciente({ avatar, sinais, monitor, descricao, altura = 300,
         <path d="M176 160q-6 4-8 10M204 160q6 4 8 10" fill="none" stroke="#A9765C" strokeWidth="1.6" opacity=".5" />
         {sudoreico && (
           <path
+            className="vivo-suor"
             d="M158 86q4 8 0 10q-4-2 0-10zM222 96q4 8 0 10q-4-2 0-10zM214 150q3 6 0 8q-3-2 0-8zM170 144q3 6 0 8q-3-2 0-8z"
             fill="#5BA8E0"
           />
@@ -156,12 +159,15 @@ export function CenaPaciente({ avatar, sinais, monitor, descricao, altura = 300,
         {dorForte ? (
           <>
             <path d="M130 330c4-30 18-50 44-56" fill="none" stroke="#DDB9A1" strokeWidth="20" strokeLinecap="round" />
-            <rect x="166" y="258" width="36" height="28" rx="13" fill="#E3C2AC" />
-            <path d="M175 265v14M184 264v16M193 265v14" stroke="#B98A70" strokeWidth="2" strokeLinecap="round" />
+            <g className={sinais.dor >= 7 ? 'vivo-dor' : undefined}>
+              <rect x="166" y="258" width="36" height="28" rx="13" fill="#E3C2AC" />
+              <path d="M175 265v14M184 264v16M193 265v14" stroke="#B98A70" strokeWidth="2" strokeLinecap="round" />
+            </g>
           </>
         ) : (
           <path d="M110 330c2-18 6-30 14-38" fill="none" stroke="#DDB9A1" strokeWidth="20" strokeLinecap="round" />
         )}
+        </g>
         {/* enfermeira */}
         <path d="M0 330V170q0-30 24-38q22 6 24 38v160Z" fill="url(#cena-pijama)" />
         <ellipse cx="24" cy="110" rx="20" ry="24" fill="#8A5B3D" />

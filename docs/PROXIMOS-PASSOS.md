@@ -345,11 +345,17 @@ Fiz um tour pelas telas no celular (390 px) e numa tela larga (1280 px). Os prob
 - Aceite: partida completa sem atraso perceptível; robô inalterado.
 
 **E3 — Paciente vivo**
-- [ ] Respiração: o tórax e os ombros sobem e descem no ritmo da FR, mais curtos e rápidos na dispneia.
-- [ ] Piscar natural, com intervalos irregulares. Olhos pesados no Glasgow < 15, como já existe.
-- [ ] Transições suaves de pele e postura quando um evento muda o paciente (palidez do choque, melhora da dispneia).
-- [ ] Gotas de suor que escorrem, em vez de paradas. Mão no peito com leve tremor de dor.
-- [ ] Consultório da UBS: o paciente respira e pisca.
+- [x] Respiração: o tórax e os ombros sobem e descem no ritmo da FR, mais curtos e rápidos na dispneia.
+- [x] Piscar natural, com intervalos irregulares. Olhos pesados no Glasgow < 15, como já existe.
+- [x] Transições suaves de pele e postura quando um evento muda o paciente (palidez do choque, melhora da dispneia).
+- [x] Gotas de suor que escorrem, em vez de paradas. Mão no peito com leve tremor de dor.
+- [x] Consultório da UBS: o paciente respira e pisca.
+- Como funciona:
+  - as classes `vivo-*` no CSS fazem a animação;
+  - `src/componentes/vivo.ts` calcula o ritmo: o ciclo da respiração é 60/FR s, com amplitude maior na dispneia;
+  - o intervalo do piscar é próprio de cada personagem;
+  - as cores da pele mudam com transição de 1,2 s;
+  - ao mudar de postura, o corpo "assenta".
 - Aceite: todos os casos com o paciente animado; movimento reduzido mostra a cena parada, como hoje.
 
 **E4 — Encontrar as coisas (listas e folhas)**
@@ -390,3 +396,4 @@ E1 → E2 → E3 → E4 → E5 → E6 → E7, e depois o **ciclo 8 (U4 cistite)*
 |---|---|---|---|
 | 11/12/2026 | E1 | Tokens de design e de movimento; movimento reduzido global; topo do atendimento sem cortes (idade em linha própria, "O que já fiz" como pílula com rótulo sobre a cena); folhas que sobem com alça; itens das folhas sem encolher (busca e "Reavaliar agora" inteiros); busca com lupa; resposta ao toque nos botões | ver `git log` |
 | 11/12/2026 | E2 | Conversa viva: "digitando…" antes da fala do paciente e da equipe (exceto plantão e movimento reduzido), mensagens que entram deslizando, avatares com a inicial, avisos flutuantes (resultado pronto com "Ver"; fala da equipe com folha aberta), setas ↑/↓ e realce por sentido clínico nos sinais do monitor. Partidas no navegador com as mesmas notas de antes | ver `git log` |
+| 11/12/2026 | E3 | Paciente vivo nas 3 cenas (UPA/sala vermelha, leito do V1, consultório da UBS): respiração no ritmo da FR, maior na dispneia; piscar com intervalo próprio (não pisca com Glasgow < 15 nem na careta de dor); suor que escorre; mão no peito que treme com dor ≥ 7; pele que muda aos poucos (palidez do choque) e postura que assenta ao mudar. Tudo para com movimento reduzido | ver `git log` |
