@@ -6,6 +6,8 @@
 id: iam-csst-anterior
 versao: 1
 titulo: "Dor no peito que não passa"
+tema: "Cardiologia"
+dificuldade: intermediario
 cenario: sala-vermelha
 niveis: [academico, padrao, plantao]
 status: rascunho

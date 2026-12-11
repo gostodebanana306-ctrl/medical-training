@@ -425,6 +425,9 @@ export const CasoSchema = z.strictObject({
   id: slug,
   versao: z.number().int().positive(),
   titulo: z.string().min(1),
+  /** Rótulo curto da área (aparece no cartão da tela inicial). */
+  tema: z.string().min(2).max(30).optional(),
+  dificuldade: z.enum(['basico', 'intermediario', 'avancado']).optional(),
   cenario,
   niveis: z.array(z.enum(NIVEIS)).min(1),
   status: z.enum(['exemplo', 'rascunho', 'revisao', 'aprovado']),

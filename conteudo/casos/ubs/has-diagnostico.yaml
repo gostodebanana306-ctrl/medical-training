@@ -6,6 +6,8 @@
 id: has-diagnostico
 versao: 1
 titulo: "Deu pressão alta na farmácia"
+tema: "Cardiologia · APS"
+dificuldade: basico
 cenario: ubs
 niveis: [academico, padrao, plantao]
 status: rascunho

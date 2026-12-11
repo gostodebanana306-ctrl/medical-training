@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { carregarConteudo } from './conteudo/carregar'
 import { CENARIOS, NIVEIS, type Caso, type Nivel } from './motor/esquemas'
 import { Partida } from './telas/Partida'
@@ -31,6 +31,7 @@ export default function App() {
   const [nivel, setNivelEstado] = useState<Nivel>(nivelSalvo)
   const [progresso, setProgresso] = useState<Progresso>(lerProgresso)
   const [verTutorial, setVerTutorial] = useState(() => !tutorialVisto())
+  const [filtro, setFiltro] = useState<(typeof CENARIOS)[number]>()
   const fecharTutorial = () => {
     marcarTutorialVisto()
     setVerTutorial(false)
@@ -82,17 +83,14 @@ export default function App() {
         <div>
           <p className="marca">Medical Training</p>
           <h1>Escolha um caso</h1>
-          <p className="progresso-resumo">
-            {r.jogados === 0
-              ? `${r.total} casos para treinar`
-              : `${r.jogados} de ${r.total} casos jogados · média das melhores notas ${r.media}`}
-          </p>
         </div>
         <button type="button" className="botao-ajuda" onClick={() => setVerTutorial(true)}>
           <Icone nome="dica" tamanho={18} />
           Como jogar
         </button>
       </header>
+      <PainelProgresso jogados={r.jogados} total={r.total} media={r.media} tentativas={visiveis.reduce((t, c) => t + (progresso[c.id]?.tentativas ?? 0), 0)} />
+      <div className="controles-inicio">
       <section className="escolha-nivel" aria-label="Nível de dificuldade">
         <div className="abas" role="radiogroup">
           {NIVEIS.map((n) => (
@@ -103,9 +101,22 @@ export default function App() {
         </div>
         <p className="dica">{NOME_NIVEL[nivel].descricao}</p>
       </section>
-      {CENARIOS.map((c) => (
-        <CartaoCenario key={c} cenario={c} casos={visiveis.filter((x) => x.cenario === c)} progresso={progresso} aoEscolher={setCasoId} />
-      ))}
+      <div className="filtros filtros-inicio" role="group" aria-label="Filtrar por cenário">
+        <button type="button" className="filtro" aria-pressed={!filtro} onClick={() => setFiltro(undefined)}>
+          Todos · {visiveis.length}
+        </button>
+        {CENARIOS.map((c) => (
+          <button key={c} type="button" className="filtro" aria-pressed={filtro === c} onClick={() => setFiltro(filtro === c ? undefined : c)} style={{ '--cor': INFO_CENARIO[c].cor } as CSSProperties}>
+            {INFO_CENARIO[c].nome} · {visiveis.filter((x) => x.cenario === c).length}
+          </button>
+        ))}
+      </div>
+      </div>
+      <div className="cenarios">
+        {CENARIOS.filter((c) => !filtro || c === filtro).map((c) => (
+          <CartaoCenario key={c} cenario={c} casos={visiveis.filter((x) => x.cenario === c)} progresso={progresso} aoEscolher={setCasoId} />
+        ))}
+      </div>
       {import.meta.env.DEV && (
         <CartaoCenario
           cenario="ubs"
@@ -142,8 +153,8 @@ function CartaoCenario(props: {
         <p className="vazio">Em breve.</p>
       ) : (
         <ul className="lista">
-          {props.casos.map((caso) => (
-            <li key={caso.id}>
+          {props.casos.map((caso, i) => (
+            <li key={caso.id} style={{ '--i': i } as CSSProperties}>
               <CartaoCaso caso={caso} resultado={props.progresso[caso.id]} cor={info.cor} fundo={info.fundo} aoEscolher={props.aoEscolher} />
             </li>
           ))}
@@ -167,6 +178,18 @@ function CartaoCaso(props: { caso: Caso; resultado?: ResultadoCaso; cor: string;
         <span>
           {caso.paciente.nome}, {caso.paciente.idade} anos{caso.status !== 'aprovado' && ' · em revisão'}
         </span>
+        <span className="caso-meta">
+          {caso.tema && <span>{caso.tema}</span>}
+          <span>≈ {tempoEstimado(caso)} min</span>
+          {caso.dificuldade && (
+            <span className={`dificuldade d-${caso.dificuldade}`} aria-label={`Dificuldade: ${NOME_DIFICULDADE[caso.dificuldade].nome}`}>
+              <i />
+              <i />
+              <i />
+              {NOME_DIFICULDADE[caso.dificuldade].nome}
+            </span>
+          )}
+        </span>
         <span className="caso-selos">
           {melhor ? (
             <span className="caso-nota" style={{ color: props.cor, borderColor: props.cor }}>
@@ -181,3 +204,52 @@ function CartaoCaso(props: { caso: Caso; resultado?: ResultadoCaso; cor: string;
     </button>
   )
 }
+
+const NOME_DIFICULDADE = { basico: { nome: 'Básico' }, intermediario: { nome: 'Intermediário' }, avancado: { nome: 'Avançado' } } as const
+
+/** Tempo de jogo aproximado, a partir do tamanho do caminho ideal (múltiplos de 5 min). */
+function tempoEstimado(caso: Caso): number {
+  return Math.max(10, Math.round(((caso.caminho_ideal?.length ?? 20) * 0.45) / 5) * 5)
+}
+
+/** Faixa de progresso: casos jogados (anel), média das melhores notas e tentativas. */
+function PainelProgresso({ jogados, total, media, tentativas }: { jogados: number; total: number; media?: number; tentativas: number }) {
+  const fracao = total ? jogados / total : 0
+  const raio = 22
+  const volta = 2 * Math.PI * raio
+  return (
+    <section className="painel-progresso" aria-label="Seu progresso">
+      <div className="anel" aria-hidden="true">
+        <svg width="56" height="56" viewBox="0 0 56 56">
+          <circle cx="28" cy="28" r={raio} fill="none" stroke="#e1ece8" strokeWidth="6" />
+          <circle
+            className="anel-valor"
+            cx="28"
+            cy="28"
+            r={raio}
+            fill="none"
+            stroke="var(--primaria)"
+            strokeWidth="6"
+            strokeLinecap="round"
+            strokeDasharray={volta}
+            strokeDashoffset={volta * (1 - fracao)}
+            transform="rotate(-90 28 28)"
+          />
+        </svg>
+        <span>{Math.round(fracao * 100)}%</span>
+      </div>
+      <div className="progresso-dados">
+        <p>
+          <strong>
+            {jogados} de {total}
+          </strong>{' '}
+          casos jogados
+        </p>
+        <p className="progresso-resumo">
+          {jogados === 0 ? 'Comece por qualquer cenário. A melhor nota fica salva neste aparelho.' : `Média das melhores notas: ${media} · ${tentativas} tentativa${tentativas === 1 ? '' : 's'}`}
+        </p>
+      </div>
+    </section>
+  )
+}
+

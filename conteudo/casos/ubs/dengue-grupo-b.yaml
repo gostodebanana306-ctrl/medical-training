@@ -6,6 +6,8 @@
 id: dengue-grupo-b
 versao: 1
 titulo: "Febre, dor no corpo e uma vizinha com dengue"
+tema: "Arboviroses"
+dificuldade: basico
 cenario: ubs
 niveis: [academico, padrao, plantao]
 status: rascunho

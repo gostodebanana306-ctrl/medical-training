@@ -6,6 +6,8 @@
 id: scassst-troponina
 versao: 1
 titulo: "Aperto no peito que vai e volta"
+tema: "Cardiologia"
+dificuldade: intermediario
 cenario: upa
 niveis: [academico, padrao, plantao]
 status: rascunho

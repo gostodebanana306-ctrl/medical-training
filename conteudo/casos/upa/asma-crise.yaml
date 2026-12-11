@@ -6,6 +6,8 @@
 id: asma-crise
 versao: 1
 titulo: "Falta de ar que a bombinha não resolve"
+tema: "Pneumologia"
+dificuldade: intermediario
 cenario: upa
 niveis: [academico, padrao, plantao]
 status: rascunho

@@ -18,6 +18,7 @@ Veja o exemplo completo em `conteudo/casos/exemplo/exemplo-formato.yaml`. Os blo
 | Bloco | O que contém |
 |---|---|
 | `id`, `versao`, `titulo`, `cenario`, `niveis`, `status` | Identificação. O `id` usa minúsculas e hífens, e o arquivo fica na pasta do cenário |
+| `tema`, `dificuldade` | Opcionais, aparecem no cartão da tela inicial. `tema` é um rótulo curto da área (até 30 caracteres, ex.: "Cardiologia"); `dificuldade` é `basico`, `intermediario` ou `avancado`. O tempo estimado do cartão sai do tamanho do `caminho_ideal` |
 | `contexto` | O que o usuário sabe do serviço antes de começar: recursos disponíveis, distância até a referência, regulação. Precisa conter tudo o que a conduta esperada depende (ex.: "sem hemodinâmica, referência a 3 h" justifica a fibrinólise) |
 | `objetivos` | O que o usuário deve aprender |
 | `referencias` | Documentos usados (id, documento, ano, seção, url). Todo item da rubrica aponta para um deles |

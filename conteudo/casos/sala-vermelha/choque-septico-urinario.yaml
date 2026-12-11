@@ -7,6 +7,8 @@
 id: choque-septico-urinario
 versao: 1
 titulo: "Febre, confusão e pressão baixa"
+tema: "Infectologia · choque"
+dificuldade: avancado
 cenario: sala-vermelha
 niveis: [academico, padrao, plantao]
 status: rascunho

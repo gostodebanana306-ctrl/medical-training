@@ -6,6 +6,8 @@
 id: dengue-grupo-c
 versao: 1
 titulo: "A febre passou, mas a barriga começou a doer"
+tema: "Arboviroses"
+dificuldade: intermediario
 cenario: upa
 niveis: [academico, padrao, plantao]
 status: rascunho

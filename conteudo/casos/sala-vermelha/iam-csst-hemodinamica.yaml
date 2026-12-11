@@ -7,6 +7,8 @@
 id: iam-csst-hemodinamica
 versao: 1
 titulo: "Dor no peito, agora com hemodinâmica"
+tema: "Cardiologia"
+dificuldade: intermediario
 cenario: sala-vermelha
 niveis: [academico, padrao, plantao]
 status: rascunho

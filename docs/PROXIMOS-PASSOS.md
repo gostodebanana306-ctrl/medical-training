@@ -378,11 +378,14 @@ Fiz um tour pelas telas no celular (390 px) e numa tela larga (1280 px). Os prob
 - Aceite: na tela larga, o paciente nunca fica coberto.
 
 **E6 — Tela inicial**
-- [ ] Faixa de progresso: casos feitos do total e média das melhores notas.
-- [ ] Filtro por cenário (UBS · UPA · Sala vermelha).
-- [ ] Cartões com tema, tempo estimado e dificuldade.
-- [ ] Grade de 2–3 colunas na tela larga.
-- [ ] Entrada animada dos cartões.
+- [x] Faixa de progresso: casos feitos do total e média das melhores notas.
+- [x] Filtro por cenário (UBS · UPA · Sala vermelha).
+- [x] Cartões com tema, tempo estimado e dificuldade:
+  - `tema` e `dificuldade` são campos novos e opcionais do caso, preenchidos nos 8 casos e documentados em PADRAO-DE-CASOS;
+  - o tempo estimado sai do tamanho do caminho ideal;
+  - a dificuldade aparece em três barrinhas coloridas.
+- [x] Grade de 2–3 colunas na tela larga.
+- [x] Entrada animada dos cartões.
 - Aceite: cartão com a mesma informação de hoje e mais as novas.
 
 **E7 — Debriefing**
@@ -402,3 +405,4 @@ E1 → E2 → E3 → E4 → E5 → E6 → E7, e depois o **ciclo 8 (U4 cistite)*
 | 11/12/2026 | E3 | Paciente vivo nas 3 cenas (UPA/sala vermelha, leito do V1, consultório da UBS): respiração no ritmo da FR, maior na dispneia; piscar com intervalo próprio (não pisca com Glasgow < 15 nem na careta de dor); suor que escorre; mão no peito que treme com dor ≥ 7; pele que muda aos poucos (palidez do choque) e postura que assenta ao mudar. Tudo para com movimento reduzido | ver `git log` |
 | 11/12/2026 | E4 | Busca fixa no alto da folha; filtros em fichas (exames por categoria, medicamentos pela nova `classe`, diagnósticos por capítulo da CID-10, roteiro e exame físico por grupo); marca ✓ em itens feitos e resultado pronto destacado; escores do cenário mantidos todos, para não entregar a resposta | ver `git log` (commit junto com E5) |
 | 11/12/2026 | E5 | Tela larga: folhas abrem como painel na coluna da conversa (paciente e monitor à vista), barra de ações vira trilho vertical com o botão ativo marcado; conversa com mais respiro | ver `git log` |
+| 11/12/2026 | E6 | Tela inicial: painel de progresso com anel (casos jogados, média das melhores notas, tentativas), filtro por cenário com contagem, cartões com tema/tempo estimado/dificuldade, grade de 2–3 colunas na tela larga, entrada escalonada dos cartões | ver `git log` |
