@@ -8,6 +8,33 @@
   --suave: #4a5d58;
   --primaria: #0e7c6b;
   --borda: #cfe3dd;
+  /* E1: tokens de design */
+  --primaria-clara: #e6f2ef;
+  --sucesso: #0e7c6b;
+  --atencao: #b45309;
+  --atencao-clara: #fef3e2;
+  --perigo: #b42318;
+  --perigo-clara: #fdecea;
+  --info: #2a6fb0;
+  --info-clara: #eef6ff;
+  --esp-1: 4px;
+  --esp-2: 8px;
+  --esp-3: 12px;
+  --esp-4: 16px;
+  --esp-5: 24px;
+  --raio-p: 10px;
+  --raio-m: 14px;
+  --raio-g: 20px;
+  --raio-pilula: 999px;
+  --sombra-1: 0 1px 3px rgba(16, 35, 31, .1);
+  --sombra-2: 0 6px 18px rgba(16, 35, 31, .12);
+  --sombra-3: 0 18px 40px rgba(16, 35, 31, .22);
+  /* movimento: durações e curvas (zeradas com movimento reduzido) */
+  --rapido: 120ms;
+  --medio: 220ms;
+  --lento: 420ms;
+  --suave-saida: cubic-bezier(.2, .8, .2, 1);
+  --mola: cubic-bezier(.34, 1.4, .64, 1);
   font-family: Nunito, system-ui, sans-serif;
   color: var(--tinta);
   background: var(--fundo);
@@ -99,8 +126,6 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .palco-cena { height: clamp(150px, 30dvh, 280px); background: #efd3ce; }
 .tela-atendimento.larga .palco-cena { height: clamp(260px, 42dvh, 460px); }
 .palco-cena .cena { display: block; }
-.alternar-palco { position: absolute; top: 10px; right: 10px; z-index: 1; display: flex; align-items: center; gap: 4px; border: none; border-radius: 999px; background: rgba(255, 255, 255, .92); padding: 6px 10px; font-size: 12px; font-weight: 800; cursor: pointer; }
-.palco.recolhido .alternar-palco { position: static; margin: 8px 10px 0; background: rgba(255, 255, 255, .14); color: #fff; }
 .palco.recolhido { display: flex; flex-direction: column; }
 
 .monitor { background: #10231f; color: #fff; padding: 8px 12px 10px; display: flex; flex-direction: column; gap: 6px; }
@@ -317,3 +342,69 @@ body { overflow-x: clip; }
 .escore-conferencia .marca { font-weight: 800; width: 18px; flex: none; }
 .escore-conferencia .cumprido .marca { color: var(--primaria); }
 .escore-conferencia .nao-cumprido .marca { color: #b42318; }
+
+/* ---------------------------------------------- E1: fundamentos visuais */
+@media (prefers-reduced-motion: reduce) {
+  :root { --rapido: 0ms; --medio: 0ms; --lento: 0ms; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+/* botões respondem ao toque */
+.botao-topo, .voltar, .botao-acao, .chip, .item-acao, .botao-principal, .botao-secundario, .enviar, .roteiro, .microfone, .pilula-palco, .escore-opcao, .opcao-fala, .botao-reavaliar, .caso, .fechar {
+  transition: transform var(--rapido) ease, background-color var(--medio) ease, border-color var(--medio) ease, box-shadow var(--medio) ease, opacity var(--medio) ease;
+}
+:is(.botao-topo, .voltar, .botao-acao, .chip, .item-acao, .botao-principal, .botao-secundario, .enviar, .roteiro, .microfone, .pilula-palco, .escore-opcao, .opcao-fala, .botao-reavaliar, .fechar):not(:disabled):active { transform: scale(.96); }
+.caso:active { transform: scale(.99); }
+.item-acao:not(:disabled):hover { border-color: var(--primaria); }
+.botao-topo { box-shadow: var(--sombra-1); }
+.voltar { box-shadow: var(--sombra-1); }
+
+/* topo do atendimento: local e nome inteiros */
+.cabecalho-local { line-height: 1.2; }
+.cabecalho-nome { line-height: 1.15; }
+.cabecalho-nome small { font-size: .82em; font-weight: 700; color: var(--suave); }
+.cabecalho-texto > div { white-space: normal; overflow: visible; text-overflow: clip; }
+@media (max-width: 480px) {
+  .cabecalho { padding: 12px 12px 10px; }
+  .cabecalho-sala { display: none; }
+  .cabecalho-nome { font-size: 15px; }
+  .cabecalho-local { letter-spacing: .02em; font-size: 11px; white-space: nowrap !important; }
+  .cabecalho { gap: 6px; }
+  .cabecalho-idade { display: block; font-size: 12px !important; }
+  .cabecalho-virgula { display: none; }
+  .cabecalho .relogio { padding: 6px 10px; }
+}
+
+/* folhas: nada encolhe dentro da área que rola (a busca e o "Reavaliar" ficavam esmagados) */
+.folha-conteudo > * { flex-shrink: 0; }
+.folha-fundo { animation: escurecer var(--medio) ease both; }
+.folha { animation: subir var(--lento) var(--suave-saida) both; box-shadow: var(--sombra-3); }
+.folha-cabeca::before { content: ''; position: absolute; left: 50%; top: 6px; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: #c7d6d1; }
+.folha-cabeca { position: relative; padding-top: 20px; }
+@keyframes escurecer { from { background-color: rgba(16, 35, 31, 0); } }
+@keyframes subir { from { transform: translateY(40%); opacity: .4; } }
+@media (min-width: 900px) {
+  .folha-fundo { align-items: center; }
+  .folha { border-radius: 24px; max-height: 86dvh; animation-name: surgir; }
+  .folha-cabeca::before { display: none; }
+  @keyframes surgir { from { transform: translateY(16px) scale(.98); opacity: 0; } }
+}
+
+/* pílulas sobre a cena (celular): "O que já fiz" e "Recolher" */
+.pilulas-palco { position: absolute; top: 10px; left: 10px; right: 10px; z-index: 1; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; }
+.pilula-palco { pointer-events: auto; display: inline-flex; align-items: center; gap: 6px; min-height: 34px; border: none; border-radius: var(--raio-pilula); background: rgba(255, 255, 255, .94); box-shadow: var(--sombra-1); padding: 6px 12px; font-size: 13px; font-weight: 800; cursor: pointer; color: var(--tinta); white-space: nowrap; }
+.contador-pilula { min-width: 20px; height: 20px; border-radius: 10px; background: var(--primaria); color: #fff; font-size: 11px; display: inline-flex; align-items: center; justify-content: center; padding: 0 5px; animation: pulsar-contador var(--lento) var(--mola); }
+@keyframes pulsar-contador { from { transform: scale(.4); } }
+.palco.recolhido .pilulas-palco { position: static; padding: 8px 10px 0; }
+.palco.recolhido .pilula-palco { background: rgba(255, 255, 255, .14); color: #fff; box-shadow: none; }
+
+/* cartão "Reavaliar agora" com o texto inteiro */
+.botao-reavaliar { align-items: flex-start; }
+.botao-reavaliar span { min-width: 0; }
+.botao-reavaliar small { line-height: 1.35; }
+.botao-reavaliar svg { margin-top: 2px; }
+
+/* busca mais visível */
+.busca { height: 48px; padding-left: 42px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%234a5d58' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 14px center; box-shadow: var(--sombra-1); }
+.busca:focus { border-color: var(--primaria); outline: none; box-shadow: 0 0 0 3px rgba(14, 124, 107, .18); }
+.compositor input:focus { border-color: var(--primaria); outline: none; box-shadow: 0 0 0 3px rgba(14, 124, 107, .18); }
+

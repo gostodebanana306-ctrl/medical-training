@@ -167,10 +167,9 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
             <span className="contador">{dicasRestantes}</span>
           </button>
         )}
-        {!larga && (
-          <button type="button" className="botao-topo" onClick={() => setPainel('prontuario')} aria-label="Prontuário: o que já fiz">
-            <Icone nome="prontuario" />
-            {estado.ordens.length > 0 && <span className="contador">{estado.ordens.length}</span>}
+        {velocidade > 0 && podePausar && (
+          <button type="button" className="botao-topo" onClick={() => setPausado((p) => !p)} aria-label={pausado ? 'Continuar o relógio' : 'Pausar o relógio'}>
+            <Icone nome={pausado ? 'tocar' : 'pausa'} />
           </button>
         )}
         {leituraDisponivel() && (
@@ -183,11 +182,6 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
             title={lendo ? 'Voz ligada' : 'Voz desligada'}
           >
             <Icone nome={lendo ? 'som' : 'mudo'} />
-          </button>
-        )}
-        {velocidade > 0 && podePausar && (
-          <button type="button" className="botao-topo" onClick={() => setPausado((p) => !p)} aria-label={pausado ? 'Continuar o relógio' : 'Pausar o relógio'}>
-            <Icone nome={pausado ? 'tocar' : 'pausa'} />
           </button>
         )}
       </CabecalhoCaso>
@@ -208,10 +202,21 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
             </div>
           )}
           {!larga && (
-            <button type="button" className="alternar-palco" onClick={() => setPalcoAberto((a) => !a)} aria-expanded={palcoAberto}>
-              <Icone nome={palcoAberto ? 'recolher' : 'olho'} tamanho={16} />
-              {palcoAberto ? 'Recolher' : 'Ver paciente'}
-            </button>
+            <div className="pilulas-palco">
+              <button type="button" className="pilula-palco" onClick={() => setPainel('prontuario')}>
+                <Icone nome="prontuario" tamanho={16} />
+                O que já fiz
+                {estado.ordens.length > 0 && (
+                  <span className="contador-pilula" aria-label={`${estado.ordens.length} em andamento`}>
+                    {estado.ordens.length}
+                  </span>
+                )}
+              </button>
+              <button type="button" className="pilula-palco" onClick={() => setPalcoAberto((a) => !a)} aria-expanded={palcoAberto}>
+                <Icone nome={palcoAberto ? 'recolher' : 'olho'} tamanho={16} />
+                {palcoAberto ? 'Recolher' : 'Ver paciente'}
+              </button>
+            </div>
           )}
           {ubs ? <FichaConsultorio estado={estado} ctx={ctx} /> : <Monitor atual={estado.sinais} triagem={caso.estado_inicial} monitorizado={monit} />}
         </section>
@@ -292,7 +297,7 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
           <input
             value={texto}
             onChange={(e) => setTexto(e.target.value)}
-            placeholder={ditado.estado === 'ouvindo' ? 'Ouvindo…' : 'Pergunte ao paciente…'}
+            placeholder={ditado.estado === 'ouvindo' ? 'Ouvindo…' : 'Pergunte aqui…'}
             aria-label="Pergunta ao paciente"
             enterKeyHint="send"
           />

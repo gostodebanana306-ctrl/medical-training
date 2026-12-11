@@ -95,6 +95,22 @@ const CAMINHOS = {
       <path d="M17 9l5 6M22 9l-5 6" />
     </>
   ),
+  mais: (
+    <>
+      <circle cx="5" cy="12" r="1.4" fill="currentColor" />
+      <circle cx="12" cy="12" r="1.4" fill="currentColor" />
+      <circle cx="19" cy="12" r="1.4" fill="currentColor" />
+    </>
+  ),
+  busca: (
+    <>
+      <circle cx="11" cy="11" r="7" />
+      <path d="M20 20l-3.5-3.5" />
+    </>
+  ),
+  check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
+  subiu: <path d="M12 19V5M6 11l6-6 6 6" />,
+  desceu: <path d="M12 5v14M6 13l6 6 6-6" />,
 } as const
 
 export type NomeIcone = keyof typeof CAMINHOS

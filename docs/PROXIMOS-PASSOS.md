@@ -279,3 +279,109 @@ Cada ciclo termina com:
 | 10/12/2026 | 5a–5b | Motor de escores (M8): catálogo com o HEART (Six 2008), folha de preenchimento item a item, conferência com o esperado do caso (`correto: true`) e comparação no debriefing; caso P2 "Aperto no peito que vai e volta" (SCA sem supra na UPA) com ficha da Diretriz SBC 2021, ECG real com infra de ST (PTB-XL 02101), troponina que sobe na repetição, faixas de enoxaparina por contexto (`sca-sem-supra`), Dona Cida desenhada na cena da UPA (mão no peito com dor ≥ 4) e robô com 10 testes. Pendente: revisão médica de `evidencias/scassst.md` | ver `git log` |
 | 11/12/2026 | 6 | Ficha da dengue (MS, 6ª ed., 2024); estadiamento A–D como escore do tipo classificação; catálogos de exames, exame físico, orientações, diagnósticos e soro fisiológico em mL/kg; caso U3 "Febre, dor no corpo e uma vizinha com dengue" (grupo B na UBS, com retorno) e caso P4 "A febre passou, mas a barriga começou a doer" (grupo C na UPA); Dona Lourdes no consultório da UBS (janela e cartaz do mosquito) e Rafael na UPA; procedimentos (notificação) dentro de Orientar na UBS; "retorno para amanhã" quando é 1 dia; perguntas com dois sentidos ("teve algum sangramento?") resolvidas pelo que o caso responde; robô com 14 testes. Pendente: revisão médica de `evidencias/dengue.md` | ver `git log` |
 | 11/12/2026 | 7 | Motor: infusões contínuas (prescrever de novo ajusta a dose; "Correndo agora" e botão "Ajustar a dose"; seção "Infusões correndo" no prontuário), conversão de dose total ↔ por kg (incluindo mcg/min ↔ mcg/kg/min), `faixa_dose` em gatilhos e na rubrica, `dose_total` para volume em etapas, `unidade_padrao` no catálogo; ficha da sepse (Surviving Sepsis Campaign 2021); caso V2 "Febre, confusão e pressão baixa" (choque séptico de foco urinário) com Dona Sebastiana na maca da sala vermelha (olhos pesados com Glasgow < 15); exames de cultura com resultado "depois do atendimento"; robô com 11 testes e testes de conversão de dose. Pendente: revisão médica de `evidencias/sepse.md` | ver `git log` |
+
+## 8. Projeto de aperfeiçoamento visual (antes do ciclo 8)
+
+O motor, os casos e a estrutura das telas ficam como estão. Este projeto muda só a apresentação: a forma como o jogador vê, encontra e sente as coisas. Nenhuma função é removida.
+
+### 8.1 O que a auditoria mostrou (11/12/2026)
+Fiz um tour pelas telas no celular (390 px) e numa tela larga (1280 px). Os problemas encontrados:
+- **Topo do atendimento:** no celular, o local e o nome do paciente aparecem cortados ("UPA · CON…", "Sra. Apa…"). A causa são 3 ícones sem rótulo: dica, prontuário e voz.
+- **Elementos cortados:**
+  - o texto do cartão "Reavaliar agora" é cortado no celular;
+  - o botão "Recolher" fica cortado no alto da cena.
+- **Listas longas e planas:** exames, medicamentos e diagnósticos aparecem sem grupos e sem filtro rápido, e a busca tem pouco destaque.
+  - Aparecem escores fora de contexto, como o estadiamento da dengue num caso de dor no peito.
+- **Paciente parado:** não respira, não pisca e não reage na hora em que algo muda. As respostas aparecem de uma vez, sem a sensação de conversa.
+- **Mudanças pouco visíveis:** uma piora ou melhora dos sinais aparece só como número novo no monitor.
+- **Tela larga:**
+  - as folhas abrem como janela no meio, cobrindo o paciente;
+  - a área da conversa fica grande e vazia.
+- **Tela inicial:** é uma coluna estreita, sem visão de progresso, sem filtro e sem informações do caso (tempo, tema, dificuldade).
+- **Debriefing:** é uma página longa. A nota aparece sem destaque e não há resumo no topo.
+
+### 8.2 Regras do projeto
+- **Nada se perde:** toda ação que existe hoje continua a no máximo o mesmo número de toques. O robô (`testes/casos.test.ts`) continua tirando 100 em todos os casos.
+- **Movimento com propósito:** cada animação comunica algo, por exemplo:
+  - a respiração acompanha a FR;
+  - o paciente "fala" antes de a resposta aparecer;
+  - o sinal que piorou pisca uma vez.
+- **Acessibilidade:** com `prefers-reduced-motion`, as animações são desligadas e a informação continua presente (cor, texto, ícone). O foco do teclado e os rótulos `aria` são mantidos.
+- **Desempenho:** só CSS e SVG, sem biblioteca nova de animação. As animações usam `transform` e `opacity`.
+- **Uma etapa por vez:** cada etapa termina com:
+  - `tsc` e lint limpos e testes passando;
+  - capturas antes/depois no celular e na tela larga;
+  - commit e push;
+  - a prévia republicada;
+  - o registro em 7.9.
+
+### 8.3 Etapas
+**E1 — Fundamentos e correções rápidas**
+- [x] Tokens de design em `:root`:
+  - espaçamentos, raios e sombras;
+  - cores de estado: sucesso, atenção, perigo e informação;
+  - duração e curva dos movimentos (`--rapido`, `--medio`, `--lento`, `--mola`).
+- [x] Regra global de movimento reduzido.
+- [x] Topo do atendimento:
+  - "O que já fiz" saiu do topo e virou uma pílula com rótulo sobre a cena, ao lado de "Recolher", com contador de ordens em andamento. Continua a um toque; um menu "⋯" custaria um toque a mais e foi descartado;
+  - dica, pausa e voz continuam à vista;
+  - no celular a idade vai para uma linha própria e a sala ("Consultório", "Leito 1") só aparece na tela larga;
+  - local e nome não são mais cortados (conferido a 360 px nos três cenários).
+- [x] Cartão "Reavaliar agora" com o texto inteiro. Botão "Recolher/Ver paciente" sem corte.
+- [x] Folhas que sobem com animação (celular) e fundo que escurece aos poucos.
+- [x] Correção extra: dentro das folhas, nada encolhe. A busca e o "Reavaliar" eram esmagados pelo flex, e por isso a busca parecia fina. A busca ganhou lupa, sombra e foco verde.
+- [x] Botões com resposta ao toque (leve redução de escala).
+- Aceite: nenhum texto cortado no topo a 360 px; capturas sem sobreposição.
+
+**E2 — Conversa viva**
+- [ ] Indicador "digitando…" (três pontos) por um instante antes da resposta do paciente e da equipe. A resposta já está no estado; é só apresentação. Não aparece no movimento reduzido nem no relógio do plantão.
+- [ ] Mensagens que entram deslizando. Avatares pequenos na fala do paciente e da equipe.
+- [ ] Avisos de evento (resultado pronto, ordem concluída, paciente piorou) como aviso flutuante (toast) com ação "Ver". Também ficam na conversa.
+- [ ] Sinal vital que mudou ganha seta ↑/↓ e um realce curto no monitor, com a cor do sentido clínico.
+- Aceite: partida completa sem atraso perceptível; robô inalterado.
+
+**E3 — Paciente vivo**
+- [ ] Respiração: o tórax e os ombros sobem e descem no ritmo da FR, mais curtos e rápidos na dispneia.
+- [ ] Piscar natural, com intervalos irregulares. Olhos pesados no Glasgow < 15, como já existe.
+- [ ] Transições suaves de pele e postura quando um evento muda o paciente (palidez do choque, melhora da dispneia).
+- [ ] Gotas de suor que escorrem, em vez de paradas. Mão no peito com leve tremor de dor.
+- [ ] Consultório da UBS: o paciente respira e pisca.
+- Aceite: todos os casos com o paciente animado; movimento reduzido mostra a cena parada, como hoje.
+
+**E4 — Encontrar as coisas (listas e folhas)**
+- [ ] Busca com ícone, maior e fixa no alto da folha ao rolar.
+- [ ] Filtros em fichas (chips) por grupo:
+  - exames: laboratório, imagem, ECG e outros;
+  - medicamentos: classe;
+  - diagnósticos: sistema.
+  - Os grupos vêm de um campo novo e opcional no catálogo; sem ele, cai em "Outros".
+- [ ] Escores: primeiro os que o caso usa; os outros ficam em "Outros escores", recolhidos.
+- [ ] Itens já feitos com marca visual (✓) e cor, além do texto.
+- Aceite: os caminhos do robô continuam funcionando; Playwright joga 1 caso por cenário.
+
+**E5 — Tela larga como painel lateral**
+- [ ] A partir de 900 px, as folhas abrem como painel na coluna da conversa: o paciente e o monitor continuam à vista.
+- [ ] Barra de ações à esquerda da conversa, em vez de embaixo.
+- Aceite: na tela larga, o paciente nunca fica coberto.
+
+**E6 — Tela inicial**
+- [ ] Faixa de progresso: casos feitos do total e média das melhores notas.
+- [ ] Filtro por cenário (UBS · UPA · Sala vermelha).
+- [ ] Cartões com tema, tempo estimado e dificuldade.
+- [ ] Grade de 2–3 colunas na tela larga.
+- [ ] Entrada animada dos cartões.
+- Aceite: cartão com a mesma informação de hoje e mais as novas.
+
+**E7 — Debriefing**
+- [ ] Nota com contagem animada e anel colorido.
+- [ ] Resumo no topo (3 acertos e 3 pontos a melhorar). As seções abrem e fecham.
+- [ ] Botões "Jogar de novo" e "Próximo caso".
+- Aceite: todas as seções de hoje continuam; leitura em telas menores.
+
+### 8.4 Ordem
+E1 → E2 → E3 → E4 → E5 → E6 → E7, e depois o **ciclo 8 (U4 cistite)**. Os casos seguintes já nascem com a interface nova.
+
+### 8.5 Registro do projeto
+| Data | Etapa | O que foi feito | Commit |
+|---|---|---|---|
+| 11/12/2026 | E1 | Tokens de design e de movimento; movimento reduzido global; topo do atendimento sem cortes (idade em linha própria, "O que já fiz" como pílula com rótulo sobre a cena); folhas que sobem com alça; itens das folhas sem encolher (busca e "Reavaliar agora" inteiros); busca com lupa; resposta ao toque nos botões | ver `git log` |
