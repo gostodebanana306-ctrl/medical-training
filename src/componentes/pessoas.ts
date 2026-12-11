@@ -13,9 +13,15 @@ export type PessoaUPA = {
   penteado: 'coque' | 'curto'
   blusa: [string, string]
   gola: string
+  /** Contorno do cabelo curto e cor das sobrancelhas (padrão: grisalhos). */
+  cabeloTraco?: string
+  sobrancelha?: string
   brinco?: string
   oculos?: boolean
   rugas?: boolean
+  barba?: boolean
+  /** Onde a dor leva a mão: no peito (padrão), na barriga, ou dor no corpo todo (sem gesto). */
+  dor?: 'peito' | 'barriga' | 'corpo'
 }
 
 export const MARIANA: PessoaUPA = {
@@ -44,4 +50,36 @@ export const APARECIDA: PessoaUPA = {
   brinco: '#D9DDE3',
   oculos: true,
   rugas: true,
+}
+
+export const LOURDES: PessoaUPA = {
+  id: 'lourdes',
+  pele: ['#9A6A4A', '#83563A', '#6A452E'],
+  palida: ['#A07C64', '#8A6A55', '#715644'],
+  sombra: '#77503A',
+  orelha: ['#86593D', '#7C5237'],
+  cabelo: '#E4E1DC',
+  penteado: 'coque',
+  sobrancelha: '#CFCAC3',
+  blusa: ['#7CC29A', '#3F8C64'],
+  gola: '#2F6F4E',
+  brinco: '#E8C66A',
+  rugas: true,
+  dor: 'corpo',
+}
+
+export const RAFAEL: PessoaUPA = {
+  id: 'rafael',
+  pele: ['#E3B791', '#CF9E78', '#B4815D'],
+  palida: ['#E2CBB6', '#CDB49E', '#B29A85'],
+  sombra: '#C08C67',
+  orelha: ['#D3A07B', '#C99572'],
+  cabelo: '#2B211C',
+  penteado: 'curto',
+  cabeloTraco: '#1C1512',
+  sobrancelha: '#2B211C',
+  blusa: ['#5F93D3', '#3A69AE'],
+  gola: '#2F5A94',
+  barba: true,
+  dor: 'barriga',
 }

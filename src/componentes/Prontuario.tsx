@@ -1,4 +1,4 @@
-import { MINUTOS_POR_DIA, consultasDo, descreverReceita, momentoNoCaso, nomeDoAlvo, prescreveReceita, separar, ultimaConsulta, type Contexto, type Estado, type Registro } from '../motor/simulacao'
+import { MINUTOS_POR_DIA, consultasDo, descreverReceita, momentoNoCaso, nomeDoAlvo, prescreveReceita, resumoEscore, separar, ultimaConsulta, type Contexto, type Estado, type Registro } from '../motor/simulacao'
 
 const TIPO: Record<string, string> = {
   impressao: 'Impressão',
@@ -21,7 +21,8 @@ function descrever(r: Pick<Registro, 'acao' | 'detalhe' | 'conferenciaEscore'>, 
   const [tipo, alvo] = separar(r.acao)
   if (tipo === 'impressao') return { estavel: 'Estável', 'potencialmente-grave': 'Potencialmente grave', grave: 'Grave' }[alvo] ?? alvo
   const nome = nomeDoAlvo(r.acao, ctx)
-  if (r.conferenciaEscore) return `${nome}: ${r.conferenciaEscore.total}${r.conferenciaEscore.faixa ? ` (${r.conferenciaEscore.faixa})` : ''}`
+  const escore = tipo === 'escore' ? ctx.conteudo.escores.find((x) => x.id === alvo) : undefined
+  if (r.conferenciaEscore && escore) return `${nome}: ${resumoEscore(escore, r.conferenciaEscore)}`
   const rx = r.detalhe?.prescricao
   return rx ? descreverReceita(nome, rx) : nome
 }

@@ -350,6 +350,12 @@ export function nomeEnfermagem(ctx: Contexto): string {
   return ctx.caso.equipe?.enfermagem ?? 'Enfermagem'
 }
 
+/** "9 pontos (alto risco)" num escore que soma; "Grupo C" numa classificação. */
+export function resumoEscore(escore: Pick<Conteudo['escores'][number], 'tipo'>, conf: Pick<ConferenciaEscore, 'total' | 'faixa'>): string {
+  if (escore.tipo === 'classificacao') return conf.faixa ?? String(conf.total)
+  return `${conf.total} ${conf.total === 1 ? 'ponto' : 'pontos'}${conf.faixa ? ` (${conf.faixa})` : ''}`
+}
+
 /** Valor atual de uma resposta/achado/resultado: o último evento que o mudou, senão o do caso. */
 function atual(estado: Estado, ctx: Contexto, bloco: 'anamnese' | 'exame_fisico' | 'exames', id: string): string | undefined {
   for (let i = estado.eventosAplicados.length - 1; i >= 0; i--) {
@@ -360,6 +366,11 @@ function atual(estado: Estado, ctx: Contexto, bloco: 'anamnese' | 'exame_fisico'
   if (bloco === 'anamnese') return ctx.caso.anamnese.respostas[id]
   if (bloco === 'exame_fisico') return ctx.caso.exame_fisico[id]
   return ctx.caso.exames[id]?.resultado
+}
+
+/** O caso (ou um evento já ocorrido) tem fala própria para esta intenção da anamnese? */
+export function temRespostaPropria(estado: Estado, ctx: Contexto, id: string): boolean {
+  return atual(estado, ctx, 'anamnese', id) !== undefined
 }
 
 /** Resultado de um exame já pronto, ou undefined se ainda não saiu. */
@@ -535,7 +546,7 @@ export function agir(estado: Estado, acao: string, ctx: Contexto, detalhe?: Deta
       const conf = conferirEscore(escore, detalhe?.escore, caso.escores[alvo]?.itens)
       if (!conf) return recusar(s, `Preencha todos os itens do ${escore.nome}.`)
       registro = { ...registro, conferenciaEscore: conf }
-      resposta = `${escore.nome}: ${conf.total} ${conf.total === 1 ? 'ponto' : 'pontos'}${conf.faixa ? ` (${conf.faixa})` : ''}.`
+      resposta = `${escore.nome}: ${resumoEscore(escore, conf)}.`
       s = falar(s, { minuto: m, de: 'sistema', texto: resposta })
       break
     }

@@ -126,6 +126,8 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .prontuario-lateral h2 { margin: 0 0 8px; font-size: 16px; font-weight: 800; }
 .prontuario { display: flex; flex-direction: column; gap: 14px; }
 .prontuario h3 { margin: 0 0 6px; font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--suave); }
+.procedimentos-ubs { margin-top: 18px; }
+.procedimentos-ubs h3 { margin: 0 0 6px; font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--suave); }
 .prontuario ul, .prontuario ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .prontuario li { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; align-items: baseline; }
 .prontuario li small { color: var(--suave); font-size: 12px; white-space: nowrap; }

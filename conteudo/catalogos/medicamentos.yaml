@@ -6,12 +6,17 @@
   sinonimos: [metamizol, novalgina]
   vias: [vo, iv, im]
   apresentacoes: ["Comprimido 500 mg", "Ampola 500 mg/mL (2 mL)"]
+  doses:
+    # dengue (evidencias/dengue.md, D7): o MS cita 500 mg até de 6/6 h; 1 g por dose fica aceito (ponto em aberto 2)
+    - { indicacao: "Febre ou dor na dengue (adulto): 500 mg a 1 g até de 6/6 h", via: vo, min: 500, max: 1000, unidade: mg, frequencias: [4x-dia, se-necessario], diaria_max: 4000, ref: ms-dengue-2024 }
   disponivel: { ubs: true, upa: true, sala-vermelha: true }
 - id: paracetamol
   nome: Paracetamol
   sinonimos: [acetaminofeno, tylenol]
   vias: [vo]
   apresentacoes: ["Comprimido 500 mg", "Comprimido 750 mg"]
+  doses:
+    - { indicacao: "Febre ou dor na dengue (adulto): 500 mg de 4/4 h ou 1 g de 6/6 h, no máximo 4 g/dia", via: vo, min: 500, max: 1000, unidade: mg, frequencias: [4x-dia, 6x-dia, se-necessario], diaria_max: 4000, ref: ms-dengue-2024 }
   disponivel: { ubs: true, upa: true, sala-vermelha: true }
 
 # --- síndrome coronariana aguda (ficha: evidencias/iam-csst.md) ---
@@ -252,4 +257,33 @@
   sinonimos: [antibiótico, zitromax]
   vias: [vo]
   apresentacoes: ["Comprimido 500 mg"]
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }
+
+# --- dengue (ficha: evidencias/dengue.md) ---
+- id: soro-fisiologico
+  nome: Soro fisiológico 0,9%
+  sinonimos: [sf, sf 0,9%, cloreto de sódio 0,9%, soro, solução salina, hidratação venosa, expansão volêmica]
+  vias: [iv]
+  apresentacoes: ["Bolsa 500 mL", "Bolsa 1.000 mL"]
+  doses:
+    - { indicacao: "Dengue grupo C: expansão de 10 mL/kg em 1 hora (repete na 2ª hora até o hematócrito)", via: iv, min: 10, max: 10, unidade: mL/kg, contexto: dengue-grupo-c, ref: ms-dengue-2024 }
+    - { indicacao: "Dengue grupo C: manutenção, 25 mL/kg em 6 h e depois 25 mL/kg em 8 h", via: iv, min: 25, max: 25, unidade: mL/kg, contexto: dengue-grupo-c, ref: ms-dengue-2024 }
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }
+- id: ibuprofeno
+  nome: Ibuprofeno
+  sinonimos: [advil, alivium, anti-inflamatório, aine]
+  vias: [vo]
+  apresentacoes: ["Comprimido 400 mg", "Comprimido 600 mg"]
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }
+- id: diclofenaco
+  nome: Diclofenaco
+  sinonimos: [voltaren, cataflam, anti-inflamatório, aine]
+  vias: [vo, im]
+  apresentacoes: ["Comprimido 50 mg", "Ampola 75 mg/3 mL"]
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }
+- id: ondansetrona
+  nome: Ondansetrona
+  sinonimos: [vonau, zofran, antiemético, remédio para enjoo]
+  vias: [vo, iv]
+  apresentacoes: ["Comprimido 4 mg e 8 mg", "Ampola 2 mg/mL (4 mL)"]
   disponivel: { ubs: true, upa: true, sala-vermelha: true }

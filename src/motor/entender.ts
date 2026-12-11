@@ -73,13 +73,24 @@ export function candidatos(pergunta: string, indice: Indice, quantos = 3): Candi
     .slice(0, quantos)
 }
 
-export function entender(pergunta: string, indice: Indice): Entendimento {
+/**
+ * Liga a pergunta a uma intenção. `temResposta` (opcional) diz se o caso responde
+ * a intenção com uma fala própria: quando duas intenções empatam (ex.: "teve algum
+ * sangramento?" serve a sangramento atual e a antecedente de sangramento) e só uma
+ * tem fala no caso, o paciente entende a pergunta no sentido que faz sentido para ele.
+ */
+export function entender(pergunta: string, indice: Indice, temResposta?: (id: string) => boolean): Entendimento {
   const lista = candidatos(pergunta, indice)
   const [primeiro, segundo] = lista
   if (!primeiro || primeiro.pontuacao < LIMIAR_DUVIDA) return { tipo: 'nao-entendido' }
   const folga = primeiro.pontuacao - (segundo?.pontuacao ?? 0)
-  if (primeiro.pontuacao >= LIMIAR_CERTEZA && (folga >= MARGEM_MINIMA || primeiro.pontuacao === 1)) {
+  if (primeiro.pontuacao >= LIMIAR_CERTEZA && folga >= MARGEM_MINIMA) {
     return { tipo: 'entendido', intencao: primeiro.intencao, pontuacao: primeiro.pontuacao }
+  }
+  if (primeiro.pontuacao >= LIMIAR_CERTEZA && temResposta) {
+    const empatadas = lista.filter((c) => primeiro.pontuacao - c.pontuacao < MARGEM_MINIMA)
+    const doCaso = empatadas.filter((c) => temResposta(c.intencao.id))
+    if (doCaso.length === 1) return { tipo: 'entendido', intencao: doCaso[0].intencao, pontuacao: doCaso[0].pontuacao }
   }
   return { tipo: 'duvida', opcoes: lista.filter((c) => c.pontuacao >= LIMIAR_DUVIDA) }
 }

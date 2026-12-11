@@ -17,6 +17,8 @@ type Props = {
   preencher?: boolean
   preocupado?: boolean
   pessoa?: PessoaUPA
+  /** UPA (régua de oxigênio e oxímetro) ou consultório da UBS (janela e cartaz). */
+  local?: 'upa' | 'ubs'
 }
 
 /** Falta de ar visível: FR alta ou SpO2 baixa. */
@@ -24,16 +26,20 @@ function comDispneia(s: Sinais): boolean {
   return s.fr >= 25 || s.spo2 < 92
 }
 
-export function CenaUPA({ descricao, sinais, monitor, altura = 300, preencher, preocupado, pessoa = MARIANA }: Props) {
+export function CenaUPA({ descricao, sinais, monitor, altura = 300, preencher, preocupado, pessoa = MARIANA, local = 'upa' }: Props) {
   const largura = (altura * 390) / 372
   const p = pessoa
   const g = (nome: string) => `upa-${p.id}-${nome}`
   const dispneia = comDispneia(sinais)
   const grave = sinais.spo2 < 91 || sinais.fr > 30 || sinais.pas < 90
   // dor no peito: mão no esterno e suor (só sem falta de ar, que tem a própria postura)
-  const dorNoPeito = !dispneia && sinais.dor >= 4
+  const comDor = !dispneia && sinais.dor >= 4
+  const dorNoPeito = comDor && (p.dor ?? 'peito') === 'peito'
+  const dorNaBarriga = comDor && p.dor === 'barriga'
+  const febril = sinais.temp >= 38
   const suando = grave || dorNoPeito
-  const aflita = dispneia || preocupado || dorNoPeito
+  const aflita = dispneia || preocupado || comDor
+  const sobrancelha = p.sobrancelha ?? (p.penteado === 'coque' ? p.cabelo : '#8F8780')
   const pele = grave ? p.palida : p.pele
   // inclinada para a frente: cabeça mais baixa e um pouco maior (mais perto)
   const cabeca = dispneia ? 'translate(195 150) scale(1.06) translate(-195 -128)' : 'translate(0 0)'
@@ -69,17 +75,34 @@ export function CenaUPA({ descricao, sinais, monitor, altura = 300, preencher, p
       <rect width="390" height="372" fill={`url(#${g('parede')})`} />
       <rect y="300" width="390" height="72" fill="#E6D3B0" />
 
-      {/* régua de gases na parede: oxigênio */}
-      <rect x="18" y="40" width="64" height="18" rx="4" fill="#DADFE3" />
-      <rect x="30" y="58" width="16" height="30" rx="3" fill="#2E9E6A" />
-      <circle cx="38" cy="96" r="11" fill="#FFFFFF" stroke="#9AA7B0" strokeWidth="2" />
-      <path d="M38 96v-7" stroke="#2E9E6A" strokeWidth="2.5" strokeLinecap="round" />
-      <path d="M38 107q-4 40 12 70" fill="none" stroke="#9FD3C0" strokeWidth="3" opacity=".8" />
-
-      {/* placa da sala */}
-      <rect x="290" y="30" width="78" height="44" rx="6" fill="#FFFFFF" stroke="#E7D6B6" />
-      <path d="M306 44h10v-8h8v8h10v8h-10v8h-8v-8h-10z" fill="#E25C4A" transform="translate(-4 0) scale(.9) translate(20 4)" />
-      <path d="M330 46h28M330 56h20" stroke="#B9A887" strokeWidth="4" strokeLinecap="round" />
+      {local === 'upa' ? (
+        <>
+          {/* régua de gases na parede: oxigênio */}
+          <rect x="18" y="40" width="64" height="18" rx="4" fill="#DADFE3" />
+          <rect x="30" y="58" width="16" height="30" rx="3" fill="#2E9E6A" />
+          <circle cx="38" cy="96" r="11" fill="#FFFFFF" stroke="#9AA7B0" strokeWidth="2" />
+          <path d="M38 96v-7" stroke="#2E9E6A" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M38 107q-4 40 12 70" fill="none" stroke="#9FD3C0" strokeWidth="3" opacity=".8" />
+          {/* placa da sala */}
+          <rect x="290" y="30" width="78" height="44" rx="6" fill="#FFFFFF" stroke="#E7D6B6" />
+          <path d="M306 44h10v-8h8v8h10v8h-10v8h-8v-8h-10z" fill="#E25C4A" transform="translate(-4 0) scale(.9) translate(20 4)" />
+          <path d="M330 46h28M330 56h20" stroke="#B9A887" strokeWidth="4" strokeLinecap="round" />
+        </>
+      ) : (
+        <>
+          {/* UBS: janela e cartaz contra o mosquito */}
+          <rect x="18" y="34" width="72" height="84" rx="6" fill="#CFE8F2" stroke="#FFFFFF" strokeWidth="5" />
+          <path d="M54 36v80M20 76h68" stroke="#FFFFFF" strokeWidth="4" />
+          <rect x="296" y="26" width="72" height="92" rx="5" fill="#FFFFFF" stroke="#E7D6B6" />
+          <rect x="304" y="34" width="56" height="16" rx="3" fill="#2E9E6A" />
+          <g transform="translate(332 76)" stroke="#3B3B3B" strokeWidth="2" strokeLinecap="round" fill="none">
+            <ellipse cx="0" cy="0" rx="10" ry="4" fill="#3B3B3B" />
+            <path d="M-4 -2l-8 -10M4 -2l8 -10M-6 3l-8 8M6 3l8 8M0 4v10" />
+            <path d="M-20 -20l40 40" stroke="#E25C4A" strokeWidth="3" />
+          </g>
+          <path d="M306 104h52M306 111h36" stroke="#B9A887" strokeWidth="3" strokeLinecap="round" />
+        </>
+      )}
 
       {/* poltrona */}
       <rect x="92" y="138" width="206" height="200" rx="34" fill={`url(#${g('poltrona')})`} />
@@ -106,7 +129,7 @@ export function CenaUPA({ descricao, sinais, monitor, altura = 300, preencher, p
             <path d="M148 128C144 84 166 62 195 62C224 62 246 84 242 128C236 100 222 84 195 82C168 84 154 100 148 128Z" fill={p.cabelo} />
           </>
         ) : (
-          <g fill={p.cabelo} stroke="#A9A49D" strokeWidth="1.5">
+          <g fill={p.cabelo} stroke={p.cabeloTraco ?? '#A9A49D'} strokeWidth="1.5">
             <circle cx="160" cy="92" r="18" />
             <circle cx="230" cy="92" r="18" />
             <circle cx="176" cy="74" r="20" />
@@ -133,9 +156,18 @@ export function CenaUPA({ descricao, sinais, monitor, altura = 300, preencher, p
         )}
         {/* sobrancelhas */}
         {aflita ? (
-          <path d="M165 110q10-6 19 0M206 110q10-6 19 0" fill="none" stroke={p.penteado === 'coque' ? p.cabelo : '#8F8780'} strokeWidth="4.2" strokeLinecap="round" />
+          <path d="M165 110q10-6 19 0M206 110q10-6 19 0" fill="none" stroke={sobrancelha} strokeWidth="4.2" strokeLinecap="round" />
         ) : (
-          <path d="M165 110q10-3 19 0M206 110q10-3 19 0" fill="none" stroke={p.penteado === 'coque' ? p.cabelo : '#8F8780'} strokeWidth="4.2" strokeLinecap="round" />
+          <path d="M165 110q10-3 19 0M206 110q10-3 19 0" fill="none" stroke={sobrancelha} strokeWidth="4.2" strokeLinecap="round" />
+        )}
+        {p.barba && (
+          <path d="M158 146C162 174 178 190 195 192C212 190 228 174 232 146C226 168 212 180 195 180C178 180 164 168 158 146Z" fill="#2B211C" opacity=".22" />
+        )}
+        {febril && (
+          <>
+            <ellipse cx="168" cy="146" rx="10" ry="6" fill="#E0574A" opacity=".28" />
+            <ellipse cx="222" cy="146" rx="10" ry="6" fill="#E0574A" opacity=".28" />
+          </>
         )}
         {p.rugas && (
           <path d="M180 98q15-4 30 0M171 146q-5 9 1 17M219 146q5 9-1 17M162 128q-3 3-6 2M228 128q3 3 6 2" fill="none" stroke="#9A6A4C" strokeWidth="1.6" strokeLinecap="round" opacity=".55" />
@@ -180,6 +212,14 @@ export function CenaUPA({ descricao, sinais, monitor, altura = 300, preencher, p
           <path d="M292 300q4 34-12 52" fill="none" stroke={`url(#${g('blusa')})`} strokeWidth="32" strokeLinecap="round" />
           <path d="M274 352q-40 12-70 2" fill="none" stroke={p.orelha[0]} strokeWidth="20" strokeLinecap="round" />
         </>
+      ) : dorNaBarriga ? (
+        <>
+          <path d="M98 300q4 30 50 30q20 0 32 -6" fill="none" stroke={`url(#${g('blusa')})`} strokeWidth="32" strokeLinecap="round" />
+          <ellipse cx="196" cy="322" rx="18" ry="13" fill={p.orelha[0]} />
+          <path d="M184 316q12 -4 24 2M184 324q12 -4 24 2" fill="none" stroke={p.sombra} strokeWidth="1.8" strokeLinecap="round" />
+          <path d="M292 300q4 34-12 52" fill="none" stroke={`url(#${g('blusa')})`} strokeWidth="32" strokeLinecap="round" />
+          <path d="M274 352q-40 12-70 2" fill="none" stroke={p.orelha[0]} strokeWidth="20" strokeLinecap="round" />
+        </>
       ) : dispneia ? (
         <>
           <path d="M96 300q-4 40 0 72" fill="none" stroke={`url(#${g('blusa')})`} strokeWidth="32" strokeLinecap="round" />
@@ -194,14 +234,16 @@ export function CenaUPA({ descricao, sinais, monitor, altura = 300, preencher, p
         </>
       )}
 
-      {/* oxímetro no dedo */}
-      <g transform={dispneia ? 'translate(250 300)' : 'translate(214 316)'}>
+      {/* oxímetro no dedo (só na UPA) */}
+      {local === 'upa' && (
+      <g transform={dispneia ? 'translate(250 300)' : dorNaBarriga ? 'translate(240 334)' : 'translate(214 316)'}>
         <rect width="46" height="28" rx="7" fill="#F7F9F8" stroke="#C9D6D2" />
         <rect x="5" y="5" width="36" height="18" rx="3" fill="#10231F" />
         <text x="23" y="19" textAnchor="middle" fill="#7CC7FF" fontFamily="Nunito, sans-serif" fontSize="12" fontWeight="800">
           {monitor ? sinais.spo2 : '- -'}
         </text>
       </g>
+      )}
     </svg>
   )
 }

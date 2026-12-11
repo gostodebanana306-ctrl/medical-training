@@ -100,3 +100,27 @@ describe('entendimento · ontologia ampliada', () => {
     expect(diretas.length / todas.length).toBeGreaterThanOrEqual(0.8)
   })
 })
+
+describe('entendimento · empate entre sentidos', () => {
+  it('pergunta exata de duas intenções vira dúvida sem o caso', () => {
+    const r = entender('teve algum sangramento?', indice)
+    expect(r.tipo).toBe('duvida')
+    if (r.tipo === 'duvida') expect(r.opcoes.map((o) => o.intencao.id)).toEqual(expect.arrayContaining(['AP.sangramento', 'ISDA.sangramento_atual']))
+  })
+
+  it('no empate, vale o sentido que o caso responde', () => {
+    const dengue = entender('teve algum sangramento?', indice, (id) => id === 'ISDA.sangramento_atual')
+    const iam = entender('teve algum sangramento?', indice, (id) => id === 'AP.sangramento')
+    expect(dengue.tipo === 'entendido' && dengue.intencao.id).toBe('ISDA.sangramento_atual')
+    expect(iam.tipo === 'entendido' && iam.intencao.id).toBe('AP.sangramento')
+  })
+
+  it('se o caso responde os dois sentidos, continua perguntando', () => {
+    expect(entender('teve algum sangramento?', indice, () => true).tipo).toBe('duvida')
+  })
+
+  it('"está urinando?" é sobre a diurese, não sobre poliúria', () => {
+    const r = entender('está urinando?', indice)
+    expect(r.tipo === 'entendido' && r.intencao.id).toBe('ISDA.urina')
+  })
+})

@@ -126,7 +126,7 @@ export const ManobraSchema = z.strictObject({
   achado_normal: z.string().min(1),
 })
 
-export const UNIDADES_DOSE = ['mg', 'mcg', 'g', 'UI', 'mL', 'mg/kg', 'mcg/kg', 'mcg/kg/min', 'jatos', 'inalacoes', 'gotas'] as const
+export const UNIDADES_DOSE = ['mg', 'mcg', 'g', 'UI', 'mL', 'mL/kg', 'mg/kg', 'mcg/kg', 'mcg/kg/min', 'jatos', 'inalacoes', 'gotas'] as const
 export const VIAS = ['vo', 'sl', 'iv', 'im', 'sc', 'inalatoria', 'nasal', 'retal', 'topica'] as const
 /** Frequências de uma receita para casa. */
 export const FREQUENCIAS = ['1x-dia', '2x-dia', '3x-dia', '4x-dia', '6x-dia', 'se-necessario', 'dose-unica'] as const
@@ -194,6 +194,8 @@ export const EscoreSchema = z.strictObject({
   nome: z.string().min(1),
   /** Para que serve, em uma frase (aparece no topo do formulário). */
   descricao: z.string().min(1),
+  /** `soma`: os pontos somam e o total cai numa faixa (HEART). `classificacao`: o resultado é a faixa, sem total (grupos da dengue). */
+  tipo: z.enum(['soma', 'classificacao']).default('soma'),
   itens: z
     .array(
       z.strictObject({

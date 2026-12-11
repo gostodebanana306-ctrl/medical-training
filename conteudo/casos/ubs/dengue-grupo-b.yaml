@@ -1,0 +1,461 @@
+# Caso U3 · UBS · Dengue sem sinais de alarme, grupo B (idosa e hipertensa)
+# Consulta 1 (3º dia de febre): estadiar, hemograma com resultado em 2 h, hidratação oral, sem AINE, notificar.
+# Retorno no dia seguinte (a febre passou): é a fase crítica; procurar sinais de alarme e repetir o hemograma.
+# Ficha de evidências: evidencias/dengue.md
+
+id: dengue-grupo-b
+versao: 1
+titulo: "Febre, dor no corpo e uma vizinha com dengue"
+cenario: ubs
+niveis: [academico, padrao, plantao]
+status: rascunho
+contexto: >-
+  Você é médico de família numa UBS durante uma epidemia de dengue no bairro. Na epidemia, a UBS
+  colhe o hemograma na hora e o laboratório municipal libera o resultado em cerca de 2 horas;
+  a paciente pode esperar na sala de observação. Há dipirona e paracetamol na farmácia, sais de
+  reidratação oral e cartão de acompanhamento da dengue. A UPA de referência fica a 15 minutos.
+equipe: { enfermagem: "Téc. Sônia" }
+duracao_max_min: 180
+
+consultas:
+  - id: inicial
+    rotulo: Consulta 1
+    dias: 0
+    triagem:
+      - "Tax 38,6 °C · PA 134/82 mmHg (sentada) · FC 96 bpm"
+      - "FR 16 irpm · SpO2 97% · peso 64 kg"
+      - "Classificação de risco: verde"
+  - id: retorno
+    rotulo: Retorno (dia seguinte)
+    dias: 1
+    fala_abertura: "Bom dia, doutor. A febre passou ontem à noite. Vim como o senhor pediu."
+    triagem:
+      - "Tax 36,4 °C · PA 128/80 mmHg (sentada) · FC 84 bpm"
+      - "FR 16 irpm · SpO2 98%"
+
+objetivos:
+  - Reconhecer o caso suspeito de dengue e procurar ativamente os sinais de alarme.
+  - Estadiar como grupo B pela idade e pela comorbidade, mesmo sem sinal de alarme.
+  - "Grupo B: hemograma obrigatório e observação com hidratação oral até o resultado."
+  - Tratar a febre com dipirona ou paracetamol e proibir AAS e anti-inflamatórios.
+  - Notificar, orientar sinais de alarme e marcar o retorno no dia da melhora da febre.
+  - No retorno, reestadiar na fase crítica e manter o acompanhamento diário.
+
+referencias:
+  - id: ms-dengue-2024
+    documento: "Ministério da Saúde. Dengue: diagnóstico e manejo clínico – adulto e criança. 6ª ed. Brasília, 2024"
+    ano: 2024
+    url: "https://www.gov.br/saude/pt-br/centrais-de-conteudo/publicacoes/svsa/dengue/dengue-diagnostico-e-manejo-clinico-adulto-e-crianca"
+
+paciente:
+  nome: Maria de Lourdes Santos
+  idade: 68
+  sexo: F
+  ocupacao: merendeira aposentada
+  peso_kg: 64
+  personalidade: [falante, cuidadosa, com medo de remédio forte]
+  avatar: lourdes-68
+
+impressao_inicial:
+  esperada: estavel
+  fala_abertura: "Boa tarde, doutor. Tô com uma febre que não passa e o corpo todo moído. Acho que é essa dengue."
+  achados: [Rosto avermelhado, Fácies de cansaço]
+  distratores: [Palidez, Sudorese fria, Dispneia, Confusão]
+
+anamnese:
+  respostas:
+    QP.motivo: "Febre e dor no corpo, doutor. Faz três dias."
+    ID.nome: "Maria de Lourdes Santos. Pode me chamar de Dona Lourdes."
+    ID.idade: "Sessenta e oito."
+    ID.ocupacao: "Fui merendeira de escola. Hoje sou aposentada."
+    ID.peso: "Uns 64 quilos."
+    HDA.inicio: "Começou anteontem de manhã… não, foi antes. Hoje é o terceiro dia."
+    HDA.dia_febre: "Faz três dias. Ontem deu 39 no termômetro. Baixa com remédio e volta."
+    HDA.evolucao: "Tá igual. A febre vem e vai."
+    HDA.tratamento_previo: "Tomei paracetamol que eu tinha em casa. Ia tomar um anti-inflamatório da minha filha, mas fiquei com medo."
+    ISDA.febre: "Febre alta, 39. Com calafrio."
+    ISDA.cefaleia: "Dor de cabeça forte, na testa."
+    ISDA.dor_retro_orbitaria: "Dói atrás dos olhos, principalmente quando eu mexo eles."
+    ISDA.mialgia: "O corpo todo dói, as costas, as pernas. Parece que levei uma surra."
+    ISDA.pele: "Apareceu umas manchinhas vermelhas no peito hoje, não coça."
+    ISDA.nausea_vomito: "Um enjoo, sem vontade de comer. Vomitar, não."
+    ISDA.dor_abdominal: "Dor na barriga, não."
+    ISDA.sangramento_atual: "Não, nada de sangue. Nem gengiva, nem nariz."
+    ISDA.tontura: "Não, só fraqueza."
+    ISDA.sincope: "Não desmaiei."
+    ISDA.urina: "Tô fazendo xixi normal. A última vez foi antes de vir pra cá."
+    ISDA.diarreia: "Não."
+    ISDA.dispneia: "Falta de ar, não."
+    ISDA.tosse: "Não tô com tosse."
+    ISDA.coriza: "Nariz escorrendo, não."
+    ISDA.dor_garganta: "A garganta tá boa."
+    ISDA.dor_articular: "As juntas doem um pouco, mas não incharam."
+    EPI.dengue_vizinhanca: "A vizinha do lado teve dengue semana passada. A rua tá cheia de mosquito."
+    AP.doencas: "Tenho pressão alta faz uns 20 anos."
+    AP.hipertensao: "Pressão alta, sim. Tomo losartana de manhã e à noite."
+    AP.diabetes: "Diabetes não tenho."
+    AP.medicacoes: "Losartana, duas vezes por dia. E o paracetamol dessa semana."
+    AP.anti_inflamatorio: "Não tomei. A minha filha me deu um ibuprofeno, mas não tomei."
+    AP.anticoagulante: "Não, nenhum remédio de afinar o sangue. AAS também não."
+    AP.alergias: "Alergia a remédio, não."
+    AP.renal: "Os rins nunca deram problema."
+    AP.cardiopatia: "Do coração não tenho nada, só a pressão."
+    HV.tabagismo: "Nunca fumei."
+    HV.etilismo: "Não bebo."
+    SOC.moradia: "Moro com a minha filha e os netos, aqui perto da UBS."
+    SOC.apoio: "Minha filha me ajuda, ela que me trouxe."
+    COM.preocupacao: "Tenho medo da dengue hemorrágica, doutor. Minha comadre ficou internada."
+
+exame_fisico:
+  geral.estado_geral: "Bom estado geral, lúcida e orientada, febril ao toque, com fácies de cansaço."
+  geral.coloracao: "Corada, hidratada, rosto avermelhado, acianótica, anictérica. Enchimento capilar menor que 2 segundos."
+  pele.inspecao: "Exantema maculopapular discreto no tronco, que some à pressão. Sem petéquias ou equimoses."
+  cardio.pa_ortostatica: "PA 132/80 mmHg deitada e 128/78 mmHg em pé, FC 94 para 98 bpm, sem tontura: sem hipotensão postural."
+  abd.palpacao: "Abdome flácido, indolor, sem visceromegalias; fígado não palpável abaixo do rebordo costal."
+
+exames:
+  hemograma:
+    resultado: "Hemoglobina 13,0 g/dL; hematócrito 39%; leucócitos 2.900/mm³ (leucopenia); plaquetas 128.000/mm³."
+    tempo_min: 120
+
+estado_inicial: { fc: 96, pas: 134, pad: 82, fr: 16, spo2: 97, temp: 38.6, ritmo: sinusal, dor: 5, glasgow: 15 }
+
+eventos:
+  # retorno: a febre passou (início da fase crítica), mas sem sinais de alarme
+  - id: retorno-defervescencia
+    quando: { consulta: retorno, minuto: 0 }
+    sinais: { temp: 36.4, fc: 84, pas: 128, pad: 80, dor: 2 }
+    anamnese:
+      QP.motivo: "Vim no retorno. A febre passou, mas ainda tô cansada."
+      HDA.dia_febre: "Ontem à noite a febre foi embora. Hoje não tive mais."
+      HDA.evolucao: "Melhorei da febre e da dor no corpo. Só o cansaço."
+      ISDA.febre: "Não tive mais febre desde ontem à noite."
+      ISDA.mialgia: "A dor no corpo melhorou bastante."
+      ISDA.nausea_vomito: "O enjoo melhorou, já tô comendo um pouco."
+      ISDA.dor_abdominal: "Não, a barriga tá boa."
+      ISDA.sangramento_atual: "Nenhum sangramento."
+      ISDA.tontura: "Não, nem quando levanto."
+      ISDA.urina: "Tô urinando bem, clarinho. Bebi bastante como o senhor falou."
+      HDA.tratamento_previo: "Tomei o remédio da febre só ontem à tarde. E bebi o soro e a água."
+      COM.preocupacao: "Então já passou, doutor? Posso parar de vir?"
+    exame_fisico:
+      geral.estado_geral: "Bom estado geral, lúcida, afebril, mais disposta."
+      pele.inspecao: "Exantema em regressão no tronco. Sem petéquias ou equimoses."
+      cardio.pa_ortostatica: "PA 128/80 mmHg deitada e 126/80 mmHg em pé, FC 84 para 88 bpm: sem hipotensão postural."
+    exames:
+      hemograma: "Hemoglobina 12,9 g/dL; hematócrito 40% (estável em relação a ontem, 39%); leucócitos 3.100/mm³; plaquetas 96.000/mm³ (em queda)."
+
+diagnostico:
+  principal: dengue
+  diferenciais: [chikungunya, zika, influenza, virose-inespecifica, leptospirose]
+
+orientacoes:
+  hidratacao-oral-dengue: "Pra mim dá quanto, doutor? Uns quatro litros? Vou deixar a garrafa do lado."
+  evitar-aine-dengue: "Ainda bem que não tomei o ibuprofeno da minha filha!"
+  sinais-alarme-dengue: "Dor na barriga, vômito, sangramento, tontura… Vou pedir pra minha filha anotar."
+  repelente-criadouros: "Lá em casa tem uns vasos com prato. Vou mandar o neto virar tudo."
+  retorno-dengue: "Volto amanhã, sim. Guardo o cartão na bolsa."
+
+escores:
+  estadiamento-dengue:
+    itens:
+      grupo: [2]
+
+rubrica:
+  # --- consulta 1: reconhecer e estadiar ---
+  - id: impressao
+    tipo: obrigatorio
+    categoria: impressao
+    peso: 3
+    condicao: { acao: "impressao:estavel" }
+    feedback: "Ela está estável: lúcida, corada, sem sinais de choque. Estável agora não quer dizer sem risco: a dengue muda de grupo em pouco tempo."
+    ref: ms-dengue-2024
+  - id: dia-da-doenca
+    tipo: desejavel
+    categoria: anamnese
+    peso: 3
+    condicao:
+      alguma:
+        - { acao: "perguntar:HDA.dia_febre", consulta: inicial }
+        - { acao: "perguntar:HDA.inicio", consulta: inicial }
+    feedback: "Saber o dia da doença diz em que fase ela está: a fase crítica costuma começar quando a febre baixa, entre o 3º e o 7º dia."
+    ref: ms-dengue-2024
+  - id: sinais-alarme-1
+    tipo: obrigatorio
+    categoria: anamnese
+    peso: 8
+    condicao:
+      todas:
+        - { acao: "perguntar:ISDA.dor_abdominal", consulta: inicial }
+        - { acao: "perguntar:ISDA.nausea_vomito", consulta: inicial }
+        - { acao: "perguntar:ISDA.sangramento_atual", consulta: inicial }
+        - { acao: "perguntar:ISDA.tontura", consulta: inicial }
+    dica: "Antes de classificar, há uma lista de sinais que mudam tudo na dengue. Pergunte por eles um a um."
+    feedback: "Todo caso suspeito precisa da busca ativa dos sinais de alarme: dor abdominal contínua, vômitos persistentes, sangramento de mucosa, tontura ou desmaio ao levantar, sonolência ou irritabilidade."
+    ref: ms-dengue-2024
+  - id: comorbidades
+    tipo: obrigatorio
+    categoria: anamnese
+    peso: 5
+    condicao:
+      alguma:
+        - { acao: "perguntar:AP.doencas", consulta: inicial }
+        - { acao: "perguntar:AP.hipertensao", consulta: inicial }
+    feedback: "As doenças de base decidem o grupo: hipertensão e idade acima de 65 anos põem a paciente no grupo B, mesmo sem sinal de alarme."
+    ref: ms-dengue-2024
+  - id: uso-de-aine
+    tipo: desejavel
+    categoria: anamnese
+    peso: 3
+    condicao:
+      alguma:
+        - { acao: "perguntar:AP.medicacoes", consulta: inicial }
+        - { acao: "perguntar:AP.anti_inflamatorio", consulta: inicial }
+        - { acao: "perguntar:HDA.tratamento_previo", consulta: inicial }
+    feedback: "Pergunte o que ela já tomou: automedicação com anti-inflamatório ou AAS é comum e aumenta o risco de sangramento."
+    ref: ms-dengue-2024
+  - id: hipotensao-postural
+    tipo: desejavel
+    categoria: exame-fisico
+    peso: 3
+    condicao: { acao: "examinar:cardio.pa_ortostatica", consulta: inicial }
+    feedback: "Hipotensão postural é sinal de alarme. Medir a PA deitada e em pé é o jeito de achá-la."
+    ref: ms-dengue-2024
+  - id: abdome
+    tipo: desejavel
+    categoria: exame-fisico
+    peso: 2
+    condicao: { acao: "examinar:abd.palpacao", consulta: inicial }
+    feedback: "Palpe o abdome: dor à palpação e fígado aumentado (mais de 2 cm do rebordo) são sinais de alarme."
+    ref: ms-dengue-2024
+  - id: pele-prova-laco
+    tipo: desejavel
+    categoria: exame-fisico
+    peso: 2
+    condicao:
+      alguma:
+        - { acao: "examinar:pele.prova_laco", consulta: inicial }
+        - { acao: "examinar:pele.inspecao", consulta: inicial }
+    feedback: "Procure sangramento de pele: petéquias espontâneas ou a prova do laço (manguito na PA média por 5 minutos; positiva com 20 ou mais petéquias no quadrado de 2,5 cm)."
+    ref: ms-dengue-2024
+  - id: estadiamento-b
+    tipo: obrigatorio
+    categoria: diagnostico
+    peso: 10
+    condicao: { acao: "escore:estadiamento-dengue", correto: true, consulta: inicial }
+    dica: "Sem sinal de alarme não quer dizer grupo A. Olhe a idade e as doenças dela."
+    feedback: "Grupo B: sem sinais de alarme, mas com condição especial (mais de 65 anos) e comorbidade (hipertensão). O grupo B pede hemograma e observação até o resultado."
+    ref: ms-dengue-2024
+  - id: diagnostico
+    tipo: obrigatorio
+    categoria: diagnostico
+    peso: 5
+    condicao: { acao: "diagnostico:dengue", consulta: inicial }
+    feedback: "Febre de 3 dias com cefaleia, dor retro-orbitária, mialgia, exantema e leucopenia, numa epidemia: caso suspeito de dengue, sem sinais de alarme."
+    ref: ms-dengue-2024
+
+  # --- consulta 1: conduta do grupo B ---
+  - id: hemograma-1
+    tipo: obrigatorio
+    categoria: exames
+    peso: 10
+    condicao: { acao: "pedir-exame:hemograma", consulta: inicial }
+    feedback: "No grupo B, o hemograma completo é obrigatório, colhido na hora e liberado em até 2 a 4 horas: o hematócrito decide entre tratar em casa e conduzir como grupo C."
+    ref: ms-dengue-2024
+  - id: esperar-resultado
+    tipo: obrigatorio
+    categoria: conduta
+    peso: 6
+    condicao: { acao: "agendar:retorno", depois_de: "pedir-exame:hemograma", espera_min: 120 }
+    feedback: "O grupo B fica em observação até o resultado do hemograma. Liberar antes de ver o hematócrito é perder a hemoconcentração, se houver."
+    ref: ms-dengue-2024
+  - id: hidratacao-oral
+    tipo: obrigatorio
+    categoria: conduta
+    peso: 8
+    condicao: { acao: "orientar:hidratacao-oral-dengue", consulta: inicial }
+    feedback: "Hidratação oral de 60 mL/kg/dia: para 64 kg, cerca de 3,8 litros por dia, um terço em soro de reidratação oral e mais no começo. Ela começa já na espera do exame."
+    ref: ms-dengue-2024
+  - id: antitermico
+    tipo: desejavel
+    categoria: conduta
+    peso: 4
+    condicao:
+      alguma:
+        - { acao: "receitar:dipirona", consulta: inicial }
+        - { acao: "receitar:paracetamol", consulta: inicial }
+    feedback: "Para a febre e a dor, dipirona ou paracetamol, nas doses do guia (paracetamol até 4 g por dia)."
+    ref: ms-dengue-2024
+  - id: sem-aine
+    tipo: obrigatorio
+    categoria: seguranca
+    peso: 6
+    condicao: { acao: "orientar:evitar-aine-dengue", consulta: inicial }
+    feedback: "Diga com todas as letras: nada de AAS, anti-inflamatório nem corticoide. A filha já tinha oferecido ibuprofeno."
+    ref: ms-dengue-2024
+  - id: sinais-alarme-orientar
+    tipo: obrigatorio
+    categoria: seguranca
+    peso: 8
+    condicao: { acao: "orientar:sinais-alarme-dengue", consulta: inicial }
+    feedback: "Quem vai para casa precisa saber os sinais de alarme e que eles costumam aparecer quando a febre baixa."
+    ref: ms-dengue-2024
+  - id: repelente
+    tipo: desejavel
+    categoria: conduta
+    peso: 2
+    condicao: { acao: "orientar:repelente-criadouros", consulta: inicial }
+    feedback: "Repelente durante a febre (na viremia ela infecta o mosquito) e fim dos criadouros em casa."
+    ref: ms-dengue-2024
+  - id: notificar
+    tipo: obrigatorio
+    categoria: conduta
+    peso: 5
+    condicao: { acao: "procedimento:notificacao" }
+    feedback: "Dengue é de notificação compulsória: todo caso suspeito é notificado na primeira unidade que atende."
+    ref: ms-dengue-2024
+  - id: retorno
+    tipo: obrigatorio
+    categoria: conduta
+    peso: 5
+    condicao:
+      alguma:
+        - { acao: "agendar:retorno" }
+        - { acao: "orientar:retorno-dengue", consulta: inicial }
+    feedback: "Grupo B com hematócrito normal: tratamento em casa com reavaliação clínica e laboratorial diária, até 48 horas depois que a febre passar, com o cartão de acompanhamento."
+    ref: ms-dengue-2024
+
+  # --- retorno: fase crítica ---
+  - id: sinais-alarme-2
+    tipo: obrigatorio
+    categoria: anamnese
+    peso: 8
+    condicao:
+      todas:
+        - { acao: "perguntar:ISDA.dor_abdominal", consulta: retorno }
+        - { acao: "perguntar:ISDA.nausea_vomito", consulta: retorno }
+        - { acao: "perguntar:ISDA.sangramento_atual", consulta: retorno }
+        - { acao: "perguntar:ISDA.tontura", consulta: retorno }
+    dica: "A febre passou. Isso é boa notícia ou o começo de outra coisa?"
+    feedback: "A febre passou: é a fase crítica. Os sinais de alarme precisam ser procurados de novo, em toda reavaliação."
+    ref: ms-dengue-2024
+  - id: hemograma-2
+    tipo: obrigatorio
+    categoria: exames
+    peso: 8
+    condicao: { acao: "pedir-exame:hemograma", consulta: retorno }
+    feedback: "Reavaliação laboratorial diária no grupo B: o hematócrito estável (39% → 40%) mantém o grupo; as plaquetas caindo são esperadas e não mudam a conduta sozinhas."
+    ref: ms-dengue-2024
+  - id: reestadiar
+    tipo: desejavel
+    categoria: diagnostico
+    peso: 4
+    condicao: { acao: "escore:estadiamento-dengue", correto: true, consulta: retorno }
+    feedback: "O estadiamento é dinâmico: a cada reavaliação, reclassifique. Hoje ela segue no grupo B."
+    ref: ms-dengue-2024
+  - id: seguimento
+    tipo: obrigatorio
+    categoria: conduta
+    peso: 6
+    condicao:
+      alguma:
+        - { acao: "destino:seguimento-ubs", depois_de: "pedir-exame:hemograma", espera_min: 120 }
+        - { acao: "destino:alta-com-retorno", depois_de: "pedir-exame:hemograma", espera_min: 120 }
+    feedback: "Com o hemograma estável e sem sinal de alarme, segue em casa com retorno diário até 48 horas sem febre. Ver o resultado antes de liberar."
+    ref: ms-dengue-2024
+  - id: hidratacao-retorno
+    tipo: desejavel
+    categoria: conduta
+    peso: 2
+    condicao: { acao: "orientar:hidratacao-oral-dengue", consulta: retorno }
+    feedback: "A hidratação continua até 24 a 48 horas depois da defervescência."
+    ref: ms-dengue-2024
+
+  # --- o que não fazer ---
+  - id: corticoide
+    tipo: desnecessario
+    categoria: conduta
+    peso: 4
+    condicao:
+      alguma:
+        - { acao: "receitar:prednisona" }
+        - { acao: "receitar:prednisolona" }
+    feedback: "Corticoide não tem lugar no tratamento da dengue."
+    ref: ms-dengue-2024
+  - id: encaminhar-sem-necessidade
+    tipo: desnecessario
+    categoria: conduta
+    peso: 5
+    condicao:
+      alguma:
+        - { acao: "destino:transferencia" }
+        - { acao: "destino:internacao" }
+    feedback: "Grupo B com hematócrito normal é tratado na UBS. Internar ou transferir fica para sinais de alarme, hemoconcentração ou falta de condição de seguimento."
+    ref: ms-dengue-2024
+  - id: aine-aas
+    tipo: erro-critico
+    categoria: seguranca
+    peso: 0
+    condicao:
+      alguma:
+        - { acao: "receitar:ibuprofeno" }
+        - { acao: "receitar:diclofenaco" }
+        - { acao: "receitar:aas" }
+    feedback: "AAS e anti-inflamatórios são contraindicados na dengue: aumentam o risco de sangramento."
+    ref: ms-dengue-2024
+  - id: alta-sem-retorno
+    tipo: erro-critico
+    categoria: seguranca
+    peso: 0
+    condicao: { acao: "destino:alta" }
+    feedback: "No dia em que a febre passa começa a fase crítica. Dar alta sem retorno nesse momento é deixar a paciente sozinha quando o risco é maior."
+    ref: ms-dengue-2024
+
+pontos_chave:
+  - "Sem sinal de alarme não é grupo A: idade acima de 65 anos, gestação, comorbidades ou risco social colocam no grupo B."
+  - "Grupo B: hemograma obrigatório, observação com hidratação oral até o resultado; hematócrito normal, tratamento em casa com reavaliação diária."
+  - "Na dengue, febre e dor só com dipirona ou paracetamol; o dia em que a febre passa é o começo da fase crítica."
+
+caminho_ideal:
+  - { acao: "impressao:estavel", achados: [Rosto avermelhado, Fácies de cansaço] }
+  - perguntar:QP.motivo
+  - { acao: "perguntar:HDA.dia_febre", nota: "3º dia de febre: perto da fase crítica." }
+  - perguntar:ISDA.dor_retro_orbitaria
+  - perguntar:ISDA.mialgia
+  - { acao: "perguntar:ISDA.dor_abdominal", nota: "Sinais de alarme, um por um." }
+  - perguntar:ISDA.nausea_vomito
+  - perguntar:ISDA.sangramento_atual
+  - perguntar:ISDA.tontura
+  - perguntar:ISDA.urina
+  - { acao: "perguntar:AP.doencas", nota: "Hipertensa e com 68 anos: grupo B." }
+  - perguntar:HDA.tratamento_previo
+  - perguntar:EPI.dengue_vizinhanca
+  - examinar:pele.inspecao
+  - examinar:pele.prova_laco
+  - { acao: "examinar:cardio.pa_ortostatica", nota: "Sem hipotensão postural." }
+  - examinar:abd.palpacao
+  - { acao: "escore:estadiamento-dengue", escore: { grupo: 2 }, nota: "Grupo B." }
+  - { acao: "pedir-exame:hemograma", nota: "Obrigatório no grupo B; resultado em cerca de 2 h." }
+  - { acao: "orientar:hidratacao-oral-dengue", nota: "60 mL/kg/dia: cerca de 3,8 L, começando na espera." }
+  - diagnostico:dengue
+  - { acao: "receitar:dipirona", dose: 500, unidade: mg, via: vo, frequencia: 4x-dia, duracao: 5 }
+  - orientar:evitar-aine-dengue
+  - orientar:sinais-alarme-dengue
+  - orientar:repelente-criadouros
+  - { acao: "procedimento:notificacao", nota: "Todo caso suspeito." }
+  - { aguardar: 120, nota: "Ela espera o hemograma na observação, bebendo o soro." }
+  - { acao: "orientar:retorno-dengue", nota: "Hematócrito 39%, normal: tratamento em casa." }
+  - { acao: "agendar:retorno", nota: "Amanhã, e no dia em que a febre passar." }
+  - { acao: "perguntar:HDA.dia_febre", nota: "A febre passou ontem: fase crítica." }
+  - perguntar:ISDA.dor_abdominal
+  - perguntar:ISDA.nausea_vomito
+  - perguntar:ISDA.sangramento_atual
+  - perguntar:ISDA.tontura
+  - perguntar:ISDA.urina
+  - examinar:cardio.pa_ortostatica
+  - examinar:abd.palpacao
+  - { acao: "pedir-exame:hemograma", nota: "Reavaliação laboratorial diária." }
+  - { acao: "escore:estadiamento-dengue", escore: { grupo: 2 }, nota: "Continua no grupo B." }
+  - { aguardar: 120 }
+  - orientar:hidratacao-oral-dengue
+  - { acao: "destino:seguimento-ubs", nota: "Hematócrito estável (40%): segue em casa, retorno diário até 48 h sem febre." }

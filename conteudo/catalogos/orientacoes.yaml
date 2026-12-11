@@ -68,3 +68,25 @@
   nome: Evitar gatilhos (fumaça, mofo, poeira)
   sinonimos: [gatilhos, poeira, mofo, fumaça, alérgenos, cheiro forte]
   fala: "Evite fumaça de cigarro e de lenha, mofo, poeira e cheiro forte de produto de limpeza. Vale também tomar a vacina da gripe todo ano."
+
+# --- dengue (ficha: evidencias/dengue.md) ---
+- id: hidratacao-oral-dengue
+  nome: Hidratação oral na dengue
+  sinonimos: [hidratação, beber água, soro caseiro, sro, soro de reidratação, líquidos]
+  fala: "Beba bastante líquido: 60 mL por quilo por dia. Um terço em soro de reidratação oral, mais no começo do dia, e o resto em água, suco, chá ou água de coco. Continue até 1 ou 2 dias depois que a febre passar."
+- id: sinais-alarme-dengue
+  nome: Sinais de alarme da dengue
+  sinonimos: [sinais de alarme, quando voltar, dor na barriga, vômitos, sangramento, tontura, sinais de gravidade]
+  fala: "Volte na hora, a qualquer momento, se tiver dor forte e contínua na barriga, vômitos que não param, sangramento de gengiva ou nariz, tontura ou desmaio ao levantar, sonolência ou muita irritação. Isso costuma aparecer quando a febre baixa."
+- id: evitar-aine-dengue
+  nome: Não usar AAS nem anti-inflamatório
+  sinonimos: [aas, aspirina, anti-inflamatório, ibuprofeno, diclofenaco, nimesulida, automedicação, corticoide]
+  fala: "Na dengue, para febre e dor só dipirona ou paracetamol. Nada de AAS, anti-inflamatório (ibuprofeno, diclofenaco, nimesulida) nem corticoide: aumentam o risco de sangramento. E não tome nada por conta própria."
+- id: repelente-criadouros
+  nome: Repelente e criadouros
+  sinonimos: [repelente, mosquito, aedes, criadouro, água parada, prevenção]
+  fala: "Use repelente enquanto tiver febre, para o mosquito não pegar o vírus da senhora e passar para outras pessoas. Em casa, acabe com a água parada: pratos de vaso, garrafas, calhas, caixa d'água tampada."
+- id: retorno-dengue
+  nome: Retorno da dengue (cartão de acompanhamento)
+  sinonimos: [retorno, cartão da dengue, reavaliação, voltar amanhã, cartão de acompanhamento]
+  fala: "Leve este cartão de acompanhamento da dengue e volte amanhã para reavaliar, e no dia em que a febre passar: é aí que começa a fase de mais risco. Vamos repetir o exame de sangue."

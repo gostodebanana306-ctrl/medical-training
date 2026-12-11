@@ -6,7 +6,15 @@
 import type { Sinais } from '../motor/esquemas'
 import { CenaConsultorio } from './CenaConsultorio'
 import { CenaUPA } from './CenaUPA'
-import { APARECIDA, MARIANA } from './pessoas'
+import { APARECIDA, LOURDES, MARIANA, RAFAEL, type PessoaUPA } from './pessoas'
+
+/** Pacientes desenhados sentados na poltrona (UPA ou consultório da UBS). */
+const PESSOAS_POLTRONA: Record<string, { pessoa: PessoaUPA; local: 'upa' | 'ubs' }> = {
+  'mariana-34': { pessoa: MARIANA, local: 'upa' },
+  'aparecida-64': { pessoa: APARECIDA, local: 'upa' },
+  'rafael-32': { pessoa: RAFAEL, local: 'upa' },
+  'lourdes-68': { pessoa: LOURDES, local: 'ubs' },
+}
 
 type Props = {
   avatar: string
@@ -25,10 +33,19 @@ type Props = {
 
 export function CenaPaciente({ avatar, sinais, monitor, descricao, altura = 300, preencher, preocupado, pa }: Props) {
   if (avatar === 'antonio-54') return <CenaConsultorio descricao={descricao} altura={altura} preencher={preencher} preocupado={preocupado} pa={pa} />
-  const pessoaUPA = avatar === 'mariana-34' ? MARIANA : avatar === 'aparecida-64' ? APARECIDA : undefined
-  if (pessoaUPA)
+  const naPoltrona = PESSOAS_POLTRONA[avatar]
+  if (naPoltrona)
     return (
-      <CenaUPA descricao={descricao} sinais={sinais} monitor={monitor} altura={altura} preencher={preencher} preocupado={preocupado} pessoa={pessoaUPA} />
+      <CenaUPA
+        descricao={descricao}
+        sinais={sinais}
+        monitor={monitor}
+        altura={altura}
+        preencher={preencher}
+        preocupado={preocupado}
+        pessoa={naPoltrona.pessoa}
+        local={naPoltrona.local}
+      />
     )
   if (avatar !== 'jose-58') return <CenaGenerica descricao={descricao} altura={altura} />
   const dorForte = sinais.dor >= 6

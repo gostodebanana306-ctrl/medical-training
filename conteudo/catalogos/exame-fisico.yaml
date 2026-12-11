@@ -28,3 +28,8 @@
 # --- asma (ficha: evidencias/asma.md) ---
 - { id: resp.musculatura_acessoria, sistema: Respiratório, nome: Uso de musculatura acessória e tiragem, achado_normal: "Sem uso de musculatura acessória, sem tiragem." }
 - { id: resp.fala, sistema: Respiratório, nome: Fala e postura (dispneia), achado_normal: "Fala frases completas, sem pausas para respirar; consegue deitar." }
+
+# --- dengue (ficha: evidencias/dengue.md) ---
+- { id: pele.inspecao, sistema: Pele, nome: "Inspeção da pele (petéquias, exantema)", achado_normal: "Pele sem exantema, petéquias ou equimoses." }
+- { id: pele.prova_laco, sistema: Pele, nome: Prova do laço, achado_normal: "Prova do laço negativa: menos de 20 petéquias no quadrado de 2,5 cm do antebraço, após 5 minutos com o manguito na PA média." }
+- { id: cabeca.mucosas, sistema: Cabeça e pescoço, nome: "Mucosas (gengiva, nariz, conjuntivas)", achado_normal: "Mucosas coradas e úmidas, sem sangramento gengival ou nasal." }

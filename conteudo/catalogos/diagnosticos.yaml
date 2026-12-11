@@ -26,3 +26,13 @@
 - { id: anafilaxia, nome: "Anafilaxia", cid10: T78.2, sinonimos: [choque anafilático, reação alérgica grave] }
 - { id: insuficiencia-cardiaca, nome: "Insuficiência cardíaca descompensada", cid10: I50.9, sinonimos: [ic, icc, edema agudo de pulmão] }
 - { id: crise-ansiedade, nome: "Crise de ansiedade / hiperventilação", cid10: F41.0, sinonimos: [ansiedade, pânico, hiperventilação] }
+
+# --- dengue (ficha: evidencias/dengue.md) ---
+- { id: dengue, nome: "Dengue sem sinais de alarme", cid10: A90, sinonimos: [dengue, dengue clássica, dengue grupo a, dengue grupo b, arbovirose] }
+- { id: dengue-sinais-alarme, nome: "Dengue com sinais de alarme", cid10: A91, sinonimos: [dengue com sinais de alarme, dengue grupo c, dengue hemorrágica] }
+- { id: dengue-grave, nome: "Dengue grave", cid10: A91, sinonimos: [dengue grave, choque da dengue, síndrome do choque da dengue, dengue grupo d] }
+- { id: chikungunya, nome: "Febre de chikungunya", cid10: A92.0, sinonimos: [chikungunya, chico] }
+- { id: zika, nome: "Doença pelo vírus Zika", cid10: A92.8, sinonimos: [zika] }
+- { id: leptospirose, nome: "Leptospirose", cid10: A27.9, sinonimos: [leptospirose, doença do rato] }
+- { id: virose-inespecifica, nome: "Infecção viral não especificada", cid10: B34.9, sinonimos: [virose, síndrome febril aguda, infecção viral] }
+- { id: abdome-agudo, nome: "Abdome agudo", cid10: R10.0, sinonimos: [apendicite, abdome agudo cirúrgico, dor abdominal aguda] }

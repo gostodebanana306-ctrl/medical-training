@@ -14,6 +14,7 @@ import {
   pedirDica,
   prescreveReceita,
   resultadoExame,
+  temRespostaPropria,
   ultimaConsulta,
   type Contexto,
   type Detalhe,
@@ -133,7 +134,7 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
   function enviarPergunta(bruto: string) {
     const p = bruto.trim()
     if (!p) return
-    const r = entender(p, indice)
+    const r = entender(p, indice, (id) => temRespostaPropria(estado, ctx, id))
     setTexto('')
     if (r.tipo === 'entendido') {
       setDuvida(undefined)
@@ -512,29 +513,42 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
       {painel === 'procedimentos' && (
         <Folha titulo="Procedimentos" aoFechar={() => setPainel(undefined)}>
           <p className="dica">{nomeEnfermagem(ctx)} executa enquanto você continua o atendimento.</p>
-          <ListaBusca
-            placeholder="Buscar procedimento"
-            itens={conteudo.procedimentos
-              .filter((p) => p.disponivel[caso.cenario])
-              .map((p) => {
-                const acao = `procedimento:${p.id}`
-                const feito = estado.registros.some((r) => r.acao === acao)
-                const andamento = estado.ordens.some((o) => o.acao === acao)
-                return { id: p.id, nome: p.nome, desabilitado: feito || andamento, detalhe: feito ? 'feito' : andamento ? 'em andamento' : undefined }
-              })}
-            aoEscolher={(id) => fazer(`procedimento:${id}`)}
-          />
+          <ListaProcedimentos estado={estado} ctx={ctx} aoEscolher={(id) => fazer(`procedimento:${id}`)} />
         </Folha>
       )}
 
       {painel === 'orientar' && (
         <Folha titulo="Orientar o paciente" aoFechar={() => setPainel(undefined)}>
           <ListaOrientacoes estado={estado} ctx={ctx} inicio={inicio} aoEscolher={(id) => fazer(`orientar:${id}`, undefined, true)} />
+          {ubs && (
+            <section className="procedimentos-ubs" aria-label="Procedimentos e registros">
+              <h3>Procedimentos e registros</h3>
+              <ListaProcedimentos estado={estado} ctx={ctx} aoEscolher={(id) => fazer(`procedimento:${id}`, undefined, true)} />
+            </section>
+          )}
         </Folha>
       )}
 
       {painel === 'decidir' && <FolhaDecidir ctx={ctx} estado={estado} aoFechar={() => setPainel(undefined)} fazer={fazer} />}
     </div>
+  )
+}
+
+/** Procedimentos do cenário; na UBS ficam dentro da folha de orientações (não há equipe de leito). */
+function ListaProcedimentos({ estado, ctx, aoEscolher }: { estado: Estado; ctx: Contexto; aoEscolher: (id: string) => void }) {
+  return (
+    <ListaBusca
+      placeholder="Buscar procedimento"
+      itens={ctx.conteudo.procedimentos
+        .filter((p) => p.disponivel[ctx.caso.cenario])
+        .map((p) => {
+          const acao = `procedimento:${p.id}`
+          const feito = estado.registros.some((r) => r.acao === acao)
+          const andamento = estado.ordens.some((o) => o.acao === acao)
+          return { id: p.id, nome: p.nome, desabilitado: feito || andamento, detalhe: feito ? 'feito' : andamento ? 'em andamento' : undefined }
+        })}
+      aoEscolher={aoEscolher}
+    />
   )
 }
 
@@ -642,16 +656,22 @@ function FolhaEscore({ escore, aoFechar, aoRegistrar }: { escore: Escore; aoFech
                 onClick={() => setPontos((p) => ({ ...p, [item.id]: o.pontos }))}
               >
                 <span>{o.rotulo}</span>
-                <strong>{o.pontos}</strong>
+                {escore.tipo !== 'classificacao' && <strong>{o.pontos}</strong>}
               </button>
             ))}
           </div>
         </fieldset>
       ))}
-      <p className="escore-total" aria-live="polite">
-        Total: <strong>{completo ? total : '–'}</strong>
-        {faixa && ` · ${faixa.rotulo}`}
-      </p>
+      {escore.tipo === 'classificacao' ? (
+        <p className="escore-total" aria-live="polite">
+          Classificação: <strong>{faixa?.rotulo ?? '–'}</strong>
+        </p>
+      ) : (
+        <p className="escore-total" aria-live="polite">
+          Total: <strong>{completo ? total : '–'}</strong>
+          {faixa && ` · ${faixa.rotulo}`}
+        </p>
+      )}
       <button type="button" className="botao-principal" disabled={!completo} onClick={() => aoRegistrar(pontos)}>
         Registrar no prontuário
       </button>
@@ -802,12 +822,11 @@ function FolhaDecidir({ ctx, estado, aoFechar, fazer }: { ctx: Contexto; estado:
       {aba === 'destino' && !final && proxima && (
         <div className="confirmar">
           <p>
-            Encerrar a {ctx.caso.consultas?.[estado.consulta]?.rotulo.toLowerCase()} e agendar o <strong>{proxima.rotulo.toLowerCase()}</strong> para daqui a{' '}
-            {proxima.dias} dias. Os exames pedidos chegam até lá.
+            Encerrar a {ctx.caso.consultas?.[estado.consulta]?.rotulo.toLowerCase()} e agendar o <strong>{proxima.rotulo.toLowerCase()}</strong> {proxima.dias === 1 ? 'para amanhã' : `para daqui a ${proxima.dias} dias`}. Os exames pedidos chegam até lá.
           </p>
           {estado.falasPendentes.length > 0 && <p className="dica">O paciente ainda espera uma resposta sua.</p>}
           <button type="button" className="botao-principal" onClick={() => fazer(`agendar:${proxima.id}`)}>
-            Agendar retorno em {proxima.dias} dias
+            {proxima.dias === 1 ? 'Agendar retorno para amanhã' : `Agendar retorno em ${proxima.dias} dias`}
           </button>
         </div>
       )}

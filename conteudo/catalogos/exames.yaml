@@ -141,3 +141,40 @@
   disponivel: { ubs: true, upa: true, sala-vermelha: true }
   tempo_min: { ubs: 1, upa: 1, sala-vermelha: 1 }
   resultado_normal: "Melhor de 3 sopros: dentro do previsto para idade, sexo e altura."
+
+# --- dengue (ficha: evidencias/dengue.md) ---
+- id: albumina
+  nome: Albumina sérica
+  sinonimos: [albumina, proteínas]
+  categoria: laboratorio
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }
+  tempo_min: { ubs: 10080, upa: 90, sala-vermelha: 60 }
+  resultado_normal: "Albumina 4,1 g/dL (referência: 3,5 a 5,2 g/dL)."
+- id: transaminases
+  nome: Transaminases (TGO e TGP)
+  sinonimos: [tgo, tgp, ast, alt, enzimas hepáticas, função hepática]
+  categoria: laboratorio
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }
+  tempo_min: { ubs: 10080, upa: 90, sala-vermelha: 60 }
+  resultado_normal: "TGO 28 U/L e TGP 31 U/L (referência: até 40 U/L)."
+- id: usg-abdome
+  nome: Ultrassonografia de abdome
+  sinonimos: [usg, ultrassom, ecografia abdominal, ultrassom de abdome]
+  categoria: imagem
+  disponivel: { ubs: false, upa: true, sala-vermelha: true }
+  tempo_min: { ubs: 0, upa: 60, sala-vermelha: 45 }
+  resultado_normal: "Fígado, vesícula, pâncreas, baço e rins sem alterações. Sem líquido livre na cavidade."
+- id: dengue-ns1
+  nome: Dengue NS1 / RT-PCR
+  sinonimos: [ns1, antígeno ns1, pcr da dengue, exame da dengue, teste rápido de dengue]
+  categoria: laboratorio
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }
+  tempo_min: { ubs: 10080, upa: 10080, sala-vermelha: 10080 }
+  resultado_normal: "Não reagente."
+- id: sorologia-dengue
+  nome: Sorologia para dengue (IgM)
+  sinonimos: [igm dengue, sorologia, elisa dengue]
+  categoria: laboratorio
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }
+  tempo_min: { ubs: 10080, upa: 10080, sala-vermelha: 10080 }
+  resultado_normal: "Não reagente."

@@ -1,0 +1,404 @@
+# Caso P4 · UPA · Dengue com sinais de alarme, grupo C
+# A febre passou ontem (5º dia) e vieram dor abdominal contínua, vômitos, tontura ao levantar e sangramento de gengiva.
+# Soro fisiológico 10 mL/kg na 1ª hora sem esperar exames, reavaliar, 2ª hora, hematócrito, manutenção e internação.
+# Ficha de evidências: evidencias/dengue.md
+
+id: dengue-grupo-c
+versao: 1
+titulo: "A febre passou, mas a barriga começou a doer"
+cenario: upa
+niveis: [academico, padrao, plantao]
+status: rascunho
+contexto: >-
+  Você está de plantão numa UPA 24 h durante uma epidemia de dengue. Há monitor, acesso venoso, soro fisiológico,
+  hemograma, bioquímica, radiografia e ultrassonografia de plantão. A UPA tem leitos de observação; internação por mais
+  de 24 horas é feita no hospital de referência, por meio da central de regulação.
+equipe: { enfermagem: "Enf. Rosa" }
+duracao_max_min: 300
+reavaliacao: [cardio.pa_ortostatica, abd.palpacao, geral.coloracao]
+
+objetivos:
+  - Reconhecer os sinais de alarme da dengue na fase crítica, logo depois da defervescência.
+  - Estadiar como grupo C e começar o soro fisiológico 10 mL/kg na primeira hora, sem esperar exames.
+  - Pedir os exames obrigatórios do grupo C (hemograma, albumina e transaminases) e a imagem recomendada.
+  - Reavaliar após cada etapa e controlar o hematócrito em 2 horas.
+  - Seguir para a manutenção quando melhorar e internar por no mínimo 48 horas.
+
+referencias:
+  - id: ms-dengue-2024
+    documento: "Ministério da Saúde. Dengue: diagnóstico e manejo clínico – adulto e criança. 6ª ed. Brasília, 2024"
+    ano: 2024
+    url: "https://www.gov.br/saude/pt-br/centrais-de-conteudo/publicacoes/svsa/dengue/dengue-diagnostico-e-manejo-clinico-adulto-e-crianca"
+
+paciente:
+  nome: Rafael Oliveira
+  idade: 32
+  sexo: M
+  ocupacao: motoboy
+  peso_kg: 75
+  personalidade: [prático, quer voltar logo ao trabalho, assustado com o desmaio]
+  avatar: rafael-32
+
+impressao_inicial:
+  esperada: potencialmente-grave
+  fala_abertura: "Doutor, a febre até passou, mas desde cedo a barriga dói direto e eu não paro de vomitar. Quase caí no banheiro."
+  achados: [Fácies de dor, Mão na barriga, Palidez]
+  distratores: [Cianose, Rosto avermelhado, Confusão]
+
+anamnese:
+  respostas:
+    QP.motivo: "Dor na barriga e vômito. Tô com dengue faz uns dias."
+    ID.nome: "Rafael Oliveira."
+    ID.idade: "Trinta e dois."
+    ID.ocupacao: "Sou motoboy, faço entrega."
+    ID.peso: "Uns 75 quilos."
+    HDA.inicio: "A febre começou há cinco dias. A dor na barriga começou hoje de manhã."
+    HDA.dia_febre: "Foram quatro dias de febre alta. Ontem à tarde a febre foi embora."
+    HDA.evolucao: "Achei que tava melhorando quando a febre passou. Hoje piorou de outro jeito."
+    HDA.localizacao: "Em cima, no meio, e puxa pra direita, embaixo da costela."
+    HDA.carater: "Uma dor funda, contínua, que não alivia."
+    HDA.intensidade: "Uns 6."
+    HDA.fatores_melhora: "Nada melhora."
+    HDA.fatores_piora: "Piora quando eu ando."
+    HDA.atendimento_previo: "Fui no posto anteontem. Falaram que era dengue, fizeram exame de sangue: o hematócrito deu 43. Me mandaram beber água."
+    HDA.tratamento_previo: "Tomei dipirona pra febre. Nenhum outro remédio."
+    ISDA.nausea_vomito: "Vomitei umas cinco vezes desde cedo. Não para nada no estômago, nem a água."
+    ISDA.dor_abdominal: "Dói direto, desde de manhã, em cima e do lado direito."
+    ISDA.tontura: "Quando levanto escurece a vista. Quase caí no banheiro agora há pouco."
+    ISDA.sincope: "Quase desmaiei, sentei no chão do banheiro."
+    ISDA.sangramento_atual: "Hoje de manhã a gengiva sangrou quando escovei o dente. Nunca tinha acontecido."
+    ISDA.urina: "Tô urinando pouco. A última vez foi de manhã cedo, pouquinho e escuro."
+    ISDA.febre: "Febre não tenho mais desde ontem."
+    ISDA.diarreia: "Não, só o vômito."
+    ISDA.dispneia: "Respirar fundo dói um pouco do lado direito, mas falta de ar mesmo, não."
+    ISDA.mialgia: "Dor no corpo foi forte nos primeiros dias, agora melhorou."
+    ISDA.dor_retro_orbitaria: "Nos primeiros dias doía atrás dos olhos."
+    ISDA.pele: "Teve umas manchas vermelhas no corpo, já tão sumindo."
+    ISDA.deficit_neurologico: "Não, mexo tudo."
+    EPI.dengue_vizinhanca: "Metade da minha rua teve dengue esse mês."
+    AP.doencas: "Nunca tive nada."
+    AP.medicacoes: "Só a dipirona desses dias."
+    AP.anti_inflamatorio: "Não tomei anti-inflamatório."
+    AP.alergias: "Não tenho alergia."
+    AP.cirurgias: "Nunca operei."
+    HV.etilismo: "Cerveja no fim de semana. Essa semana nada."
+    HV.tabagismo: "Não fumo."
+    COM.preocupacao: "É grave, doutor? Eu preciso trabalhar amanhã."
+
+exame_fisico:
+  geral.estado_geral: "Regular estado geral, lúcido, orientado, prostrado. Fácies de dor, segurando o abdome."
+  geral.coloracao: "Hipocorado (+/4+), desidratado (+/4+), mucosas secas, acianótico. Extremidades mornas, enchimento capilar de 2 segundos."
+  cardio.pa_ortostatica: "PA 108/78 mmHg deitado e 90/70 mmHg em pé, FC 108 para 128 bpm, com tontura e escurecimento visual: hipotensão postural."
+  cardio.pulsos: "Pulsos radiais presentes e simétricos, finos, mas palpáveis."
+  abd.palpacao: "Abdome doloroso à palpação no epigástrio e no hipocôndrio direito, sem defesa ou descompressão dolorosa. Fígado palpável a 3 cm do rebordo costal direito."
+  abd.inspecao: "Abdome plano, sem distensão visível."
+  resp.ausculta: "Murmúrio vesicular diminuído na base direita, sem ruídos adventícios."
+  cabeca.mucosas: "Mucosas secas. Sangramento gengival discreto, já parado, com sangue seco na margem gengival."
+  pele.inspecao: "Exantema em regressão no tronco. Petéquias esparsas nos membros inferiores."
+  neuro.glasgow: "Glasgow 15."
+
+exames:
+  hemograma:
+    resultado: "Hemoglobina 16,9 g/dL; hematócrito 51% (era 43% há dois dias); leucócitos 3.400/mm³; plaquetas 38.000/mm³."
+  albumina:
+    resultado: "Albumina 2,9 g/dL (baixa; referência 3,5 a 5,2)."
+  transaminases:
+    resultado: "TGO 214 U/L e TGP 168 U/L (referência: até 40 U/L)."
+  usg-abdome:
+    resultado: "Hepatomegalia leve, espessamento da parede da vesícula biliar (edema) e pequena quantidade de líquido livre na pelve. Sem sinais de apendicite ou colecistite."
+  raio-x-torax:
+    resultado: "Pequeno derrame pleural à direita (confirmado na incidência de Laurell). Área cardíaca normal, sem consolidações."
+  glicemia-capilar:
+    resultado: "Glicemia capilar: 96 mg/dL."
+  funcao-renal-eletrolitos:
+    resultado: "Creatinina 1,2 mg/dL; ureia 52 mg/dL; sódio 136 mEq/L; potássio 3,6 mEq/L."
+
+# escolhe as faixas de soro da dengue grupo C (10 mL/kg na expansão; 25 mL/kg na manutenção)
+contextos_dose: [dengue-grupo-c]
+
+estado_inicial: { fc: 108, pas: 108, pad: 78, fr: 20, spo2: 97, temp: 36.8, ritmo: taquicardia-sinusal, dor: 6, glasgow: 15 }
+
+eventos:
+  # sem soro, evolui para choque (grupo D)
+  - id: choque
+    quando:
+      minuto: 40
+      a_menos_que: { acao: "prescrever:soro-fisiologico" }
+    sinais: { fc: 128, pas: 92, pad: 78, fr: 26, ritmo: taquicardia-sinusal }
+    ao_longo_de: 10
+    fala: { personagem: "Enf. Rosa", texto: "Doutor, ele tentou ir ao banheiro e desmaiou. Está frio e a pressão está 92 por 78, bem convergente." }
+    anamnese:
+      ISDA.tontura: "Tô muito tonto, doutor… tudo rodando."
+      ISDA.sincope: "Apaguei no banheiro agora."
+    exame_fisico:
+      geral.coloracao: "Pálido (++/4+), sudorese fria, extremidades frias, enchimento capilar de 4 segundos."
+      cardio.pulsos: "Pulsos finos e rápidos, difíceis de palpar."
+      geral.estado_geral: "Mau estado geral, sonolento, responde quando chamado."
+  # 1ª hora de soro: melhora parcial
+  - id: resposta-soro-1
+    quando: { apos: "prescrever:soro-fisiologico", minuto: 50 }
+    sinais: { fc: 98, pas: 112, pad: 76, dor: 5 }
+    ao_longo_de: 20
+    fala: { personagem: "Enf. Rosa", texto: "Doutor, terminou a primeira etapa do soro. Ele urinou um pouco e diz que está menos tonto." }
+    anamnese:
+      ISDA.tontura: "Melhorou um pouco a tontura. Ainda escurece se levanto rápido."
+      ISDA.urina: "Urinei agora, ainda pouco, mas mais claro."
+      ISDA.nausea_vomito: "Vomitei mais uma vez, mas tô segurando melhor."
+    exame_fisico:
+      cardio.pa_ortostatica: "PA 112/76 mmHg deitado e 102/72 mmHg em pé, FC 98 para 110 bpm, com leve tontura."
+      geral.coloracao: "Hipocorado (+/4+), mucosas um pouco mais úmidas, extremidades mornas, enchimento capilar menor que 2 segundos."
+  # 2ª hora de soro: estabiliza e o hematócrito cai
+  - id: resposta-soro-2
+    quando: { apos: "prescrever:soro-fisiologico", dose: 2, minuto: 50 }
+    sinais: { fc: 88, pas: 118, pad: 76, dor: 3, ritmo: sinusal }
+    ao_longo_de: 20
+    fala: { personagem: paciente, texto: "Agora melhorou, doutor. A tontura passou e a barriga dói menos." }
+    anamnese:
+      ISDA.tontura: "Passou a tontura. Fui ao banheiro sem ajuda."
+      ISDA.urina: "Urinei bem agora, clarinho."
+      HDA.intensidade: "Uns 3 agora."
+    exame_fisico:
+      cardio.pa_ortostatica: "PA 118/76 mmHg deitado e 114/74 mmHg em pé, FC 88 para 94 bpm, sem tontura: sem hipotensão postural."
+      geral.coloracao: "Corado, hidratado, extremidades quentes, enchimento capilar menor que 2 segundos."
+      abd.palpacao: "Abdome levemente doloroso no hipocôndrio direito, sem defesa. Fígado a 3 cm do rebordo costal."
+    exames:
+      hemograma: "Hemoglobina 14,9 g/dL; hematócrito 45% (era 51% na chegada: em queda após a hidratação); leucócitos 3.600/mm³; plaquetas 35.000/mm³."
+
+diagnostico:
+  principal: dengue-sinais-alarme
+  diferenciais: [dengue-grave, abdome-agudo, leptospirose, chikungunya]
+
+escores:
+  estadiamento-dengue:
+    itens:
+      grupo: [3]
+
+rubrica:
+  # --- reconhecer ---
+  - id: impressao
+    tipo: obrigatorio
+    categoria: impressao
+    peso: 4
+    condicao: { acao: "impressao:potencialmente-grave" }
+    feedback: "Ele não está em choque (extremidades mornas, enchimento de 2 segundos, PA com diferença de 30), mas tem sinais de alarme: é potencialmente grave e precisa de atendimento rápido."
+    ref: ms-dengue-2024
+  - id: sinais-alarme
+    tipo: obrigatorio
+    categoria: anamnese
+    peso: 6
+    condicao:
+      todas:
+        - { acao: "perguntar:ISDA.dor_abdominal" }
+        - { acao: "perguntar:ISDA.nausea_vomito" }
+        - { acao: "perguntar:ISDA.tontura" }
+        - { acao: "perguntar:ISDA.sangramento_atual" }
+    feedback: "Dor abdominal contínua, vômitos persistentes, tontura ao levantar e sangramento de gengiva: quatro sinais de alarme, todos depois que a febre passou."
+    ref: ms-dengue-2024
+  - id: diurese
+    tipo: desejavel
+    categoria: anamnese
+    peso: 2
+    condicao: { acao: "perguntar:ISDA.urina" }
+    feedback: "Pergunte pela diurese (quando foi a última, quanto): urina pouca e escura é desidratação; oligúria é sinal de choque."
+    ref: ms-dengue-2024
+  - id: hipotensao-postural
+    tipo: desejavel
+    categoria: exame-fisico
+    peso: 3
+    condicao: { acao: "examinar:cardio.pa_ortostatica" }
+    feedback: "PA de 108/78 deitado e 90/70 em pé, com a FC subindo 20: hipotensão postural, um sinal de alarme."
+    ref: ms-dengue-2024
+  - id: abdome
+    tipo: desejavel
+    categoria: exame-fisico
+    peso: 3
+    condicao: { acao: "examinar:abd.palpacao" }
+    feedback: "Abdome doloroso e fígado a 3 cm do rebordo: dois sinais de alarme no exame."
+    ref: ms-dengue-2024
+  - id: estadiamento-c
+    tipo: obrigatorio
+    categoria: diagnostico
+    peso: 10
+    condicao: { acao: "escore:estadiamento-dengue", correto: true }
+    dica: "Ele tem algum dos sinais da lista de alarme? E sinais de choque?"
+    feedback: "Grupo C: sinais de alarme presentes, sem sinais de choque (pulso palpável, extremidades mornas, enchimento capilar de 2 segundos, PA não convergente)."
+    ref: ms-dengue-2024
+  - id: diagnostico
+    tipo: obrigatorio
+    categoria: diagnostico
+    peso: 5
+    condicao: { acao: "diagnostico:dengue-sinais-alarme" }
+    feedback: "Dengue com sinais de alarme, na fase crítica: o extravasamento de plasma (hematócrito subindo, derrame pleural, líquido livre) começou com a defervescência."
+    ref: ms-dengue-2024
+
+  # --- hidratação venosa ---
+  - id: soro-primeira-hora
+    tipo: obrigatorio
+    categoria: tempo
+    peso: 16
+    condicao: { acao: "prescrever:soro-fisiologico", ate_minuto: 15 }
+    marco: Início do soro
+    dica: "No grupo C, a hidratação não espera o resultado do exame."
+    feedback: "Grupo C: soro fisiológico 10 mL/kg na primeira hora, já, em qualquer ponto de atenção e sem esperar exames. Para 75 kg, 750 mL em 1 hora."
+    ref: ms-dengue-2024
+  - id: acesso
+    tipo: desejavel
+    categoria: conduta
+    peso: 2
+    condicao: { acao: "procedimento:acesso-venoso" }
+    feedback: "Acesso venoso calibroso para a expansão."
+    ref: ms-dengue-2024
+  - id: monitorizacao
+    tipo: desejavel
+    categoria: conduta
+    peso: 2
+    condicao: { acao: "procedimento:monitorizacao" }
+    feedback: "O grupo C precisa de avaliação contínua: monitor, PA e diurese."
+    ref: ms-dengue-2024
+  - id: reavaliar-1h
+    tipo: desejavel
+    categoria: conduta
+    peso: 5
+    condicao: { acao: "reavaliar:paciente", depois_de: "prescrever:soro-fisiologico", espera_min: 45 }
+    feedback: "Depois da primeira hora, reavalie: sinais vitais, PA, hipotensão postural e diurese (desejável 1 mL/kg/h)."
+    ref: ms-dengue-2024
+  - id: soro-segunda-hora
+    tipo: obrigatorio
+    categoria: conduta
+    peso: 6
+    condicao: { acao: "prescrever:soro-fisiologico", vezes: 2 }
+    feedback: "Na segunda hora, mantenha 10 mL/kg até o hematócrito: o máximo de cada fase de expansão é 20 mL/kg em 2 horas."
+    ref: ms-dengue-2024
+  - id: hematocrito-controle
+    tipo: desejavel
+    categoria: exames
+    peso: 5
+    condicao: { acao: "pedir-exame:hemograma", depois_de: "prescrever:soro-fisiologico", espera_min: 45 }
+    feedback: "Controle o hematócrito ao fim da etapa de expansão (2 horas depois do início do soro). Aqui caiu de 51% para 45%, com melhora clínica: hora de passar para a manutenção."
+    ref: ms-dengue-2024
+  - id: manutencao
+    tipo: desejavel
+    categoria: conduta
+    peso: 4
+    condicao: { acao: "prescrever:soro-fisiologico", vezes: 3 }
+    feedback: "Com melhora clínica e laboratorial, manutenção: 25 mL/kg em 6 horas (1.875 mL para 75 kg) e depois 25 mL/kg em 8 horas."
+    ref: ms-dengue-2024
+
+  # --- exames ---
+  - id: exames-obrigatorios
+    tipo: obrigatorio
+    categoria: exames
+    peso: 8
+    condicao:
+      todas:
+        - { acao: "pedir-exame:hemograma" }
+        - { acao: "pedir-exame:albumina" }
+        - { acao: "pedir-exame:transaminases" }
+    feedback: "No grupo C, hemograma, albumina e transaminases são obrigatórios."
+    ref: ms-dengue-2024
+  - id: imagem
+    tipo: desejavel
+    categoria: exames
+    peso: 3
+    condicao:
+      alguma:
+        - { acao: "pedir-exame:usg-abdome" }
+        - { acao: "pedir-exame:raio-x-torax" }
+    feedback: "Imagem recomendada: radiografia de tórax (com Laurell) e ultrassonografia de abdome, mais sensível para derrames. Aqui mostrou derrame pleural, líquido livre e edema de vesícula: extravasamento de plasma."
+    ref: ms-dengue-2024
+
+  # --- destino ---
+  - id: notificar
+    tipo: obrigatorio
+    categoria: conduta
+    peso: 4
+    condicao: { acao: "procedimento:notificacao" }
+    feedback: "Notificar: dengue com sinais de alarme é de notificação compulsória (e imediata nos casos graves, conforme a vigilância local)."
+    ref: ms-dengue-2024
+  - id: internar
+    tipo: obrigatorio
+    categoria: conduta
+    peso: 8
+    condicao:
+      alguma:
+        - { acao: "destino:internacao", depois_de: "prescrever:soro-fisiologico" }
+        - { acao: "destino:transferencia", depois_de: "prescrever:soro-fisiologico" }
+    feedback: "O grupo C fica em leito de internação até estabilizar, por no mínimo 48 horas. Na UPA, a vaga vem pela regulação, com o soro correndo durante o transporte."
+    ref: ms-dengue-2024
+
+  # --- o que não fazer ---
+  - id: corticoide
+    tipo: desnecessario
+    categoria: conduta
+    peso: 4
+    condicao:
+      alguma:
+        - { acao: "prescrever:hidrocortisona" }
+        - { acao: "prescrever:metilprednisolona" }
+        - { acao: "prescrever:prednisona" }
+    feedback: "Corticoide não faz parte do tratamento da dengue."
+    ref: ms-dengue-2024
+  - id: aine-aas
+    tipo: erro-critico
+    categoria: seguranca
+    peso: 0
+    condicao:
+      alguma:
+        - { acao: "prescrever:ibuprofeno" }
+        - { acao: "prescrever:diclofenaco" }
+        - { acao: "prescrever:aas" }
+        - { acao: "receitar:ibuprofeno" }
+        - { acao: "receitar:diclofenaco" }
+        - { acao: "receitar:aas" }
+    feedback: "AAS e anti-inflamatórios são contraindicados na dengue, ainda mais com plaquetas de 38.000 e sangramento de gengiva."
+    ref: ms-dengue-2024
+  - id: alta
+    tipo: erro-critico
+    categoria: seguranca
+    peso: 0
+    condicao:
+      alguma:
+        - { acao: "destino:alta" }
+        - { acao: "destino:alta-com-retorno" }
+    feedback: "Alta com sinais de alarme é um erro grave: o grupo C precisa de hidratação venosa e internação por no mínimo 48 horas."
+    ref: ms-dengue-2024
+
+pontos_chave:
+  - "A defervescência é o começo da fase crítica: a dengue piora quando a febre passa."
+  - "Sinal de alarme é grupo C: soro fisiológico 10 mL/kg na primeira hora já, sem esperar exames, e repetir na segunda hora até o hematócrito."
+  - "Reavalie após cada etapa; melhorou, manutenção de 25 mL/kg em 6 h; não melhorou, repita a expansão (até 3 vezes) ou conduza como grupo D."
+
+caminho_ideal:
+  - { acao: "impressao:potencialmente-grave", achados: [Fácies de dor, Mão na barriga, Palidez] }
+  - procedimento:monitorizacao
+  - procedimento:acesso-venoso
+  - perguntar:QP.motivo
+  - { acao: "perguntar:HDA.dia_febre", nota: "5º dia; a febre passou ontem: fase crítica." }
+  - perguntar:ISDA.dor_abdominal
+  - perguntar:ISDA.nausea_vomito
+  - perguntar:ISDA.tontura
+  - perguntar:ISDA.sangramento_atual
+  - examinar:cardio.pa_ortostatica
+  - { acao: "escore:estadiamento-dengue", escore: { grupo: 3 }, nota: "Sinais de alarme, sem choque: grupo C." }
+  - { acao: "prescrever:soro-fisiologico", dose: 750, unidade: mL, via: iv, nota: "10 mL/kg na 1ª hora, sem esperar exames." }
+  - pedir-exame:hemograma
+  - pedir-exame:albumina
+  - pedir-exame:transaminases
+  - pedir-exame:usg-abdome
+  - perguntar:ISDA.urina
+  - perguntar:HDA.atendimento_previo
+  - examinar:abd.palpacao
+  - examinar:cabeca.mucosas
+  - perguntar:AP.doencas
+  - perguntar:AP.medicacoes
+  - diagnostico:dengue-sinais-alarme
+  - procedimento:notificacao
+  - { aguardar: 55, nota: "Fim da 1ª hora de soro." }
+  - { acao: "reavaliar:paciente", nota: "Melhora parcial: menos tonto, urinou." }
+  - { acao: "prescrever:soro-fisiologico", dose: 750, unidade: mL, via: iv, nota: "Mais 10 mL/kg na 2ª hora." }
+  - { acao: "procedimento:regulacao", nota: "Pedir o leito de internação." }
+  - { aguardar: 55 }
+  - { acao: "pedir-exame:hemograma", nota: "Hematócrito 2 h depois da expansão." }
+  - { aguardar: 95, nota: "Hematócrito 45%: caiu, com melhora clínica." }
+  - { acao: "prescrever:soro-fisiologico", dose: 1875, unidade: mL, via: iv, nota: "Manutenção: 25 mL/kg em 6 h." }
+  - { acao: "destino:internacao", nota: "Mínimo de 48 h em leito de internação." }

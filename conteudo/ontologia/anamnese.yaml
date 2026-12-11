@@ -250,7 +250,7 @@
   resposta_padrao: "Intestino normal."
 - id: ISDA.urina
   rotulo: Queixas urinárias
-  exemplos: ["dor para urinar", "arde pra fazer xixi", "urina normal", "está urinando bem", "sangue na urina"]
+  exemplos: ["dor para urinar", "arde pra fazer xixi", "urina normal", "está urinando bem", "está urinando", "quantas vezes urinou hoje", "sangue na urina"]
   resposta_padrao: "Xixi normal."
 - id: ISDA.deficit_neurologico
   rotulo: Fraqueza ou dormência de um lado / fala enrolada
@@ -692,3 +692,25 @@
   rotulo: Asma ou alergia na família
   exemplos: ["alguém na família tem asma", "tem alergia na família", "seus pais têm bronquite", "filhos com asma", "família alérgica"]
   resposta_padrao: "Não que eu saiba."
+
+# --- dengue (ficha: evidencias/dengue.md) ---
+- id: ISDA.dor_retro_orbitaria
+  rotulo: Dor atrás dos olhos
+  exemplos: ["dor atrás dos olhos", "dói o fundo do olho", "dor retro-orbitária", "dor ao mexer os olhos", "dor nos olhos"]
+  resposta_padrao: "Nos olhos, não."
+- id: ISDA.mialgia
+  rotulo: Dor no corpo e nas juntas
+  exemplos: ["dor no corpo", "dor muscular", "mialgia", "dor nas juntas", "dor nas articulações", "corpo todo doendo", "artralgia"]
+  resposta_padrao: "Um pouco de moleza só."
+- id: ISDA.sangramento_atual
+  rotulo: Sangramento agora
+  exemplos: ["teve algum sangramento", "sangrou a gengiva", "sangramento no nariz", "manchas roxas", "sangue nas fezes", "menstruação aumentou", "sangue no vômito"]
+  resposta_padrao: "Não, nenhum sangramento."
+- id: EPI.dengue_vizinhanca
+  rotulo: Casos de dengue por perto ou viagem
+  exemplos: ["alguém em casa com dengue", "tem dengue no bairro", "vizinho com dengue", "viajou recentemente", "tem muito mosquito onde mora", "conhece alguém com dengue"]
+  resposta_padrao: "Que eu saiba, não."
+- id: HDA.dia_febre
+  rotulo: Febre (dias e valores)
+  exemplos: ["quantos dias de febre", "a febre ainda está", "mediu a febre", "quanto deu a febre", "a febre baixou", "febre alta"]
+  resposta_padrao: "Febre? Não."

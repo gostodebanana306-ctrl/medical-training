@@ -219,8 +219,17 @@ export function Debriefing({ ctx, estado, avaliacao: a, aoRepetir, aoSair }: { c
             ) : (
               <>
                 <p>
-                  Seu total: <strong>{conferencia.total}</strong>
-                  {conferencia.faixa && ` (${conferencia.faixa})`}. {conferencia.certo ? '✔ Preenchimento correto.' : 'Alguns itens divergem do esperado:'}
+                  {escore.tipo === 'classificacao' ? (
+                    <>
+                      Sua classificação: <strong>{conferencia.faixa}</strong>.
+                    </>
+                  ) : (
+                    <>
+                      Seu total: <strong>{conferencia.total}</strong>
+                      {conferencia.faixa && ` (${conferencia.faixa})`}.
+                    </>
+                  )}{' '}
+                  {conferencia.certo ? '✔ Preenchimento correto.' : 'Alguns itens divergem do esperado:'}
                 </p>
                 <ul className="escore-conferencia">
                   {conferencia.itens.map((i) => {

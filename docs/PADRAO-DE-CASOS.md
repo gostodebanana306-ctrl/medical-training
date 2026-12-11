@@ -125,6 +125,12 @@ O `caminho_ideal` de todo caso é jogado automaticamente nos três níveis (`tes
 ## 4.8 Escores e escalas
 O usuário abre o escore na folha **Exames** ("Escores e escalas"), marca cada item e registra no prontuário; o sistema mostra o total e a faixa de risco. O catálogo (`conteudo/catalogos/escores.yaml`) traz itens, opções com pontos, faixas e a fonte das definições; o validador confere que todo total possível cai em exatamente uma faixa. No caso, `escores` diz os pontos aceitos, a rubrica cobra `{ acao: "escore:heart", correto: true }`, e o caminho ideal registra `{ acao: "escore:heart", escore: { historia: 2, ... } }`. O debriefing compara item por item com o esperado. Escreva a anamnese de modo que cada item **possa ser descoberto** perguntando (idade, fatores de risco, tabagismo atual ou antigo) e escolha valores que não fiquem na fronteira entre versões do escore (ex.: troponina > 3 vezes o limite vale 2 nas duas versões do HEART).
 
+**Classificações** (`tipo: classificacao`, como o estadiamento da dengue) usam o mesmo mecanismo, com um item só cujas opções valem 1, 2, 3…: a tela mostra o grupo ("Grupo B"), nunca os pontos. Se o caso pede a classificação em mais de uma consulta, a rubrica cobra cada uma com `consulta:`; o debriefing mostra a última registrada.
+
+**Perguntas com dois sentidos.** Algumas perguntas comuns casam com duas intenções (ex.: "teve algum sangramento?" serve a `ISDA.sangramento_atual` e a `AP.sangramento`). Nesse empate, o paciente entende no sentido que o caso responde com fala própria; se o caso responde os dois, aparece "Você quis dizer…?". Ao escrever o caso, responda só a intenção que importa para ele, ou as duas com falas coerentes.
+
+**Personagem.** Pacientes sentados usam `CenaUPA` com uma `PessoaUPA` (`src/componentes/pessoas.ts`) e `local: 'upa' | 'ubs'` (a UBS troca o monitor e o oxímetro por janela e cartaz). `dor: 'peito' | 'barriga' | 'corpo'` decide o gesto quando a dor é ≥ 4; febre ≥ 38 °C deixa o rosto corado.
+
 ## 5. Regras de redação
 - A fala do paciente é **leiga e natural**, com o jeito de falar do personagem ("16 por 10", "dorzinha na nuca").
 - Achados de exame físico e laudos usam **linguagem técnica** e descrevem o achado sem dar o diagnóstico (o laudo do ECG descreve o supra; quem conclui "IAM" é o usuário).

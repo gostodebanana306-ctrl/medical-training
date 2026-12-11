@@ -44,3 +44,24 @@
     - { min: 0, max: 3, rotulo: "baixo risco", conduta: "Com troponina negativa, ECG sem isquemia e sem doença coronariana conhecida, pode receber alta para reavaliação ambulatorial." }
     - { min: 4, max: 6, rotulo: "risco intermediário", conduta: "Observar como SCA até o diagnóstico final: troponina seriada e investigação de isquemia." }
     - { min: 7, max: 10, rotulo: "alto risco", conduta: "Tratamento precoce e estratégia invasiva, sem esperar testes não invasivos." }
+
+- id: estadiamento-dengue
+  nome: Estadiamento da dengue
+  tipo: classificacao
+  descricao: "Grupo de risco da dengue, que decide exames, hidratação e onde o paciente fica. É dinâmico: reclassifique a cada reavaliação."
+  fonte: "Ministério da Saúde. Dengue: diagnóstico e manejo clínico – adulto e criança. 6ª ed. Brasília, 2024 (capítulo 6 e Figura 2)."
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }
+  itens:
+    - id: grupo
+      rotulo: Grupo
+      ajuda: "Primeiro procure sinais de choque ou gravidade (D), depois sinais de alarme (C). Sem eles: sangramento de pele espontâneo ou prova do laço positiva, condição clínica especial (lactente, gestante, mais de 65 anos), risco social ou comorbidade (hipertensão, diabetes, DPOC, asma, obesidade, doença renal…) é B; nada disso é A."
+      opcoes:
+        - { rotulo: "A · sem alarme, sem condição especial", pontos: 1 }
+        - { rotulo: "B · sem alarme, com sangramento de pele, condição especial, risco social ou comorbidade", pontos: 2 }
+        - { rotulo: "C · com sinal de alarme", pontos: 3 }
+        - { rotulo: "D · choque, sangramento grave ou disfunção grave de órgão", pontos: 4 }
+  faixas:
+    - { min: 1, max: 1, rotulo: "Grupo A", conduta: "Ambulatorial: hidratação oral, dipirona ou paracetamol, retorno no dia da melhora da febre (ou no 5º dia)." }
+    - { min: 2, max: 2, rotulo: "Grupo B", conduta: "Hemograma obrigatório (resultado em até 2 a 4 h), observação e hidratação oral até o resultado." }
+    - { min: 3, max: 3, rotulo: "Grupo C", conduta: "Soro fisiológico 10 mL/kg na 1ª hora já, exames obrigatórios e internação por no mínimo 48 h." }
+    - { min: 4, max: 4, rotulo: "Grupo D", conduta: "Soro fisiológico 20 mL/kg em até 20 min (até 3 vezes) e UTI." }
