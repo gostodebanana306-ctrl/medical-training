@@ -126,7 +126,7 @@ export const ManobraSchema = z.strictObject({
   achado_normal: z.string().min(1),
 })
 
-export const UNIDADES_DOSE = ['mg', 'mcg', 'g', 'UI', 'mL', 'mL/kg', 'mg/kg', 'mcg/kg', 'mcg/kg/min', 'jatos', 'inalacoes', 'gotas'] as const
+export const UNIDADES_DOSE = ['mg', 'mcg', 'g', 'UI', 'mL', 'mL/kg', 'mg/kg', 'mcg/kg', 'mcg/min', 'mcg/kg/min', 'jatos', 'inalacoes', 'gotas'] as const
 export const VIAS = ['vo', 'sl', 'iv', 'im', 'sc', 'inalatoria', 'nasal', 'retal', 'topica'] as const
 /** Frequências de uma receita para casa. */
 export const FREQUENCIAS = ['1x-dia', '2x-dia', '3x-dia', '4x-dia', '6x-dia', 'se-necessario', 'dose-unica'] as const
@@ -149,6 +149,10 @@ export const MedicamentoSchema = z.strictObject({
   vias: z.array(z.enum(VIAS)).min(1),
   /** Como o remédio existe na unidade (ex.: "Comprimido 100 mg"); aparece na hora de prescrever. */
   apresentacoes: z.array(z.string()).default([]),
+  /** Infusão contínua (ex.: noradrenalina): prescrever de novo ajusta a dose da que já está correndo. */
+  infusao: z.boolean().default(false),
+  /** Unidade sugerida no formulário quando o catálogo ainda não tem faixa de dose (ex.: mL para soros). */
+  unidade_padrao: z.enum(UNIDADES_DOSE).optional(),
   /** Faixas de dose entram junto com a ficha de evidências de cada tema e a revisão médica. */
   doses: z
     .array(
@@ -232,6 +236,12 @@ export const DiagnosticoSchema = z.strictObject({
 
 // ---------------------------------------------------------------- caso
 
+/** Faixa de dose de uma prescrição (ex.: noradrenalina de pelo menos 0,1 mcg/kg/min). Converte total ↔ por kg pelo peso. */
+export const FaixaDoseFiltroSchema = z
+  .strictObject({ min: z.number().nonnegative().optional(), max: z.number().positive().optional(), unidade: z.enum(UNIDADES_DOSE) })
+  .refine((f) => f.min !== undefined || f.max !== undefined, 'faixa_dose precisa de min ou max')
+export type FaixaDoseFiltro = z.infer<typeof FaixaDoseFiltroSchema>
+
 export type Condicao =
   | {
       acao: string
@@ -249,6 +259,10 @@ export type Condicao =
       espera_min?: number
       /** Escores: só conta se o preenchimento bateu com o esperado pelo caso em todos os itens. */
       correto?: true
+      /** Prescrições: só conta se a dose ficou nesta faixa (ex.: titular a noradrenalina). */
+      faixa_dose?: FaixaDoseFiltro
+      /** Prescrições: a soma das doses (dentro do prazo) chega a este mínimo (ex.: 30 mL/kg de cristaloide em etapas). */
+      dose_total?: { min: number; unidade: (typeof UNIDADES_DOSE)[number] }
     }
   | { todas: Condicao[] }
   | { alguma: Condicao[] }
@@ -265,6 +279,8 @@ export const CondicaoSchema: z.ZodType<Condicao> = z.lazy(() =>
       depois_de: acao.optional(),
       espera_min: z.number().positive().optional(),
       correto: z.literal(true).optional(),
+      faixa_dose: FaixaDoseFiltroSchema.optional(),
+      dose_total: z.strictObject({ min: z.number().positive(), unidade: z.enum(UNIDADES_DOSE) }).optional(),
     }),
     z.strictObject({ todas: z.array(CondicaoSchema).min(2) }),
     z.strictObject({ alguma: z.array(CondicaoSchema).min(2) }),
@@ -297,6 +313,8 @@ export const GatilhoSchema = z.strictObject({
   apos: acao.optional(),
   /** Com `apos`: conta a partir da n-ésima vez que a ação aconteceu (doses repetidas). Padrão: 1. */
   dose: z.number().int().min(1).max(20).optional(),
+  /** Com `apos`: só contam as vezes em que a dose ficou nesta faixa (resposta a uma infusão titulada). */
+  faixa_dose: FaixaDoseFiltroSchema.optional(),
   /** Só acontece se esta condição estiver cumprida na hora. */
   se: CondicaoSchema.optional(),
   /** NÃO acontece se esta condição já tiver sido cumprida. */

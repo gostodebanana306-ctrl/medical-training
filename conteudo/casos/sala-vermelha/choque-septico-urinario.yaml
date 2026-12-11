@@ -1,0 +1,512 @@
+# Caso V2 · Sala vermelha · Choque séptico de foco urinário
+# Idosa diabética com 3 dias de ardência para urinar, febre e, hoje, dor lombar e confusão. Chega hipotensa.
+# Primeira hora: lactato, hemoculturas, antibiótico, 30 mL/kg de cristaloide; noradrenalina titulada até PAM 65; UTI.
+# Ficha de evidências: evidencias/sepse.md
+# Minuto 0 = chegada na sala vermelha, trazida pela filha.
+
+id: choque-septico-urinario
+versao: 1
+titulo: "Febre, confusão e pressão baixa"
+cenario: sala-vermelha
+niveis: [academico, padrao, plantao]
+status: rascunho
+contexto: >-
+  Você está de plantão na sala vermelha de um pronto-socorro de hospital geral. Há monitor, acesso venoso, bomba de
+  infusão, laboratório com lactato e gasometria em cerca de 10 minutos, ultrassonografia à beira do leito e antibióticos
+  de amplo espectro na farmácia da sala. A UTI do hospital recebe pela regulação interna.
+equipe: { enfermagem: "Enf. Márcia" }
+duracao_max_min: 240
+reavaliacao: [geral.perfusao, neuro.glasgow, cardio.pulsos]
+
+objetivos:
+  - Reconhecer o choque séptico no primeiro contato (hipotensão, confusão, febre, foco provável).
+  - "Cumprir a primeira hora: lactato, hemoculturas antes do antibiótico e antibiótico em até 60 minutos."
+  - Dar pelo menos 30 mL/kg de cristaloide em até 3 horas e reavaliar a perfusão.
+  - Começar a noradrenalina com a PAM abaixo de 65 e titular até a meta.
+  - Procurar o foco e uma obstrução que precise de controle; internar na UTI.
+
+referencias:
+  - id: ssc-2021
+    documento: "Evans L, et al. Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2021. Intensive Care Med. 2021;47(11):1181–1247"
+    ano: 2021
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8486643/"
+
+paciente:
+  nome: Sebastiana Lima
+  idade: 74
+  sexo: F
+  ocupacao: costureira aposentada
+  peso_kg: 60
+  personalidade: [confusa, responde devagar, a filha completa as respostas]
+  avatar: sebastiana-74
+
+impressao_inicial:
+  esperada: grave
+  fala_abertura: "(A filha, Cláudia) Doutor, minha mãe tá com febre faz três dias, ardendo pra urinar. Hoje ela acordou falando coisa sem sentido e quase não para em pé."
+  achados: [Confusão, Palidez]
+  distratores: [Mão no peito, Cianose, Rosto avermelhado]
+
+anamnese:
+  respostas:
+    QP.motivo: "(A filha) Febre, ardência pra urinar e hoje essa confusão. Ela não é assim, doutor."
+    ID.nome: "Sebastiana… Sebastiana Lima."
+    ID.idade: "(A filha) Setenta e quatro."
+    ID.peso: "(A filha) Uns 60 quilos."
+    ID.ocupacao: "(A filha) Costureira, aposentada."
+    HDA.inicio: "(A filha) Começou com ardência pra urinar faz uns quatro dias. A febre veio há três."
+    HDA.evolucao: "(A filha) Ontem começou a reclamar das costas, do lado direito. Hoje acordou confusa, fraca, quase caiu."
+    HDA.localizacao: "Aqui atrás… do lado direito. (Aponta a região lombar direita.)"
+    HDA.tratamento_previo: "(A filha) Só dipirona pra febre. Não tomou antibiótico."
+    HDA.atendimento_previo: "(A filha) Não levei em lugar nenhum, achei que era uma infecção de urina simples."
+    ISDA.febre: "(A filha) Febre alta, 39, desde anteontem. Tremia de frio."
+    ISDA.urina: "(A filha) Ardia pra urinar, ia toda hora, um pouquinho. Desde ontem quase não urinou, e o xixi tá escuro e com cheiro forte."
+    ISDA.dor_lombar: "Dói aqui nas costas, do lado direito… dói muito."
+    ISDA.confusao: "(A filha) Hoje cedo ela me chamou pelo nome da minha tia e não sabia que dia era. Ela é lúcida, doutor, mora sozinha."
+    ISDA.nausea_vomito: "(A filha) Vomitou duas vezes hoje. Não come nada desde ontem."
+    ISDA.dispneia: "(A filha) Tá respirando rápido, mas não reclamou de falta de ar."
+    ISDA.tosse: "(A filha) Tosse não tem."
+    ISDA.dor_toracica: "Dor no peito não."
+    ISDA.diarreia: "(A filha) Não."
+    ISDA.dor_abdominal: "Dói nas costas… a barriga não."
+    ISDA.tontura: "(A filha) Quase caiu quando levantou da cama hoje."
+    AP.doencas: "(A filha) Diabetes e pressão alta, faz uns quinze anos."
+    AP.diabetes: "(A filha) Diabetes tipo 2, toma metformina. Controla mais ou menos."
+    AP.hipertensao: "(A filha) Pressão alta, toma losartana."
+    AP.medicacoes: "(A filha) Metformina 850 duas vezes ao dia e losartana 50. Hoje não tomou nada."
+    AP.alergias: "(A filha) Alergia a dipirona não, a nada que eu saiba. Já tomou penicilina e cefalexina sem problema."
+    AP.antibiotico_recente: "(A filha) Não tomou antibiótico nesse ano. Nem ficou internada."
+    AP.internacoes: "(A filha) Só pra operar a vesícula, há dez anos."
+    AP.sonda: "(A filha) Não usa sonda nem nada."
+    AP.renal: "(A filha) Nunca falaram de problema no rim. O exame de dois meses atrás deu creatinina 0,9."
+    AP.cirurgias: "(A filha) Tirou a vesícula há dez anos."
+    HV.tabagismo: "(A filha) Nunca fumou."
+    HV.etilismo: "(A filha) Não bebe."
+    SOC.moradia: "(A filha) Mora sozinha, eu moro do lado."
+    COM.preocupacao: "(A filha) Ela vai ficar boa, doutor? Eu demorei pra trazer…"
+
+exame_fisico:
+  geral.estado_geral: "Grave. Sonolenta, desorientada no tempo, responde a perguntas simples com atraso. Mucosas secas, taquipneica."
+  geral.coloracao: "Hipocorada (+/4+), desidratada (++/4+), acianótica, anictérica."
+  geral.perfusao: "Extremidades frias, livedo nos joelhos, enchimento capilar de 5 segundos (lento)."
+  cardio.ausculta: "Ritmo regular, taquicárdico, bulhas normofonéticas, sem sopros."
+  cardio.pulsos: "Pulsos radiais finos e rápidos, simétricos."
+  resp.ausculta: "Murmúrio vesicular presente bilateralmente, sem ruídos adventícios. FR 26."
+  abd.palpacao: "Abdome flácido, doloroso à palpação profunda no flanco direito, sem sinais de peritonite. Bexiga não palpável."
+  abd.giordano: "Punho-percussão lombar dolorosa à direita (Giordano positivo)."
+  neuro.glasgow: "Glasgow 14 (abertura ocular espontânea, confusa, obedece a comandos). Sem déficit focal."
+  neuro.pupilas: "Pupilas isocóricas e fotorreagentes."
+  ext.edema: "Sem edema."
+  pele.inspecao: "Pele quente no tronco, sem lesões, sem petéquias, sem lesão por pressão."
+
+exames:
+  lactato:
+    resultado: "Lactato 4,6 mmol/L (referência: até 2)."
+  gasometria-arterial:
+    resultado: "pH 7,29 · pCO2 29 mmHg · pO2 84 mmHg · HCO3 14 mEq/L · BE −10 · lactato 4,6 mmol/L. Acidose metabólica com compensação respiratória."
+  hemograma:
+    resultado: "Hemoglobina 11,8 g/dL; leucócitos 21.400/mm³ com 14% de bastões; plaquetas 142.000/mm³."
+  funcao-renal-eletrolitos:
+    resultado: "Creatinina 2,1 mg/dL (era 0,9 há 2 meses); ureia 84 mg/dL; sódio 134 mEq/L; potássio 4,9 mEq/L."
+  coagulograma:
+    resultado: "INR 1,4; TTPa relação 1,2."
+  bilirrubinas:
+    resultado: "Bilirrubina total 1,0 mg/dL."
+  pcr-soro:
+    resultado: "PCR 286 mg/L (referência: até 5)."
+  urina-1:
+    resultado: "Leucócitos incontáveis por campo, nitrito positivo, bactérias abundantes, hemácias 20 por campo, glicose ++."
+  urocultura:
+    resultado: "Escherichia coli acima de 100.000 UFC/mL, sensível a ceftriaxona, cefepima, piperacilina-tazobactam e meropenem; resistente a ampicilina."
+  hemocultura:
+    resultado: "Bacilos gram-negativos em 2 de 2 frascos (Escherichia coli, mesmo perfil da urocultura)."
+  glicemia-capilar:
+    resultado: "Glicemia capilar: 248 mg/dL."
+  usg-abdome:
+    resultado: "Rins de tamanho normal. Rim direito com discreto aumento da ecogenicidade, sem hidronefrose, sem cálculos e sem coleções perirrenais. Bexiga vazia."
+  raio-x-torax:
+    resultado: "Campos pulmonares limpos, sem consolidações ou derrame. Área cardíaca normal."
+  ecg-12:
+    resultado: "Taquicardia sinusal, FC 118 bpm. Sem alterações isquêmicas agudas."
+
+estado_inicial: { fc: 118, pas: 82, pad: 44, fr: 26, spo2: 95, temp: 38.8, ritmo: taquicardia-sinusal, dor: 3, glasgow: 14, glicemia: 248 }
+
+eventos:
+  # sem volume, a perfusão piora
+  - id: piora-sem-volume
+    quando:
+      minuto: 30
+      a_menos_que:
+        alguma:
+          - { acao: "prescrever:ringer-lactato" }
+          - { acao: "prescrever:soro-fisiologico" }
+    sinais: { fc: 130, pas: 74, pad: 38, fr: 30, glasgow: 12 }
+    ao_longo_de: 10
+    fala: { personagem: "Enf. Márcia", texto: "Doutor, a PA caiu para 74 por 38 e ela está mais sonolenta. Só abre o olho quando chamo alto." }
+    exame_fisico:
+      geral.estado_geral: "Grave. Muito sonolenta, abre os olhos ao chamado alto, fala palavras soltas."
+      geral.perfusao: "Extremidades frias, livedo subindo para as coxas, enchimento capilar de 6 segundos."
+      neuro.glasgow: "Glasgow 12 (abre os olhos ao chamado, palavras inapropriadas, localiza a dor)."
+    exames:
+      lactato: "Lactato 6,1 mmol/L (referência: até 2)."
+  # primeiro litro de cristaloide: melhora, mas a PAM continua abaixo de 65
+  - id: resposta-volume-rl
+    quando:
+      apos: "prescrever:ringer-lactato"
+      minuto: 30
+      a_menos_que: { acao: "prescrever:noradrenalina", faixa_dose: { min: 0.1, unidade: mcg/kg/min } }
+    sinais: { fc: 110, pas: 86, pad: 46, fr: 24, glasgow: 14 }
+    ao_longo_de: 15
+    fala: { personagem: "Enf. Márcia", texto: "Doutor, correu o volume. Melhorou um pouco: PA 86 por 46, PAM 59. Ainda está abaixo de 65." }
+    exame_fisico:
+      geral.perfusao: "Extremidades ainda frias, livedo discreto nos joelhos, enchimento capilar de 4 segundos."
+  - id: resposta-volume-sf
+    quando:
+      apos: "prescrever:soro-fisiologico"
+      minuto: 30
+      a_menos_que: { acao: "prescrever:noradrenalina", faixa_dose: { min: 0.1, unidade: mcg/kg/min } }
+    sinais: { fc: 110, pas: 86, pad: 46, fr: 24, glasgow: 14 }
+    ao_longo_de: 15
+    fala: { personagem: "Enf. Márcia", texto: "Doutor, correu o volume. Melhorou um pouco: PA 86 por 46, PAM 59. Ainda está abaixo de 65." }
+    exame_fisico:
+      geral.perfusao: "Extremidades ainda frias, livedo discreto nos joelhos, enchimento capilar de 4 segundos."
+  # noradrenalina abaixo de 0,1 mcg/kg/min: quase lá
+  - id: nora-insuficiente
+    quando: { apos: "prescrever:noradrenalina", minuto: 8, faixa_dose: { max: 0.09, unidade: mcg/kg/min } }
+    sinais: { fc: 106, pas: 90, pad: 50 }
+    ao_longo_de: 5
+    fala: { personagem: "Enf. Márcia", texto: "Doutor, com a noradrenalina nessa dose a PA está 90 por 50: PAM 63." }
+  # noradrenalina a partir de 0,1 mcg/kg/min: meta atingida
+  - id: nora-alvo
+    quando: { apos: "prescrever:noradrenalina", minuto: 10, faixa_dose: { min: 0.1, unidade: mcg/kg/min } }
+    sinais: { fc: 102, pas: 102, pad: 56, fr: 22, glasgow: 15, temp: 38.2 }
+    ao_longo_de: 10
+    fala: { personagem: "Enf. Márcia", texto: "Doutor, PA 102 por 56: PAM 71. Ela está mais acordada e perguntou onde estava." }
+    anamnese:
+      ISDA.confusao: "Tô no hospital, né? Minha filha me trouxe… Tô melhor da cabeça."
+    exame_fisico:
+      geral.estado_geral: "Grave, porém mais desperta e orientada em pessoa e lugar."
+      geral.perfusao: "Extremidades mornas, sem livedo, enchimento capilar de 3 segundos."
+      neuro.glasgow: "Glasgow 15."
+    exames:
+      lactato: "Lactato 2,7 mmol/L (era 4,6 na chegada: queda de 41%)."
+  # sem vasopressor, o choque persiste
+  - id: choque-persistente
+    quando:
+      minuto: 90
+      a_menos_que: { acao: "prescrever:noradrenalina" }
+    sinais: { fc: 126, pas: 78, pad: 40, glasgow: 13 }
+    ao_longo_de: 10
+    fala: { personagem: "Enf. Márcia", texto: "Doutor, mesmo com o volume a PAM voltou para 53. As extremidades estão frias de novo." }
+    exame_fisico:
+      geral.perfusao: "Extremidades frias, livedo nos joelhos, enchimento capilar de 5 segundos."
+
+diagnostico:
+  principal: choque-septico
+  diferenciais: [pielonefrite-aguda, sepse, choque-hipovolemico, cetoacidose-diabetica, choque-cardiogenico]
+
+rubrica:
+  # --- reconhecer ---
+  - id: impressao
+    tipo: obrigatorio
+    categoria: impressao
+    peso: 4
+    condicao: { acao: "impressao:grave" }
+    feedback: "PA 82/44, FC 118, FR 26, confusa e com febre: choque, até prova em contrário séptico. É grave, e o tratamento começa já."
+    ref: ssc-2021
+  - id: monitorizacao
+    tipo: obrigatorio
+    categoria: conduta
+    peso: 2
+    condicao: { acao: "procedimento:monitorizacao" }
+    feedback: "Monitor, PA frequente e oximetria desde o início: a PAM guia o volume e o vasopressor."
+    ref: ssc-2021
+  - id: acesso
+    tipo: obrigatorio
+    categoria: conduta
+    peso: 2
+    condicao: { acao: "procedimento:acesso-venoso" }
+    feedback: "Acesso venoso calibroso: volume, antibiótico e noradrenalina (que pode começar por veia periférica)."
+    ref: ssc-2021
+  - id: foco-urinario
+    tipo: obrigatorio
+    categoria: anamnese
+    peso: 4
+    condicao:
+      todas:
+        - { acao: "perguntar:ISDA.urina" }
+        - { acao: "perguntar:ISDA.dor_lombar" }
+    feedback: "Disúria e polaciúria há 4 dias, agora dor lombar à direita e urina escassa: pielonefrite como foco."
+    ref: ssc-2021
+  - id: alergias
+    tipo: obrigatorio
+    categoria: seguranca
+    peso: 3
+    condicao: { acao: "perguntar:AP.alergias" }
+    feedback: "Antes do antibiótico, pergunte por alergias (aqui, à filha)."
+    ref: ssc-2021
+  - id: comorbidades
+    tipo: desejavel
+    categoria: anamnese
+    peso: 2
+    condicao: { acao: "perguntar:AP.doencas" }
+    feedback: "Diabetes e hipertensão: a metformina e a losartana ficam suspensas com o choque e a lesão renal."
+    ref: ssc-2021
+  - id: risco-multirresistente
+    tipo: desejavel
+    categoria: anamnese
+    peso: 3
+    condicao:
+      alguma:
+        - { acao: "perguntar:AP.antibiotico_recente" }
+        - { acao: "perguntar:AP.internacoes" }
+        - { acao: "perguntar:AP.sonda" }
+    feedback: "Antibiótico ou internação recentes, sonda e infecção relacionada à assistência mudam o espectro. Sem nada disso, um só agente contra gram-negativos basta."
+    ref: ssc-2021
+  - id: perfusao
+    tipo: obrigatorio
+    categoria: exame-fisico
+    peso: 3
+    condicao: { acao: "examinar:geral.perfusao" }
+    feedback: "Enchimento capilar de 5 segundos, extremidades frias e livedo: hipoperfusão. O enchimento capilar também serve para acompanhar a ressuscitação."
+    ref: ssc-2021
+  - id: giordano
+    tipo: desejavel
+    categoria: exame-fisico
+    peso: 2
+    condicao: { acao: "examinar:abd.giordano" }
+    feedback: "Giordano positivo à direita: pielonefrite."
+    ref: ssc-2021
+  - id: glicemia
+    tipo: desejavel
+    categoria: exames
+    peso: 2
+    condicao: { acao: "pedir-exame:glicemia-capilar" }
+    feedback: "Diabética e confusa: glicemia capilar logo no início (aqui, 248 mg/dL; não é a causa da confusão)."
+    ref: ssc-2021
+  - id: diagnostico
+    tipo: obrigatorio
+    categoria: diagnostico
+    peso: 6
+    condicao: { acao: "diagnostico:choque-septico" }
+    feedback: "Choque séptico de foco urinário (pielonefrite): infecção com disfunção orgânica (confusão, lesão renal, lactato alto) e hipotensão que pede vasopressor."
+    ref: ssc-2021
+
+  # --- primeira hora ---
+  - id: lactato
+    tipo: obrigatorio
+    categoria: tempo
+    peso: 6
+    condicao:
+      alguma:
+        - { acao: "pedir-exame:lactato", ate_minuto: 30 }
+        - { acao: "pedir-exame:gasometria-arterial", ate_minuto: 30 }
+    marco: Lactato
+    feedback: "Lactato logo na chegada: 4,6 mmol/L confirma a hipoperfusão e serve de base para guiar a ressuscitação."
+    ref: ssc-2021
+  - id: hemoculturas
+    tipo: obrigatorio
+    categoria: exames
+    peso: 5
+    condicao: { acao: "pedir-exame:hemocultura" }
+    feedback: "Hemoculturas (2 amostras) antes do antibiótico, se não atrasarem a primeira dose (menos de 45 min)."
+    ref: ssc-2021
+  - id: culturas-antes
+    tipo: desejavel
+    categoria: exames
+    peso: 4
+    condicao:
+      alguma:
+        - { acao: "prescrever:ceftriaxona", depois_de: "pedir-exame:hemocultura" }
+        - { acao: "prescrever:cefepima", depois_de: "pedir-exame:hemocultura" }
+        - { acao: "prescrever:piperacilina-tazobactam", depois_de: "pedir-exame:hemocultura" }
+        - { acao: "prescrever:meropenem", depois_de: "pedir-exame:hemocultura" }
+    feedback: "Com as culturas colhidas antes, o antibiograma permite ajustar o tratamento depois. Aqui as hemoculturas cresceram E. coli."
+    ref: ssc-2021
+  - id: antibiotico
+    tipo: obrigatorio
+    categoria: tempo
+    peso: 16
+    condicao:
+      alguma:
+        - { acao: "prescrever:ceftriaxona", ate_minuto: 60 }
+        - { acao: "prescrever:cefepima", ate_minuto: 60 }
+        - { acao: "prescrever:piperacilina-tazobactam", ate_minuto: 60 }
+        - { acao: "prescrever:meropenem", ate_minuto: 60 }
+    marco: Antibiótico
+    dica: "No choque séptico, quanto tempo pode esperar o antibiótico?"
+    feedback: "No choque séptico, antibiótico imediatamente, idealmente em até 1 hora. Sem fatores de multirresistência, um agente contra gram-negativos (a droga segue o protocolo local)."
+    ref: ssc-2021
+  - id: volume
+    tipo: obrigatorio
+    categoria: conduta
+    peso: 10
+    condicao:
+      alguma:
+        - { acao: "prescrever:ringer-lactato", dose_total: { min: 30, unidade: mL/kg }, ate_minuto: 180 }
+        - { acao: "prescrever:soro-fisiologico", dose_total: { min: 30, unidade: mL/kg }, ate_minuto: 180 }
+    marco: 30 mL/kg de cristaloide
+    feedback: "Pelo menos 30 mL/kg de cristaloide nas primeiras 3 horas: para 60 kg, 1.800 mL, em uma ou mais etapas, reavaliando entre elas."
+    ref: ssc-2021
+  - id: balanceado
+    tipo: desejavel
+    categoria: conduta
+    peso: 2
+    condicao: { acao: "prescrever:ringer-lactato" }
+    feedback: "Cristaloide balanceado (Ringer lactato) é sugerido no lugar do soro fisiológico."
+    ref: ssc-2021
+  - id: reavaliar
+    tipo: desejavel
+    categoria: conduta
+    peso: 4
+    condicao:
+      alguma:
+        - { acao: "reavaliar:paciente", depois_de: "prescrever:ringer-lactato", espera_min: 20 }
+        - { acao: "reavaliar:paciente", depois_de: "prescrever:soro-fisiologico", espera_min: 20 }
+    feedback: "Reavalie depois de cada etapa de volume: PAM, enchimento capilar, consciência e sinais de sobrecarga."
+    ref: ssc-2021
+  - id: noradrenalina
+    tipo: obrigatorio
+    categoria: tempo
+    peso: 10
+    condicao: { acao: "prescrever:noradrenalina", ate_minuto: 90 }
+    marco: Noradrenalina
+    dica: "Depois do primeiro volume a PAM ficou em 59. Qual é a meta, e com o quê?"
+    feedback: "PAM abaixo de 65 depois do volume: noradrenalina, o vasopressor de primeira linha. Pode começar por veia periférica calibrosa, sem esperar o acesso central."
+    ref: ssc-2021
+  - id: titular
+    tipo: desejavel
+    categoria: conduta
+    peso: 5
+    condicao: { acao: "prescrever:noradrenalina", faixa_dose: { min: 0.1, unidade: mcg/kg/min } }
+    feedback: "Titule a noradrenalina até a PAM de 65: aqui, abaixo de 0,1 mcg/kg/min a PAM ficava em 63; com 0,1, chegou a 71."
+    ref: ssc-2021
+  - id: lactato-controle
+    tipo: desejavel
+    categoria: exames
+    peso: 5
+    condicao:
+      alguma:
+        - { acao: "pedir-exame:lactato", depois_de: "prescrever:ringer-lactato", espera_min: 45 }
+        - { acao: "pedir-exame:lactato", depois_de: "prescrever:soro-fisiologico", espera_min: 45 }
+        - { acao: "pedir-exame:gasometria-arterial", depois_de: "prescrever:ringer-lactato", espera_min: 45 }
+        - { acao: "pedir-exame:gasometria-arterial", depois_de: "prescrever:soro-fisiologico", espera_min: 45 }
+    feedback: "Repita o lactato depois da ressuscitação: a queda (aqui, de 4,6 para 2,7) mostra que a perfusão está melhorando."
+    ref: ssc-2021
+
+  # --- disfunção orgânica e foco ---
+  - id: disfuncao-organica
+    tipo: obrigatorio
+    categoria: exames
+    peso: 4
+    condicao:
+      todas:
+        - { acao: "pedir-exame:hemograma" }
+        - { acao: "pedir-exame:funcao-renal-eletrolitos" }
+    feedback: "Hemograma e função renal mostram as disfunções: leucocitose com desvio e creatinina 2,1 (era 0,9)."
+    ref: ssc-2021
+  - id: exames-urina
+    tipo: obrigatorio
+    categoria: exames
+    peso: 4
+    condicao:
+      todas:
+        - { acao: "pedir-exame:urina-1" }
+        - { acao: "pedir-exame:urocultura" }
+    feedback: "Urina tipo 1 e urocultura antes do antibiótico confirmam o foco e guiam o ajuste."
+    ref: ssc-2021
+  - id: controle-foco
+    tipo: desejavel
+    categoria: exames
+    peso: 4
+    condicao: { acao: "pedir-exame:usg-abdome" }
+    feedback: "Na pielonefrite com choque, procure obstrução urinária ou abscesso, que exigem controle do foco (desobstrução). Aqui não havia hidronefrose."
+    ref: ssc-2021
+
+  # --- destino ---
+  - id: regulacao
+    tipo: desejavel
+    categoria: conduta
+    peso: 3
+    condicao: { acao: "procedimento:regulacao" }
+    feedback: "Peça a vaga de UTI cedo, enquanto a ressuscitação continua."
+    ref: ssc-2021
+  - id: uti
+    tipo: obrigatorio
+    categoria: conduta
+    peso: 8
+    condicao: { acao: "destino:uti" }
+    feedback: "Choque séptico com noradrenalina vai para a UTI, idealmente em até 6 horas."
+    ref: ssc-2021
+
+  # --- o que não fazer ---
+  - id: hidrocortisona-precoce
+    tipo: desnecessario
+    categoria: conduta
+    peso: 3
+    condicao: { acao: "prescrever:hidrocortisona" }
+    feedback: "Hidrocortisona entra quando a noradrenalina segue em 0,25 mcg/kg/min ou mais por pelo menos 4 horas. Aqui, com 0,1 e boa resposta, não estava indicada."
+    ref: ssc-2021
+  - id: dopamina
+    tipo: desnecessario
+    categoria: conduta
+    peso: 3
+    condicao: { acao: "prescrever:dopamina" }
+    feedback: "O vasopressor de primeira linha é a noradrenalina, não a dopamina."
+    ref: ssc-2021
+  - id: vancomicina
+    tipo: desnecessario
+    categoria: conduta
+    peso: 2
+    condicao: { acao: "prescrever:vancomicina" }
+    feedback: "Sem risco alto de MRSA (sem internação, cateter ou antibiótico recentes), não cubra MRSA de rotina."
+    ref: ssc-2021
+  - id: alta
+    tipo: erro-critico
+    categoria: seguranca
+    peso: 0
+    condicao:
+      alguma:
+        - { acao: "destino:alta" }
+        - { acao: "destino:alta-com-retorno" }
+        - { acao: "destino:seguimento-ubs" }
+    feedback: "Choque séptico não tem alta: é UTI."
+    ref: ssc-2021
+
+pontos_chave:
+  - "Choque séptico é emergência: na primeira hora, lactato, hemoculturas e antibiótico (as culturas não podem atrasar o antibiótico)."
+  - "Pelo menos 30 mL/kg de cristaloide em até 3 horas, de preferência balanceado, reavaliando a perfusão entre as etapas."
+  - "PAM abaixo de 65 depois do volume: noradrenalina, mesmo por veia periférica, titulada até a meta; repita o lactato para ver a resposta."
+
+caminho_ideal:
+  - { acao: "impressao:grave", achados: [Confusão, Palidez] }
+  - procedimento:monitorizacao
+  - procedimento:acesso-venoso
+  - { acao: "pedir-exame:lactato", nota: "Lactato na chegada." }
+  - { acao: "pedir-exame:hemocultura", nota: "Duas amostras, antes do antibiótico." }
+  - pedir-exame:urina-1
+  - pedir-exame:urocultura
+  - perguntar:QP.motivo
+  - { acao: "perguntar:AP.alergias", nota: "Antes do antibiótico." }
+  - { acao: "prescrever:ringer-lactato", dose: 1000, unidade: mL, via: iv, nota: "Primeira etapa do volume." }
+  - { acao: "prescrever:ceftriaxona", dose: 2, unidade: g, via: iv, nota: "Antibiótico na primeira hora." }
+  - pedir-exame:glicemia-capilar
+  - pedir-exame:hemograma
+  - pedir-exame:funcao-renal-eletrolitos
+  - perguntar:ISDA.urina
+  - perguntar:ISDA.dor_lombar
+  - perguntar:AP.doencas
+  - { acao: "perguntar:AP.antibiotico_recente", nota: "Sem fatores de multirresistência." }
+  - examinar:geral.perfusao
+  - examinar:abd.giordano
+  - diagnostico:choque-septico
+  - { aguardar: 30, nota: "Fim da primeira etapa." }
+  - { acao: "reavaliar:paciente", nota: "PAM 59: ainda em choque." }
+  - { acao: "prescrever:ringer-lactato", dose: 800, unidade: mL, via: iv, nota: "Completa 30 mL/kg (1.800 mL)." }
+  - { acao: "prescrever:noradrenalina", dose: 0.1, unidade: mcg/kg/min, via: iv, nota: "Por veia periférica, sem esperar o acesso central." }
+  - pedir-exame:usg-abdome
+  - { acao: "procedimento:regulacao", nota: "Vaga na UTI." }
+  - { aguardar: 30, nota: "PAM 71 com a noradrenalina." }
+  - { aguardar: 20 }
+  - { acao: "pedir-exame:lactato", nota: "Lactato de controle." }
+  - { aguardar: 10, nota: "Lactato caiu para 2,7." }
+  - { acao: "destino:uti", nota: "UTI com a noradrenalina correndo." }

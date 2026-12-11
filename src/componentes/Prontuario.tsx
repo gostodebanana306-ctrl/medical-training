@@ -1,4 +1,5 @@
-import { MINUTOS_POR_DIA, consultasDo, descreverReceita, momentoNoCaso, nomeDoAlvo, prescreveReceita, resumoEscore, separar, ultimaConsulta, type Contexto, type Estado, type Registro } from '../motor/simulacao'
+import { MINUTOS_POR_DIA, consultasDo, descreverReceita, infusoesCorrendo, momentoNoCaso, nomeDoAlvo, prescreveReceita, resumoEscore, separar, ultimaConsulta, type Contexto, type Estado, type Registro } from '../motor/simulacao'
+import { nomeUnidade } from '../motor/doses'
 
 const TIPO: Record<string, string> = {
   impressao: 'Impressão',
@@ -37,6 +38,7 @@ export function Prontuario({ estado, ctx, abrirResultado }: { estado: Estado; ct
   const receitados = estado.registros.filter((r) => r.acao.startsWith('receitar:') && r.minuto >= consultasDo(ctx.caso)[estado.consulta].inicio - 1e-9)
   const linha = estado.registros.filter((r) => !r.acao.startsWith('perguntar:'))
   const perguntas = estado.registros.filter((r) => r.acao.startsWith('perguntar:')).length
+  const infusoes = infusoesCorrendo(estado, ctx)
 
   return (
     <div className="prontuario">
@@ -48,6 +50,22 @@ export function Prontuario({ estado, ctx, abrirResultado }: { estado: Estado; ct
               <li key={i} className="em-andamento">
                 <span>{descrever(o, ctx)}</span>
                 <small>{o.executaEm === undefined ? 'aguardando acesso venoso' : `~${Math.max(1, Math.ceil(o.executaEm - m))} min`}</small>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {infusoes.length > 0 && (
+        <section>
+          <h3>Infusões correndo</h3>
+          <ul>
+            {infusoes.map((i) => (
+              <li key={i.id} className="infusao">
+                <span>
+                  {i.nome} · {i.prescricao.dose.toLocaleString('pt-BR')} {nomeUnidade(i.prescricao.unidade)}
+                </span>
+                <small>desde {quando(i.desde)}</small>
               </li>
             ))}
           </ul>
@@ -76,7 +94,7 @@ export function Prontuario({ estado, ctx, abrirResultado }: { estado: Estado; ct
                       <small>
                         {e.prontoEm - m >= MINUTOS_POR_DIA
                           ? ultimaConsulta(estado, ctx)
-                            ? 'resultado na próxima consulta'
+                            ? `sai em ~${Math.round((e.prontoEm - m) / MINUTOS_POR_DIA)} dias, depois do atendimento`
                             : 'chega no retorno'
                           : `sai em ~${Math.max(1, Math.ceil(e.prontoEm - m))} min`}
                       </small>

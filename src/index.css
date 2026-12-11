@@ -132,6 +132,8 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .prontuario li { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; align-items: baseline; }
 .prontuario li small { color: var(--suave); font-size: 12px; white-space: nowrap; }
 .prontuario .em-andamento { background: #fef3e2; border-radius: 10px; padding: 6px 10px; }
+.prontuario .infusao { background: #e8f1fb; border-radius: 10px; padding: 6px 10px; }
+.infusao-atual { margin: 0; padding: 8px 12px; border-radius: 10px; background: #e8f1fb; font-size: 14px; }
 .link-linha { display: flex; justify-content: space-between; width: 100%; border: none; background: #e6f2ef; border-radius: 10px; padding: 6px 10px; cursor: pointer; font-size: 14px; text-align: left; }
 .link-linha small { color: var(--primaria) !important; font-weight: 800; }
 .linha-tempo li { justify-content: flex-start; }

@@ -33,3 +33,5 @@
 - { id: pele.inspecao, sistema: Pele, nome: "Inspeção da pele (petéquias, exantema)", achado_normal: "Pele sem exantema, petéquias ou equimoses." }
 - { id: pele.prova_laco, sistema: Pele, nome: Prova do laço, achado_normal: "Prova do laço negativa: menos de 20 petéquias no quadrado de 2,5 cm do antebraço, após 5 minutos com o manguito na PA média." }
 - { id: cabeca.mucosas, sistema: Cabeça e pescoço, nome: "Mucosas (gengiva, nariz, conjuntivas)", achado_normal: "Mucosas coradas e úmidas, sem sangramento gengival ou nasal." }
+- { id: geral.perfusao, sistema: Geral, nome: "Perfusão periférica (enchimento capilar, pele, extremidades)", achado_normal: "Extremidades quentes, enchimento capilar menor que 3 segundos, sem livedo." }
+- { id: abd.giordano, sistema: Abdome, nome: "Punho-percussão lombar (Giordano)", achado_normal: "Punho-percussão lombar indolor dos dois lados." }

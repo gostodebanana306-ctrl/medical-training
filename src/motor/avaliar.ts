@@ -75,11 +75,11 @@ export function avaliar(estado: Estado, ctx: Contexto): Avaliacao {
   const consultas = consultasDo(caso)
 
   const itens: ItemAvaliado[] = caso.rubrica.map((item) => {
-    const feito = cumpre(item.condicao, reg, { consultas })
+    const feito = cumpre(item.condicao, reg, { consultas, peso_kg: caso.paciente.peso_kg })
     if (item.tipo === 'desnecessario') return { item, status: feito ? 'cometido' : 'evitado', pontos: feito ? -item.peso : 0 }
     if (item.tipo === 'erro-critico') return { item, status: feito ? 'cometido' : 'evitado', pontos: 0 }
     if (feito) return { item, status: 'cumprido', pontos: item.peso }
-    if (cumpre(item.condicao, reg, { ignorarPrazo: true, consultas })) return { item, status: 'atrasado', pontos: item.peso / 2 }
+    if (cumpre(item.condicao, reg, { ignorarPrazo: true, consultas, peso_kg: caso.paciente.peso_kg })) return { item, status: 'atrasado', pontos: item.peso / 2 }
     return { item, status: 'nao-cumprido', pontos: 0 }
   })
 
@@ -155,7 +155,7 @@ export function avaliar(estado: Estado, ctx: Contexto): Avaliacao {
     categorias: porCategoria(itens, falas),
     marcos: caso.rubrica
       .filter((i) => i.marco)
-      .map((i) => ({ rotulo: i.marco!, meta: prazo(i.condicao), minuto: quandoCumpriu(i.condicao, reg) })),
+      .map((i) => ({ rotulo: i.marco!, meta: prazo(i.condicao), minuto: quandoCumpriu(i.condicao, reg, caso.paciente.peso_kg) })),
     falas,
   }
 }
@@ -189,7 +189,7 @@ function prazo(c: Condicao): number | undefined {
 }
 
 /** Primeiro minuto em que a condição ficou cumprida (ignorando prazos). */
-function quandoCumpriu(c: Condicao, reg: Registro[]): number | undefined {
+function quandoCumpriu(c: Condicao, reg: Registro[], peso_kg?: number): number | undefined {
   const tempos = [...new Set(reg.map((r) => r.minuto))].sort((a, b) => a - b)
-  return tempos.find((t) => cumpre(c, reg, { ignorarPrazo: true, ateMinuto: t }))
+  return tempos.find((t) => cumpre(c, reg, { ignorarPrazo: true, ateMinuto: t, peso_kg }))
 }

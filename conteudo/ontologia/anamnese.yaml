@@ -250,7 +250,7 @@
   resposta_padrao: "Intestino normal."
 - id: ISDA.urina
   rotulo: Queixas urinárias
-  exemplos: ["dor para urinar", "arde pra fazer xixi", "urina normal", "está urinando bem", "está urinando", "quantas vezes urinou hoje", "sangue na urina"]
+  exemplos: ["dor para urinar", "arde pra fazer xixi", "arde pra urinar", "ardência para urinar", "urina normal", "está urinando bem", "está urinando", "quantas vezes urinou hoje", "sangue na urina"]
   resposta_padrao: "Xixi normal."
 - id: ISDA.deficit_neurologico
   rotulo: Fraqueza ou dormência de um lado / fala enrolada
@@ -714,3 +714,19 @@
   rotulo: Febre (dias e valores)
   exemplos: ["quantos dias de febre", "a febre ainda está", "mediu a febre", "quanto deu a febre", "a febre baixou", "febre alta"]
   resposta_padrao: "Febre? Não."
+- id: ISDA.dor_lombar
+  rotulo: Dor lombar ou nos rins
+  exemplos: ["dor nas costas", "dói nas costas", "tem dor nas costas", "dor lombar", "dor no rim", "dói na região dos rins", "dor no lado das costas"]
+  resposta_padrao: "Nas costas não dói."
+- id: ISDA.confusao
+  rotulo: Confusão ou mudança de comportamento
+  exemplos: ["está confuso", "está confusa", "sabe onde está", "mudou o comportamento", "está falando coisa com coisa", "ficou sonolento"]
+  resposta_padrao: "Tô bem lúcido, doutor."
+- id: AP.antibiotico_recente
+  rotulo: Antibiótico ou internação nos últimos 3 meses
+  exemplos: ["tomou antibiótico recentemente", "usou antibiótico nos últimos meses", "esteve internado nos últimos 3 meses", "fez tratamento com antibiótico"]
+  resposta_padrao: "Antibiótico não, nem internação."
+- id: AP.sonda
+  rotulo: Sonda, cateter ou procedimento recente
+  exemplos: ["usa sonda", "tem cateter", "passou sonda", "fez algum procedimento recente", "tem algum dispositivo"]
+  resposta_padrao: "Não uso nada disso."

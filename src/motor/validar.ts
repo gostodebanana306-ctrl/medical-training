@@ -207,6 +207,7 @@ export function validarConteudo(bruto: ConteudoBruto): ResultadoValidacao {
     for (const { onde, q } of gatilhos) {
       consultaExiste(q.consulta, onde)
       if (q.dose !== undefined && !q.apos) e(`${onde}: "dose" só vale junto com "apos"`)
+      if (q.faixa_dose && !q.apos?.startsWith('prescrever:')) e(`${onde}: "faixa_dose" só vale junto com "apos" de uma prescrição`)
       if (q.apos) condicoes.push({ onde: `${onde} (apos)`, c: { acao: q.apos } })
       if (q.se) condicoes.push({ onde: `${onde} (se)`, c: q.se })
       if (q.a_menos_que) condicoes.push({ onde: `${onde} (a_menos_que)`, c: q.a_menos_que })
@@ -234,6 +235,11 @@ export function validarConteudo(bruto: ConteudoBruto): ResultadoValidacao {
         if (f.espera_min !== undefined && !f.depois_de) e(`${onde}: "espera_min" só vale junto com "depois_de"`)
         if (f.correto && !f.acao.startsWith('escore:')) e(`${onde}: "correto" só vale para ações de escore`)
         if (f.correto && !caso.escores[f.acao.slice(7)]) e(`${onde}: "correto" precisa do esperado em escores.${f.acao.slice(7)}`)
+        const prescricao = f.acao.startsWith('prescrever:') || f.acao.startsWith('receitar:')
+        if ((f.faixa_dose || f.dose_total) && !prescricao) e(`${onde}: "faixa_dose" e "dose_total" só valem para prescrições`)
+        const porKg = (u: string) => u.includes('/kg')
+        if ((f.faixa_dose && porKg(f.faixa_dose.unidade)) || (f.dose_total && porKg(f.dose_total.unidade)))
+          if (!caso.paciente.peso_kg) e(`${onde}: dose por kg precisa de paciente.peso_kg`)
         consultaExiste(f.consulta, onde)
         consultaExiste(f.ate_consulta, onde)
       }

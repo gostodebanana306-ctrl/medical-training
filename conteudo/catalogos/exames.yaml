@@ -178,3 +178,38 @@
   disponivel: { ubs: true, upa: true, sala-vermelha: true }
   tempo_min: { ubs: 10080, upa: 10080, sala-vermelha: 10080 }
   resultado_normal: "Não reagente."
+- id: lactato
+  nome: Lactato sérico
+  sinonimos: [lactato, ácido lático, lactato arterial, lactato venoso]
+  categoria: laboratorio
+  disponivel: { ubs: false, upa: true, sala-vermelha: true }
+  tempo_min: { ubs: 0, upa: 30, sala-vermelha: 10 }
+  resultado_normal: "Lactato 1,1 mmol/L (referência: até 2)."
+- id: hemocultura
+  nome: Hemoculturas (2 amostras)
+  sinonimos: [hemocultura, hemoculturas, cultura de sangue, culturas]
+  categoria: laboratorio
+  disponivel: { ubs: false, upa: true, sala-vermelha: true }
+  tempo_min: { ubs: 0, upa: 2880, sala-vermelha: 2880 }
+  resultado_normal: "Sem crescimento bacteriano após 5 dias."
+- id: urocultura
+  nome: Urocultura com antibiograma
+  sinonimos: [urocultura, cultura de urina]
+  categoria: laboratorio
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }
+  tempo_min: { ubs: 10080, upa: 2880, sala-vermelha: 2880 }
+  resultado_normal: "Sem crescimento bacteriano."
+- id: pcr-soro
+  nome: Proteína C reativa
+  sinonimos: [pcr, proteína c reativa, prova inflamatória]
+  categoria: laboratorio
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }
+  tempo_min: { ubs: 10080, upa: 90, sala-vermelha: 60 }
+  resultado_normal: "PCR 3 mg/L (referência: até 5)."
+- id: bilirrubinas
+  nome: Bilirrubinas
+  sinonimos: [bilirrubina, bilirrubinas]
+  categoria: laboratorio
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }
+  tempo_min: { ubs: 10080, upa: 90, sala-vermelha: 60 }
+  resultado_normal: "Bilirrubina total 0,7 mg/dL."

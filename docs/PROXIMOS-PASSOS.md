@@ -249,12 +249,14 @@ Cada ciclo termina com:
   - [x] M8: motor de escores interativos, com o HEART (ciclo 5a);
   - [x] M8: classificação da dengue (ciclo 6: escores do tipo `classificacao`, que mostram o grupo em vez de pontos);
   - [ ] M8: CURB-65, NIHSS (junto dos casos que os usam);
+  - [x] M2: infusões contínuas tituladas (ciclo 7: noradrenalina com `infusao: true`; eventos e rubrica por faixa de dose; soma de volume em etapas);
   - [ ] M9: modo PCR.
 - [ ] Casos, cada um com ficha, YAML, personagem e robô:
   - [x] P2 SCA sem supra na UPA (ciclo 5b): ficha SBC 2021, ECG real PTB-XL 02101, HEART, troponina seriada, enoxaparina por contexto, Dona Cida na cena da UPA, robô com 10 testes;
   - [x] U3 dengue grupo B na UBS (ciclo 6): ficha MS 2024, duas consultas (hoje e no dia da defervescência), hemograma com espera em observação, receita de dipirona, notificação, Dona Lourdes no consultório da UBS;
   - [x] P4 dengue grupo C na UPA (ciclo 6): expansão 10 mL/kg por hora, hematócrito de controle, manutenção 25 mL/kg, choque se o soro atrasar, internação; Rafael com a mão na barriga;
-  - [ ] V2, U4, U2, P3, V4, V3.
+  - [x] V2 choque séptico na sala vermelha (ciclo 7): ficha SSC 2021, pacote da primeira hora (lactato, hemoculturas, antibiótico em 60 min), 30 mL/kg em etapas, noradrenalina titulada até PAM 65, lactato de controle, UTI; Dona Sebastiana na maca da sala vermelha;
+  - [ ] U4, U2, P3, V4, V3.
 
 ### 7.8 O que não depende de mim
 - Sua revisão de cada ficha e caso.
@@ -263,6 +265,7 @@ Cada ciclo termina com:
 - Nome e marca definitivos.
 - ACC/AHA 2025 de SCA: o site bloqueia o acesso automático; se você conseguir o PDF, eu confiro o V1 e a variação.
 - Revisão médica dos pontos 5 a 7 de `evidencias/iam-csst.md` (premissa de 45 min até o balão, ticagrelor no SUS, laudo × traçado).
+- Revisão médica dos 5 pontos em aberto de `evidencias/sepse.md` (protocolo ILAS, faixas de dose dos antibióticos, dose-alvo da noradrenalina, soma de Ringer com soro fisiológico, prazo das hemoculturas). O site do ILAS está fora da rede desta sessão: se você tiver o PDF do protocolo, eu confiro o caso.
 - Revisão médica dos 5 pontos em aberto de `evidencias/dengue.md` (primeira dose de antitérmico na UBS, faixa de dose da dipirona, hemograma em 2 h na UBS, valor de hemoconcentração, ondansetrona no grupo C).
 - Revisão médica dos 5 pontos em aberto de `evidencias/scassst.md` (versão do HEART com troponina ultrassensível, fonte explícita contra fibrinólise na SCA sem supra, fondaparinux, troponina seriada antes de transferir, clopidogrel antes do transporte).
 
@@ -275,3 +278,4 @@ Cada ciclo termina com:
 | 10/12/2026 | 4a–4c | Tela inicial com cartões ilustrados e melhor nota; progresso salvo no aparelho; tutorial de 5 passos; voz pelo navegador (ditado e leitura); ECG em imagem a partir de traçados reais do PTB-XL (componente de papel milimetrado, laudos reescritos pelas medidas, crédito CC BY 4.0, offline); faixas de dose por contexto (`contextos_dose`); caso V1b com hemodinâmica e robô (6 testes). Pendente: teste da voz em celular real e revisão médica dos pontos 5–7 de `evidencias/iam-csst.md` | ver `git log` |
 | 10/12/2026 | 5a–5b | Motor de escores (M8): catálogo com o HEART (Six 2008), folha de preenchimento item a item, conferência com o esperado do caso (`correto: true`) e comparação no debriefing; caso P2 "Aperto no peito que vai e volta" (SCA sem supra na UPA) com ficha da Diretriz SBC 2021, ECG real com infra de ST (PTB-XL 02101), troponina que sobe na repetição, faixas de enoxaparina por contexto (`sca-sem-supra`), Dona Cida desenhada na cena da UPA (mão no peito com dor ≥ 4) e robô com 10 testes. Pendente: revisão médica de `evidencias/scassst.md` | ver `git log` |
 | 11/12/2026 | 6 | Ficha da dengue (MS, 6ª ed., 2024); estadiamento A–D como escore do tipo classificação; catálogos de exames, exame físico, orientações, diagnósticos e soro fisiológico em mL/kg; caso U3 "Febre, dor no corpo e uma vizinha com dengue" (grupo B na UBS, com retorno) e caso P4 "A febre passou, mas a barriga começou a doer" (grupo C na UPA); Dona Lourdes no consultório da UBS (janela e cartaz do mosquito) e Rafael na UPA; procedimentos (notificação) dentro de Orientar na UBS; "retorno para amanhã" quando é 1 dia; perguntas com dois sentidos ("teve algum sangramento?") resolvidas pelo que o caso responde; robô com 14 testes. Pendente: revisão médica de `evidencias/dengue.md` | ver `git log` |
+| 11/12/2026 | 7 | Motor: infusões contínuas (prescrever de novo ajusta a dose; "Correndo agora" e botão "Ajustar a dose"; seção "Infusões correndo" no prontuário), conversão de dose total ↔ por kg (incluindo mcg/min ↔ mcg/kg/min), `faixa_dose` em gatilhos e na rubrica, `dose_total` para volume em etapas, `unidade_padrao` no catálogo; ficha da sepse (Surviving Sepsis Campaign 2021); caso V2 "Febre, confusão e pressão baixa" (choque séptico de foco urinário) com Dona Sebastiana na maca da sala vermelha (olhos pesados com Glasgow < 15); exames de cultura com resultado "depois do atendimento"; robô com 11 testes e testes de conversão de dose. Pendente: revisão médica de `evidencias/sepse.md` | ver `git log` |

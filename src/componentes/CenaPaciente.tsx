@@ -6,14 +6,15 @@
 import type { Sinais } from '../motor/esquemas'
 import { CenaConsultorio } from './CenaConsultorio'
 import { CenaUPA } from './CenaUPA'
-import { APARECIDA, LOURDES, MARIANA, RAFAEL, type PessoaUPA } from './pessoas'
+import { APARECIDA, LOURDES, MARIANA, RAFAEL, SEBASTIANA, type PessoaUPA } from './pessoas'
 
-/** Pacientes desenhados sentados na poltrona (UPA ou consultório da UBS). */
-const PESSOAS_POLTRONA: Record<string, { pessoa: PessoaUPA; local: 'upa' | 'ubs' }> = {
+/** Pacientes desenhados na poltrona (UPA, consultório da UBS) ou recostados na maca (sala vermelha). */
+const PESSOAS_POLTRONA: Record<string, { pessoa: PessoaUPA; local: 'upa' | 'ubs' | 'sala-vermelha' }> = {
   'mariana-34': { pessoa: MARIANA, local: 'upa' },
   'aparecida-64': { pessoa: APARECIDA, local: 'upa' },
   'rafael-32': { pessoa: RAFAEL, local: 'upa' },
   'lourdes-68': { pessoa: LOURDES, local: 'ubs' },
+  'sebastiana-74': { pessoa: SEBASTIANA, local: 'sala-vermelha' },
 }
 
 type Props = {

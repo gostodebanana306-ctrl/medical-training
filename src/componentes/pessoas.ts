@@ -83,3 +83,20 @@ export const RAFAEL: PessoaUPA = {
   barba: true,
   dor: 'barriga',
 }
+
+/** Dona Sebastiana (V2): idosa, cabelo grisalho curto, avental do hospital. */
+export const SEBASTIANA: PessoaUPA = {
+  id: 'sebastiana',
+  pele: ['#D9A982', '#C4916B', '#A87652'],
+  palida: ['#D6BFA9', '#C2AA94', '#A79079'],
+  sombra: '#B07C58',
+  orelha: ['#C8956F', '#BE8B66'],
+  cabelo: '#C9C5BF',
+  penteado: 'curto',
+  cabeloTraco: '#A39E97',
+  sobrancelha: '#B9B4AD',
+  blusa: ['#CFE0EC', '#A9C3D6'],
+  gola: '#8FAEC4',
+  rugas: true,
+  dor: 'corpo',
+}

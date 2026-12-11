@@ -7,6 +7,7 @@ import {
   agir,
   aguardar,
   consultasDo,
+  infusoesCorrendo,
   inicioDaConsulta,
   momentoNoCaso,
   monitorizado,
@@ -403,7 +404,7 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
                     ? 'resultado pronto · ver'
                     : pedido
                       ? quandoSai(pedido.prontoEm - estado.minuto, ultimaConsulta(estado, ctx))
-                      : `leva ${tempoLegivel(caso.exames[x.id]?.tempo_min ?? x.tempo_min[caso.cenario])}`,
+                      : `leva ${tempoLegivel(caso.exames[x.id]?.tempo_min ?? x.tempo_min[caso.cenario], !ultimaConsulta(estado, ctx))}`,
                 }
               })}
             aoEscolher={(id) => {
@@ -481,6 +482,7 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
           med={conteudo.medicamentos.find((m) => m.id === painel.prescrever)!}
           enfermagem={nomeEnfermagem(ctx)}
           receita={painel.receita}
+          correndo={painel.receita ? undefined : infusoesCorrendo(estado, ctx).find((i) => i.id === painel.prescrever)?.prescricao}
           aoFechar={() => setPainel('prescrever')}
           aoConfirmar={(prescricao) => fazer(`${painel.receita ? 'receitar' : 'prescrever'}:${painel.prescrever}`, { prescricao })}
         />
@@ -592,13 +594,14 @@ function embaralhar<T extends { id: string }>(opcoes: T[], semente: string): T[]
   return [...opcoes].sort((a, b) => h(semente + a.id) - h(semente + b.id))
 }
 
-function tempoLegivel(min: number): string {
-  if (min >= MINUTOS_POR_DIA) return `~${Math.round(min / MINUTOS_POR_DIA)} dias (chega no retorno)`
+/** Quanto um exame demora; em dias, diz se chega no retorno ou só depois deste atendimento. */
+function tempoLegivel(min: number, temRetorno: boolean): string {
+  if (min >= MINUTOS_POR_DIA) return `~${Math.round(min / MINUTOS_POR_DIA)} dias (${temRetorno ? 'chega no retorno' : 'sai depois do atendimento'})`
   return `~${min} min`
 }
 
 function quandoSai(faltam: number, ultima: boolean): string {
-  if (faltam >= MINUTOS_POR_DIA) return ultima ? 'resultado só na próxima consulta' : 'chega no retorno'
+  if (faltam >= MINUTOS_POR_DIA) return ultima ? `sai em ~${Math.round(faltam / MINUTOS_POR_DIA)} dias, depois do atendimento` : 'chega no retorno'
   return `sai em ~${Math.max(1, Math.ceil(faltam))} min`
 }
 
@@ -692,21 +695,31 @@ function tracadoDoResultado(estado: Estado, ctx: Contexto, id: string): { url: s
 /** Unidades: primeiro as que o catálogo usa para este remédio, depois as comuns. */
 function unidadesDe(med: Medicamento): string[] {
   const doCatalogo = med.doses.map((d) => d.unidade)
-  return [...new Set([...doCatalogo, 'mg', 'mcg', 'g', 'UI', 'mL', ...UNIDADES_DOSE])]
+  const padrao = med.unidade_padrao ? [med.unidade_padrao] : []
+  const infusao = med.infusao ? ['mcg/kg/min', 'mcg/min'] : []
+  return [...new Set([...doCatalogo, ...padrao, ...infusao, 'mg', 'mcg', 'g', 'UI', 'mL', ...UNIDADES_DOSE])]
 }
 
 const FREQUENCIAS_COMUNS: Frequencia[] = ['1x-dia', '2x-dia', '3x-dia', '4x-dia', 'se-necessario']
 
-function FormPrescricao(props: { med: Medicamento; enfermagem: string; receita: boolean; aoFechar: () => void; aoConfirmar: (rx: Prescricao) => void }) {
+function FormPrescricao(props: {
+  med: Medicamento
+  enfermagem: string
+  receita: boolean
+  /** Infusão já correndo: a dose atual (o formulário vira "ajustar"). */
+  correndo?: Prescricao
+  aoFechar: () => void
+  aoConfirmar: (rx: Prescricao) => void
+}) {
   const { med, receita } = props
   const [dose, setDose] = useState('')
   const [frequencia, setFrequencia] = useState<Frequencia>()
   const [continuo, setContinuo] = useState(true)
   const [dias, setDias] = useState('')
-  const [via, setVia] = useState<string>(med.vias[0])
+  const [via, setVia] = useState<string>(props.correndo?.via ?? med.vias[0])
   const unidades = unidadesDe(med)
   const unidadeDaVia = (v: string) => med.doses.find((d) => d.via === v)?.unidade ?? unidades[0]
-  const [unidade, setUnidade] = useState<string>(() => unidadeDaVia(med.vias[0]))
+  const [unidade, setUnidade] = useState<string>(() => props.correndo?.unidade ?? unidadeDaVia(med.vias[0]))
   const valor = Number(dose.replace(',', '.'))
   const nDias = Number(dias)
   const valido =
@@ -725,6 +738,11 @@ function FormPrescricao(props: { med: Medicamento; enfermagem: string; receita: 
         {med.apresentacoes.length > 0 && (
           <p className="dica">
             {receita ? 'Apresentações' : 'Na unidade'}: {med.apresentacoes.join(' · ')}
+          </p>
+        )}
+        {props.correndo && (
+          <p className="infusao-atual">
+            Correndo agora: <strong>{props.correndo.dose.toLocaleString('pt-BR')} {nomeUnidade(props.correndo.unidade)}</strong>. Informe a nova dose.
           </p>
         )}
         <fieldset className="vias">
@@ -782,7 +800,7 @@ function FormPrescricao(props: { med: Medicamento; enfermagem: string; receita: 
           </>
         )}
         <button type="submit" className="botao-principal" disabled={!valido}>
-          {receita ? 'Adicionar à receita' : `Pedir para ${props.enfermagem}`}
+          {receita ? 'Adicionar à receita' : props.correndo ? 'Ajustar a dose' : `Pedir para ${props.enfermagem}`}
         </button>
       </form>
     </Folha>

@@ -268,6 +268,7 @@
   doses:
     - { indicacao: "Dengue grupo C: expansão de 10 mL/kg em 1 hora (repete na 2ª hora até o hematócrito)", via: iv, min: 10, max: 10, unidade: mL/kg, contexto: dengue-grupo-c, ref: ms-dengue-2024 }
     - { indicacao: "Dengue grupo C: manutenção, 25 mL/kg em 6 h e depois 25 mL/kg em 8 h", via: iv, min: 25, max: 25, unidade: mL/kg, contexto: dengue-grupo-c, ref: ms-dengue-2024 }
+  unidade_padrao: mL
   disponivel: { ubs: true, upa: true, sala-vermelha: true }
 - id: ibuprofeno
   nome: Ibuprofeno
@@ -287,3 +288,84 @@
   vias: [vo, iv]
   apresentacoes: ["Comprimido 4 mg e 8 mg", "Ampola 2 mg/mL (4 mL)"]
   disponivel: { ubs: true, upa: true, sala-vermelha: true }
+- id: noradrenalina
+  nome: Noradrenalina (infusão contínua)
+  sinonimos: [norepinefrina, nora, noradrenalina, vasopressor, droga vasoativa, dva]
+  vias: [iv]
+  apresentacoes: ["Ampola 4 mg/4 mL, diluída em bomba de infusão (dose em mcg/kg/min)"]
+  infusao: true
+  unidade_padrao: mcg/kg/min
+  disponivel: { ubs: false, upa: true, sala-vermelha: true }
+- id: vasopressina
+  nome: Vasopressina (infusão contínua)
+  sinonimos: [vasopressina, pitressin]
+  vias: [iv]
+  apresentacoes: ["Ampola 20 U/mL, em bomba de infusão"]
+  infusao: true
+  unidade_padrao: UI
+  disponivel: { ubs: false, upa: false, sala-vermelha: true }
+- id: dopamina
+  nome: Dopamina (infusão contínua)
+  sinonimos: [dopamina, revivan]
+  vias: [iv]
+  apresentacoes: ["Ampola 50 mg/10 mL, em bomba de infusão"]
+  infusao: true
+  unidade_padrao: mcg/kg/min
+  disponivel: { ubs: false, upa: true, sala-vermelha: true }
+- id: dobutamina
+  nome: Dobutamina (infusão contínua)
+  sinonimos: [dobutamina, dobutrex, inotrópico]
+  vias: [iv]
+  apresentacoes: ["Ampola 250 mg/20 mL, em bomba de infusão"]
+  infusao: true
+  unidade_padrao: mcg/kg/min
+  disponivel: { ubs: false, upa: true, sala-vermelha: true }
+- id: ringer-lactato
+  nome: Ringer lactato
+  sinonimos: [ringer, rl, solução de ringer, cristaloide balanceado, hidratação venosa, expansão volêmica]
+  vias: [iv]
+  apresentacoes: ["Bolsa 500 mL", "Bolsa 1.000 mL"]
+  unidade_padrao: mL
+  disponivel: { ubs: true, upa: true, sala-vermelha: true }
+- id: ceftriaxona
+  nome: Ceftriaxona
+  sinonimos: [ceftriaxone, rocefin, cefalosporina de terceira geração, antibiótico]
+  vias: [iv, im]
+  apresentacoes: ["Frasco-ampola 1 g"]
+  unidade_padrao: g
+  disponivel: { ubs: false, upa: true, sala-vermelha: true }
+- id: cefepima
+  nome: Cefepima
+  sinonimos: [cefepime, maxcef, cefalosporina de quarta geração, antibiótico]
+  vias: [iv]
+  apresentacoes: ["Frasco-ampola 1 g", "Frasco-ampola 2 g"]
+  unidade_padrao: g
+  disponivel: { ubs: false, upa: true, sala-vermelha: true }
+- id: piperacilina-tazobactam
+  nome: Piperacilina + tazobactam
+  sinonimos: [pip-tazo, tazocin, piperacilina, antibiótico]
+  vias: [iv]
+  apresentacoes: ["Frasco-ampola 4 g + 0,5 g"]
+  unidade_padrao: g
+  disponivel: { ubs: false, upa: true, sala-vermelha: true }
+- id: meropenem
+  nome: Meropenem
+  sinonimos: [meronem, carbapenêmico, antibiótico]
+  vias: [iv]
+  apresentacoes: ["Frasco-ampola 500 mg", "Frasco-ampola 1 g"]
+  unidade_padrao: g
+  disponivel: { ubs: false, upa: true, sala-vermelha: true }
+- id: vancomicina
+  nome: Vancomicina
+  sinonimos: [vanco, vancocina, cobertura de mrsa, antibiótico]
+  vias: [iv]
+  apresentacoes: ["Frasco-ampola 500 mg"]
+  unidade_padrao: g
+  disponivel: { ubs: false, upa: true, sala-vermelha: true }
+- id: bicarbonato-sodio
+  nome: Bicarbonato de sódio 8,4%
+  sinonimos: [bicarbonato, bic]
+  vias: [iv]
+  apresentacoes: ["Ampola 10 mL", "Frasco 250 mL"]
+  unidade_padrao: mL
+  disponivel: { ubs: false, upa: true, sala-vermelha: true }

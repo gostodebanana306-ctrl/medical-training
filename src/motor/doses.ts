@@ -104,15 +104,30 @@ function receitaCerta(f: Faixa, rx: Prescricao): boolean {
   return true
 }
 
+/** Separa "mcg/kg/min" em base "mcg/min" e "por kg". */
+function partesUnidade(u: string): { base: string; porKg: boolean } {
+  return u.includes('/kg') ? { base: u.replace('/kg', ''), porKg: true } : { base: u, porKg: false }
+}
+
+/**
+ * Converte uma dose entre unidades com e sem peso (mg ↔ mg/kg, mL ↔ mL/kg, mcg/min ↔ mcg/kg/min).
+ * `undefined` se as unidades não se convertem ou se falta o peso.
+ */
+export function converterDose(dose: number, de: string, para: string, peso_kg?: number): number | undefined {
+  if (de === para) return dose
+  const a = partesUnidade(de)
+  const b = partesUnidade(para)
+  if (a.base !== b.base || !peso_kg) return undefined
+  return a.porKg ? dose * peso_kg : dose / peso_kg
+}
+
 function dentro(f: Faixa, rx: Prescricao, p: Paciente): boolean {
   if (!receitaCerta(f, rx)) return false
   if (rx.unidade === f.unidade) return rx.dose >= f.min - 1e-9 && rx.dose <= f.max + 1e-9
-  // faixa em X/kg e prescrição no total (X): converte pelo peso
-  if (f.unidade === `${rx.unidade}/kg` && p.peso_kg) {
-    const porKg = rx.dose / p.peso_kg
-    return porKg >= f.min * (1 - TOLERANCIA_POR_PESO) && porKg <= f.max * (1 + TOLERANCIA_POR_PESO)
-  }
-  return false
+  // unidades diferentes (total × por kg): converte pelo peso, com tolerância de arredondamento
+  const convertida = converterDose(rx.dose, rx.unidade, f.unidade, p.peso_kg)
+  if (convertida === undefined) return false
+  return convertida >= f.min * (1 - TOLERANCIA_POR_PESO) && convertida <= f.max * (1 + TOLERANCIA_POR_PESO)
 }
 
 export function conferirDose(med: Medicamento, rx: Prescricao, paciente: Paciente): ConferenciaDose {

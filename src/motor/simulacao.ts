@@ -16,10 +16,10 @@
  * 1440 × (soma dos `dias` até ela). Assim a ordem dos registros continua
  * valendo entre consultas e o início de cada uma não depende do jogador.
  */
-import type { Caso, Condicao, Destino, Gatilho, ItemRubrica, MomentoFala, Nivel, Sinais, TipoAcao } from './esquemas'
+import type { Caso, Condicao, Destino, FaixaDoseFiltro, Gatilho, ItemRubrica, MomentoFala, Nivel, Sinais, TipoAcao } from './esquemas'
 import { NOME_DESTINO } from './esquemas'
 import type { Conteudo } from './validar'
-import { conferirDose, nomeUnidade, NOME_FREQUENCIA, siglaVia, type ConferenciaDose, type Prescricao } from './doses'
+import { conferirDose, converterDose, nomeUnidade, NOME_FREQUENCIA, siglaVia, type ConferenciaDose, type Prescricao } from './doses'
 
 // ---------------------------------------------------------------- tipos
 
@@ -212,6 +212,18 @@ export type OpcoesCumpre = {
   ateMinuto?: number
   /** Consultas do caso (para `consulta` e `ate_consulta`); sem elas, esses filtros são ignorados. */
   consultas?: ConsultaNoTempo[]
+  /** Peso do paciente (para `faixa_dose` entre unidades com e sem kg). */
+  peso_kg?: number
+}
+
+/** A dose deste registro de prescrição cai na faixa? Sem dose ou sem conversão possível, não cai. */
+export function naFaixaDose(r: Registro, f: FaixaDoseFiltro | undefined, peso_kg?: number): boolean {
+  if (!f) return true
+  const rx = r.detalhe?.prescricao
+  if (!rx) return false
+  const d = converterDose(rx.dose, rx.unidade, f.unidade, peso_kg)
+  if (d === undefined) return false
+  return (f.min === undefined || d >= f.min - 1e-9) && (f.max === undefined || d <= f.max + 1e-9)
 }
 
 /** Uma condição é cumprida pelos registros feitos até `ateMinuto` (inclusive). */
@@ -239,10 +251,24 @@ export function cumpre(c: Condicao, registros: Registro[], opcoes: OpcoesCumpre 
       return r.minuto >= Math.max(...antes) + (c.espera_min ?? 0) - 1e-9
     }
     const certo = (r: Registro) => !c.correto || r.conferenciaEscore?.certo === true
-    const feitas = registros.filter(
-      (r) => r.acao === c.acao && r.minuto >= piso - 1e-9 && r.minuto <= limite + 1e-9 && valeDepois(r) && certo(r),
-    ).length
-    return feitas >= (c.vezes ?? 1)
+    const validas = registros.filter(
+      (r) =>
+        r.acao === c.acao &&
+        r.minuto >= piso - 1e-9 &&
+        r.minuto <= limite + 1e-9 &&
+        valeDepois(r) &&
+        certo(r) &&
+        naFaixaDose(r, c.faixa_dose, opcoes.peso_kg),
+    )
+    if (c.dose_total) {
+      const alvo = c.dose_total
+      const soma = validas.reduce((t, r) => {
+        const rx = r.detalhe?.prescricao
+        return t + (rx ? (converterDose(rx.dose, rx.unidade, alvo.unidade, opcoes.peso_kg) ?? 0) : 0)
+      }, 0)
+      if (soma < alvo.min - 1e-9) return false
+    }
+    return validas.length >= (c.vezes ?? 1)
   }
   if ('todas' in c) return c.todas.every((x) => cumpre(x, registros, opcoes))
   if ('alguma' in c) return c.alguma.some((x) => cumpre(x, registros, opcoes))
@@ -251,7 +277,7 @@ export function cumpre(c: Condicao, registros: Registro[], opcoes: OpcoesCumpre 
 
 /** `cumpre` já com as consultas do caso. */
 export function cumpreNoCaso(c: Condicao, registros: Registro[], caso: Caso, opcoes: Omit<OpcoesCumpre, 'consultas'> = {}): boolean {
-  return cumpre(c, registros, { ...opcoes, consultas: consultasDo(caso) })
+  return cumpre(c, registros, { ...opcoes, consultas: consultasDo(caso), peso_kg: caso.paciente.peso_kg })
 }
 
 /** Soma o escore, acha a faixa e compara com o esperado pelo caso. `undefined` se faltar item ou um valor não existir. */
@@ -378,6 +404,17 @@ export function resultadoExame(estado: Estado, id: string): string | undefined {
   const pedido = estado.exames.find((e) => e.id === id)
   if (!pedido || pedido.prontoEm > estado.minuto + 1e-9) return undefined
   return pedido.resultado
+}
+
+/** Infusões contínuas correndo agora: a dose é a da última prescrição; `desde` é a primeira. */
+export function infusoesCorrendo(estado: Estado, ctx: Contexto): { id: string; nome: string; prescricao: Prescricao; desde: number }[] {
+  return ctx.conteudo.medicamentos
+    .filter((med) => med.infusao)
+    .flatMap((med) => {
+      const regs = estado.registros.filter((r) => r.acao === `prescrever:${med.id}` && r.detalhe?.prescricao)
+      if (!regs.length) return []
+      return [{ id: med.id, nome: med.nome, prescricao: regs[regs.length - 1].detalhe!.prescricao!, desde: regs[0].minuto }]
+    })
 }
 
 /** O monitor só mostra os sinais em tempo real depois da monitorização. */
@@ -524,6 +561,12 @@ export function agir(estado: Estado, acao: string, ctx: Contexto, detalhe?: Deta
           ? `Certo, doutor. Faço ${med.nome} assim que o acesso venoso estiver pronto.`
           : `Doutor, ele ainda não tem acesso venoso. Assim que tiver, eu faço ${med.nome}.`
       } else resposta = `Certo, doutor. Preparando ${med.nome}.`
+      const correndo = med.infusao && (feito(s, acao) || s.ordens.some((o) => o.acao === acao))
+      if (correndo && detalhe?.prescricao) {
+        const rx = detalhe.prescricao
+        resposta = `Certo, doutor. Ajustando ${med.nome.toLowerCase()} para ${rx.dose.toLocaleString('pt-BR')} ${nomeUnidade(rx.unidade)}.`
+        executaEm = m + CUSTO_MIN.prescrever + DURACAO_ADMINISTRACAO
+      }
       s = { ...s, ordens: [...s.ordens, { acao, detalhe, conferencia, pedidaEm: m, executaEm }] }
       s = falar(s, { minuto: m, de: enf, texto: resposta })
       registro = undefined
@@ -740,7 +783,9 @@ function quandoDispara(q: Gatilho, estado: Estado, ctx: Contexto): number | unde
   if (k !== estado.consulta) return undefined
   const base = consultas[k].inicio + q.minuto
   if (!q.apos) return base
-  const gatilho = estado.registros.filter((r) => r.acao === q.apos).sort((a, b) => a.minuto - b.minuto)[(q.dose ?? 1) - 1]
+  const gatilho = estado.registros
+    .filter((r) => r.acao === q.apos && naFaixaDose(r, q.faixa_dose, ctx.caso.paciente.peso_kg))
+    .sort((a, b) => a.minuto - b.minuto)[(q.dose ?? 1) - 1]
   return gatilho ? Math.max(base, gatilho.minuto + q.minuto) : undefined
 }
 
@@ -754,8 +799,11 @@ function aconteceMesmo(q: Gatilho, estado: Estado, em: number, ctx: Contexto): b
 function textoConclusao(o: Ordem, ctx: Contexto): string {
   const nome = nomeDoAlvo(o.acao, ctx)
   const rx = o.detalhe?.prescricao
-  if (o.acao.startsWith('prescrever:'))
+  if (o.acao.startsWith('prescrever:')) {
+    const infusao = ctx.conteudo.medicamentos.find((x) => `prescrever:${x.id}` === o.acao)?.infusao
+    if (rx && infusao) return `${nome} correndo a ${rx.dose.toLocaleString('pt-BR')} ${nomeUnidade(rx.unidade)} ${siglaVia(rx.via)}.`
     return rx ? `Feito: ${nome} ${rx.dose.toLocaleString('pt-BR')} ${nomeUnidade(rx.unidade)} ${siglaVia(rx.via)}.` : `Feito: ${nome}.`
+  }
   return `${nome}: feito.`
 }
 

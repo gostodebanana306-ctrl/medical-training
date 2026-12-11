@@ -17,8 +17,8 @@ type Props = {
   preencher?: boolean
   preocupado?: boolean
   pessoa?: PessoaUPA
-  /** UPA (régua de oxigênio e oxímetro) ou consultório da UBS (janela e cartaz). */
-  local?: 'upa' | 'ubs'
+  /** UPA (régua de oxigênio e oxímetro), consultório da UBS (janela e cartaz) ou sala vermelha (maca com grades). */
+  local?: 'upa' | 'ubs' | 'sala-vermelha'
 }
 
 /** Falta de ar visível: FR alta ou SpO2 baixa. */
@@ -30,13 +30,17 @@ export function CenaUPA({ descricao, sinais, monitor, altura = 300, preencher, p
   const largura = (altura * 390) / 372
   const p = pessoa
   const g = (nome: string) => `upa-${p.id}-${nome}`
-  const dispneia = comDispneia(sinais)
+  const maca = local === 'sala-vermelha'
+  // na maca da sala vermelha o paciente fica recostado: sem a postura de apoio para a frente
+  const dispneia = !maca && comDispneia(sinais)
   const grave = sinais.spo2 < 91 || sinais.fr > 30 || sinais.pas < 90
   // dor no peito: mão no esterno e suor (só sem falta de ar, que tem a própria postura)
   const comDor = !dispneia && sinais.dor >= 4
   const dorNoPeito = comDor && (p.dor ?? 'peito') === 'peito'
   const dorNaBarriga = comDor && p.dor === 'barriga'
-  const febril = sinais.temp >= 38
+  // rosto corado da febre (no choque, a palidez vence)
+  const febril = sinais.temp >= 38 && !grave
+  const sonolenta = sinais.glasgow < 15
   const suando = grave || dorNoPeito
   const aflita = dispneia || preocupado || comDor
   const sobrancelha = p.sobrancelha ?? (p.penteado === 'coque' ? p.cabelo : '#8F8780')
@@ -55,8 +59,8 @@ export function CenaUPA({ descricao, sinais, monitor, altura = 300, preencher, p
     >
       <defs>
         <linearGradient id={g('parede')} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#FFF5E3" />
-          <stop offset="1" stopColor="#F3E2C3" />
+          <stop offset="0" stopColor={maca ? '#F4F7F8' : '#FFF5E3'} />
+          <stop offset="1" stopColor={maca ? '#E2E8EB' : '#F3E2C3'} />
         </linearGradient>
         <radialGradient id={g('pele')} cx=".44" cy=".38" r=".74">
           <stop offset="0" stopColor={pele[0]} />
@@ -68,14 +72,27 @@ export function CenaUPA({ descricao, sinais, monitor, altura = 300, preencher, p
           <stop offset="1" stopColor={p.blusa[1]} />
         </linearGradient>
         <linearGradient id={g('poltrona')} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#4F6E8C" />
-          <stop offset="1" stopColor="#3A546E" />
+          <stop offset="0" stopColor={maca ? '#DCE3E8' : '#4F6E8C'} />
+          <stop offset="1" stopColor={maca ? '#C3CDD4' : '#3A546E'} />
         </linearGradient>
       </defs>
       <rect width="390" height="372" fill={`url(#${g('parede')})`} />
-      <rect y="300" width="390" height="72" fill="#E6D3B0" />
+      <rect y="300" width="390" height="72" fill={maca ? '#CFD6DB' : '#E6D3B0'} />
 
-      {local === 'upa' ? (
+      {maca ? (
+        <>
+          {/* sala vermelha: faixa vermelha, régua de gases (oxigênio e vácuo) e placa */}
+          <rect y="124" width="390" height="10" fill="#D9534F" opacity=".85" />
+          <rect x="18" y="40" width="80" height="18" rx="4" fill="#DADFE3" />
+          <rect x="28" y="58" width="16" height="30" rx="3" fill="#2E9E6A" />
+          <rect x="62" y="58" width="16" height="30" rx="3" fill="#E0B341" />
+          <circle cx="36" cy="96" r="10" fill="#FFFFFF" stroke="#9AA7B0" strokeWidth="2" />
+          <path d="M36 106q-4 40 14 72" fill="none" stroke="#9FD3C0" strokeWidth="3" opacity=".8" />
+          <rect x="282" y="30" width="90" height="40" rx="6" fill="#D9534F" />
+          <text x="327" y="47" textAnchor="middle" fontSize="11" fontWeight="800" fill="#FFFFFF" fontFamily="system-ui, sans-serif">SALA</text>
+          <text x="327" y="61" textAnchor="middle" fontSize="11" fontWeight="800" fill="#FFFFFF" fontFamily="system-ui, sans-serif">VERMELHA</text>
+        </>
+      ) : local === 'upa' ? (
         <>
           {/* régua de gases na parede: oxigênio */}
           <rect x="18" y="40" width="64" height="18" rx="4" fill="#DADFE3" />
@@ -104,10 +121,22 @@ export function CenaUPA({ descricao, sinais, monitor, altura = 300, preencher, p
         </>
       )}
 
-      {/* poltrona */}
-      <rect x="92" y="138" width="206" height="200" rx="34" fill={`url(#${g('poltrona')})`} />
-      <rect x="62" y="250" width="56" height="110" rx="20" fill="#3A546E" />
-      <rect x="272" y="250" width="56" height="110" rx="20" fill="#3A546E" />
+      {maca ? (
+        <>
+          {/* maca recostada: cabeceira, travesseiro e grades */}
+          <rect x="96" y="132" width="198" height="210" rx="22" fill={`url(#${g('poltrona')})`} />
+          <ellipse cx="195" cy="168" rx="84" ry="34" fill="#FFFFFF" />
+          <path d="M60 250h40M60 280h40M60 310h40M290 250h40M290 280h40M290 310h40" stroke="#9AA7B0" strokeWidth="5" strokeLinecap="round" />
+          <path d="M62 240v100M328 240v100" stroke="#8796A0" strokeWidth="6" strokeLinecap="round" />
+        </>
+      ) : (
+        <>
+          {/* poltrona */}
+          <rect x="92" y="138" width="206" height="200" rx="34" fill={`url(#${g('poltrona')})`} />
+          <rect x="62" y="250" width="56" height="110" rx="20" fill="#3A546E" />
+          <rect x="272" y="250" width="56" height="110" rx="20" fill="#3A546E" />
+        </>
+      )}
 
       {/* pescoço (com musculatura acessória marcada na dispneia), por baixo da gola */}
       <path d={dispneia ? 'M178 180v60h34v-60z' : 'M179 186v58h32v-58z'} fill={p.sombra} />
@@ -176,6 +205,10 @@ export function CenaUPA({ descricao, sinais, monitor, altura = 300, preencher, p
         <ellipse cx="175" cy="124" rx="4" ry={aflita ? 4.2 : 3.6} fill="#241913" />
         <ellipse cx="215" cy="124" rx="4" ry={aflita ? 4.2 : 3.6} fill="#241913" />
         <path d="M168 117q7-3 14 0M208 117q7-3 14 0" fill="none" stroke="#241913" strokeWidth="1.6" opacity=".7" />
+        {sonolenta && (
+          // pálpebras pesadas: olhos semicerrados na confusão ou sonolência
+          <path d="M169 118h12v6q-6 2-12 0zM209 118h12v6q-6 2-12 0z" fill={pele[1]} stroke="#241913" strokeWidth="1.4" strokeLinejoin="round" />
+        )}
         {/* nariz */}
         <path d="M195 128c-2 10-7 15-4 19c4 2 9 2 11 0" fill="none" stroke="#7E4E33" strokeWidth="2.1" strokeLinecap="round" />
         {/* boca: aberta na falta de ar */}
@@ -234,8 +267,8 @@ export function CenaUPA({ descricao, sinais, monitor, altura = 300, preencher, p
         </>
       )}
 
-      {/* oxímetro no dedo (só na UPA) */}
-      {local === 'upa' && (
+      {/* oxímetro no dedo (UPA e sala vermelha) */}
+      {local !== 'ubs' && (
       <g transform={dispneia ? 'translate(250 300)' : dorNaBarriga ? 'translate(240 334)' : 'translate(214 316)'}>
         <rect width="46" height="28" rx="7" fill="#F7F9F8" stroke="#C9D6D2" />
         <rect x="5" y="5" width="36" height="18" rx="3" fill="#10231F" />

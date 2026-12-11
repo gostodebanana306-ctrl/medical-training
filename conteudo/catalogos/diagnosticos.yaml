@@ -36,3 +36,10 @@
 - { id: leptospirose, nome: "Leptospirose", cid10: A27.9, sinonimos: [leptospirose, doença do rato] }
 - { id: virose-inespecifica, nome: "Infecção viral não especificada", cid10: B34.9, sinonimos: [virose, síndrome febril aguda, infecção viral] }
 - { id: abdome-agudo, nome: "Abdome agudo", cid10: R10.0, sinonimos: [apendicite, abdome agudo cirúrgico, dor abdominal aguda] }
+- { id: choque-septico, nome: "Choque séptico", cid10: R57.2, sinonimos: [choque séptico, sepse grave com choque, choque distributivo] }
+- { id: sepse, nome: "Sepse sem choque", cid10: A41.9, sinonimos: [sepse, septicemia, infecção generalizada] }
+- { id: pielonefrite-aguda, nome: "Pielonefrite aguda", cid10: N10, sinonimos: [pielonefrite, infecção urinária alta, itu alta, infecção do rim] }
+- { id: cistite-aguda, nome: "Cistite aguda", cid10: N30.0, sinonimos: [cistite, infecção urinária baixa, itu baixa, infecção de urina] }
+- { id: choque-hipovolemico, nome: "Choque hipovolêmico", cid10: R57.1, sinonimos: [choque hipovolêmico, hipovolemia, desidratação grave] }
+- { id: choque-cardiogenico, nome: "Choque cardiogênico", cid10: R57.0, sinonimos: [choque cardiogênico] }
+- { id: cetoacidose-diabetica, nome: "Cetoacidose diabética", cid10: E11.1, sinonimos: [cetoacidose, cad] }
