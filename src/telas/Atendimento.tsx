@@ -32,6 +32,9 @@ import { Folha, ListaBusca } from '../componentes/Folha'
 import { Icone, type NomeIcone } from '../componentes/Icone'
 import { Prontuario } from '../componentes/Prontuario'
 import { TracadoECG } from '../componentes/TracadoECG'
+import { Avisos } from '../componentes/Avisos'
+import { useAvisos } from '../componentes/useAvisos'
+import { useRevelacao } from './useRevelacao'
 import { NOME_DESTINO, NOME_GRUPO, NOME_VIA } from './rotulos'
 import { calar, ditadoDisponivel, falar, gravarLeitura, leituraDisponivel, leituraLigada, useDitado, vozDaMensagem } from '../voz'
 
@@ -96,9 +99,39 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
     return () => window.clearInterval(id)
   }, [velocidade, pausado, ctx, setEstado])
 
+  // conversa viva: falas novas aparecem depois de um instante de "digitando…" (não no plantão)
+  const { visiveis, digitando } = useRevelacao(estado.conversa, nivel === 'plantao')
+  const mostradas = estado.conversa.slice(0, visiveis)
+  const temDigitando = !!digitando
   useEffect(() => {
     fimConversa.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
-  }, [estado.conversa.length, duvida])
+  }, [visiveis, temDigitando, duvida])
+
+  // avisos flutuantes: resultado pronto (com "Ver") e falas da equipe enquanto uma folha cobre a conversa
+  const { avisos, avisar, dispensar } = useAvisos()
+  const avisadas = useRef(visiveis)
+  const painelAberto = useRef(false)
+  useEffect(() => {
+    painelAberto.current = painel !== undefined
+  }, [painel])
+  useEffect(() => {
+    if (visiveis < avisadas.current) avisadas.current = visiveis
+    for (const m of estado.conversa.slice(avisadas.current, visiveis)) {
+      if (m.separador) continue
+      if (m.de === 'sistema' && m.texto.startsWith('Resultado disponível: ')) {
+        const exame = conteudo.exames.find((x) => m.texto.endsWith(`${x.nome}.`))
+        avisar({
+          texto: `Resultado pronto: ${exame?.nome ?? m.texto.slice(22, -1)}`,
+          icone: 'exames',
+          tom: 'info',
+          acao: exame ? { rotulo: 'Ver', fazer: () => setPainel({ resultado: exame.id }) } : undefined,
+        })
+      } else if (painelAberto.current && ehEquipe(m.de) && !CONFIRMACAO.test(m.texto)) {
+        avisar({ texto: `${m.de}: ${m.texto}`, icone: 'procedimento', tom: 'equipe' })
+      }
+    }
+    avisadas.current = visiveis
+  }, [visiveis, estado.conversa, conteudo.exames, avisar])
 
   const fazer = (acao: string, detalhe?: Detalhe, manterPainel = false) => {
     setEstado((e) => agir(e, acao, ctx, detalhe).estado)
@@ -117,17 +150,17 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
   useEffect(() => {
     if (!lendo) return
     window.speechSynthesis.getVoices() // algumas vozes só carregam depois do primeiro pedido
-    for (const m of estado.conversa.slice(lidas.current)) {
+    for (const m of estado.conversa.slice(lidas.current, visiveis)) {
       const voz = m.separador ? undefined : vozDaMensagem(m.de, caso.paciente.sexo)
       if (voz) falar(m.texto, voz)
     }
-    lidas.current = estado.conversa.length
-  }, [lendo, estado.conversa, caso.paciente.sexo])
+    lidas.current = visiveis
+  }, [lendo, estado.conversa, visiveis, caso.paciente.sexo])
   useEffect(() => () => calar(), [])
   const alternarLeitura = () => {
     const ligar = !lendo
     if (!ligar) calar()
-    else lidas.current = estado.conversa.length // não lê o que já passou
+    else lidas.current = visiveis // não lê o que já passou
     gravarLeitura(ligar)
     setLendo(ligar)
   }
@@ -231,9 +264,20 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
       <div className="coluna-dialogo">
         {pausado && <p className="faixa-pausa">Relógio pausado</p>}
         <div className="conversa" aria-live="polite">
-          {estado.conversa.map((m, i) => (
+          {mostradas.map((m, i) => (
             <Mensagem key={i} m={m} estado={estado} ctx={ctx} abrirResultado={abrirResultado} />
           ))}
+          {digitando && (
+            <div className={`linha-msg${digitando.de === 'paciente' ? '' : ' de-equipe'}`}>
+              <Avatar m={digitando} ctx={ctx} />
+              <div className={`digitando${digitando.de === 'paciente' ? '' : ' digitando-equipe'}`} role="status">
+                <span />
+                <span />
+                <span />
+                <span className="visualmente-oculto">{digitando.de === 'paciente' ? 'O paciente está respondendo' : `${digitando.de} está respondendo`}</span>
+              </div>
+            </div>
+          )}
           {duvida && (
             <div className="duvida">
               {duvida.opcoes.length ? (
@@ -536,6 +580,8 @@ export function Atendimento({ ctx, estado, setEstado, aoVoltar }: Props) {
         </Folha>
       )}
 
+      <Avisos avisos={avisos} dispensar={dispensar} />
+
       {painel === 'decidir' && <FolhaDecidir ctx={ctx} estado={estado} aoFechar={() => setPainel(undefined)} fazer={fazer} />}
     </div>
   )
@@ -612,7 +658,13 @@ function quandoSai(faltam: number, ultima: boolean): string {
 
 function Mensagem({ m, estado, ctx, abrirResultado }: { m: Estado['conversa'][number]; estado: Estado; ctx: Contexto; abrirResultado: (id: string) => void }) {
   if (m.separador) return <p className="separador-consulta">{m.texto}</p>
-  if (m.de === 'paciente') return <p className="balao balao-paciente">{m.texto}</p>
+  if (m.de === 'paciente')
+    return (
+      <div className="linha-msg">
+        <Avatar m={m} ctx={ctx} />
+        <p className="balao balao-paciente">{m.texto}</p>
+      </div>
+    )
   if (m.de === 'medico') return <p className="balao balao-medico">{m.texto}</p>
   if (m.de === 'preceptora')
     return (
@@ -634,9 +686,29 @@ function Mensagem({ m, estado, ctx, abrirResultado }: { m: Estado['conversa'][nu
     )
   }
   return (
-    <p className="balao balao-equipe">
-      <strong>{m.de}:</strong> {m.texto}
-    </p>
+    <div className="linha-msg de-equipe">
+      <Avatar m={m} ctx={ctx} />
+      <p className="balao balao-equipe">
+        <strong>{m.de}:</strong> {m.texto}
+      </p>
+    </div>
+  )
+}
+
+/** "Certo, doutor…": confirmação de ordem, que não precisa de aviso por cima da folha. */
+const CONFIRMACAO = /^(certo|ok|pode deixar|já vou|entendido)/i
+const ehEquipe = (de: string) => de !== 'paciente' && de !== 'medico' && de !== 'sistema' && de !== 'preceptora'
+
+const COR_AVATAR = { ubs: '#0E7C6B', upa: '#B45309', 'sala-vermelha': '#B42318' }
+
+/** Bolinha com a inicial de quem fala: o paciente (cor do cenário) ou alguém da equipe. */
+function Avatar({ m, ctx }: { m: Estado['conversa'][number]; ctx: Contexto }) {
+  const paciente = m.de === 'paciente'
+  const nome = paciente ? ctx.caso.paciente.nome : m.de.replace(/^(Enf\.|Téc\.|Dr\.|Dra\.)\s*/, '')
+  return (
+    <span className="avatar" aria-hidden="true" style={paciente ? { background: COR_AVATAR[ctx.caso.cenario] } : undefined}>
+      {nome.charAt(0).toUpperCase()}
+    </span>
   )
 }
 

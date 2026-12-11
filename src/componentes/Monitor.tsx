@@ -1,4 +1,5 @@
-import type { CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { Icone } from './Icone'
 import type { Sinais } from '../motor/esquemas'
 
 const NOME_RITMO: Record<Sinais['ritmo'], string> = {
@@ -68,6 +69,41 @@ const nivelSpO2 = (v: number): Nivel => (v < 90 ? 'critico' : v < 94 ? 'alerta' 
 const nivelFR = (v: number): Nivel => (v > 30 || v < 8 ? 'critico' : v > 22 || v < 10 ? 'alerta' : 'ok')
 const nivelDor = (v: number): Nivel => (v >= 7 ? 'alerta' : 'ok')
 
+const PESO_NIVEL: Record<Nivel, number> = { ok: 0, alerta: 1, critico: 2 }
+type Rastro = { sentido: 'subiu' | 'desceu'; tom: 'pior' | 'melhor' | 'neutro'; ate: number }
+const RASTRO_MS = 6000
+
+/**
+ * Lembra a última mudança de cada sinal mostrado: a seta fica alguns segundos e a cor diz
+ * se o paciente foi para pior (nível mais grave), para melhor ou ficou no mesmo nível.
+ */
+function useRastros(chaves: string[], valores: number[], niveis: Nivel[], ativo: boolean) {
+  const anterior = useRef<{ valores: number[]; niveis: Nivel[] } | undefined>(undefined)
+  const [rastros, setRastros] = useState<Record<string, Rastro>>({})
+  const assinatura = valores.join('|')
+  useEffect(() => {
+    const ant = anterior.current
+    anterior.current = { valores, niveis }
+    if (!ativo || !ant) return
+    const agora = Date.now()
+    const novos: Record<string, Rastro> = {}
+    valores.forEach((v, i) => {
+      if (v === ant.valores[i]) return
+      const dif = PESO_NIVEL[niveis[i]] - PESO_NIVEL[ant.niveis[i]]
+      novos[chaves[i]] = { sentido: v > ant.valores[i] ? 'subiu' : 'desceu', tom: dif > 0 ? 'pior' : dif < 0 ? 'melhor' : 'neutro', ate: agora + RASTRO_MS }
+    })
+    if (!Object.keys(novos).length) return
+    const t0 = window.setTimeout(() => setRastros((r) => ({ ...r, ...novos })), 0)
+    const t1 = window.setTimeout(() => setRastros((r) => Object.fromEntries(Object.entries(r).filter(([, x]) => x.ate > Date.now()))), RASTRO_MS + 50)
+    return () => {
+      window.clearTimeout(t0)
+      window.clearTimeout(t1)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [assinatura, ativo])
+  return rastros
+}
+
 /**
  * Monitor multiparamétrico. Antes da monitorização mostra só os sinais da triagem,
  * sem traçado: o usuário não vê o paciente mudar até monitorizar.
@@ -86,6 +122,13 @@ export function Monitor({ atual, triagem, monitorizado }: { atual: Sinais; triag
     { k: ['dor'], rotulo: 'Dor', valor: String(s.dor), unidade: '/10', cor: '#FF9C8F', nivel: nivelDor(s.dor) },
   ]
 
+  const rastros = useRastros(
+    valores.map((v) => v.rotulo),
+    [s.fc, s.pas, s.spo2, s.fr, s.dor],
+    valores.map((v) => v.nivel),
+    monitorizado,
+  )
+
   return (
     <section className="monitor" aria-label={monitorizado ? 'Monitor multiparamétrico' : 'Sinais vitais da triagem'}>
       <div className="monitor-topo">
@@ -100,8 +143,16 @@ export function Monitor({ atual, triagem, monitorizado }: { atual: Sinais; triag
       )}
       <div className="monitor-valores">
         {valores.map((v) => (
-          <div key={v.rotulo} className={`sinal ${v.nivel}${mudou(...v.k) ? ' mudou' : ''}`}>
-            <span className="sinal-rotulo">{v.rotulo}</span>
+          <div key={v.rotulo} className={`sinal ${v.nivel}${mudou(...v.k) ? ' mudou' : ''}${rastros[v.rotulo] ? ` rastro-${rastros[v.rotulo].tom}` : ''}`}>
+            <span className="sinal-rotulo">
+              {v.rotulo}
+              {rastros[v.rotulo] && (
+                <span className={`seta seta-${rastros[v.rotulo].tom}`} key={rastros[v.rotulo].ate}>
+                  <Icone nome={rastros[v.rotulo].sentido} tamanho={11} />
+                  <span className="visualmente-oculto">{rastros[v.rotulo].sentido === 'subiu' ? ' subiu' : ' desceu'}</span>
+                </span>
+              )}
+            </span>
             <span className="sinal-valor" style={{ color: v.nivel === 'critico' ? '#FF6B5B' : v.cor }}>
               {v.valor}
               <small className={v.unidade.length > 2 ? 'longa' : undefined}>{v.unidade}</small>

@@ -334,10 +334,14 @@ Fiz um tour pelas telas no celular (390 px) e numa tela larga (1280 px). Os prob
 - Aceite: nenhum texto cortado no topo a 360 px; capturas sem sobreposição.
 
 **E2 — Conversa viva**
-- [ ] Indicador "digitando…" (três pontos) por um instante antes da resposta do paciente e da equipe. A resposta já está no estado; é só apresentação. Não aparece no movimento reduzido nem no relógio do plantão.
-- [ ] Mensagens que entram deslizando. Avatares pequenos na fala do paciente e da equipe.
-- [ ] Avisos de evento (resultado pronto, ordem concluída, paciente piorou) como aviso flutuante (toast) com ação "Ver". Também ficam na conversa.
-- [ ] Sinal vital que mudou ganha seta ↑/↓ e um realce curto no monitor, com a cor do sentido clínico.
+- [x] Indicador "digitando…" (três pontos) por um instante antes da resposta do paciente e da equipe. A resposta já está no estado; é só apresentação. Não aparece no movimento reduzido nem no relógio do plantão.
+- [x] Mensagens que entram deslizando. Avatares pequenos na fala do paciente e da equipe.
+- [x] Avisos flutuantes (toast) no alto da tela, por cima das folhas, que somem sozinhos. Eles aparecem em dois casos:
+  - resultado pronto, com o botão "Ver";
+  - fala da equipe enquanto uma folha cobre a conversa. As confirmações ("Certo, doutor…") não geram aviso.
+  - Os avisos também ficam na conversa.
+  - A voz do paciente acompanha o que aparece na tela.
+- [x] Sinal vital que mudou ganha seta ↑/↓ e um realce curto no monitor, com a cor do sentido clínico.
 - Aceite: partida completa sem atraso perceptível; robô inalterado.
 
 **E3 — Paciente vivo**
@@ -385,3 +389,4 @@ E1 → E2 → E3 → E4 → E5 → E6 → E7, e depois o **ciclo 8 (U4 cistite)*
 | Data | Etapa | O que foi feito | Commit |
 |---|---|---|---|
 | 11/12/2026 | E1 | Tokens de design e de movimento; movimento reduzido global; topo do atendimento sem cortes (idade em linha própria, "O que já fiz" como pílula com rótulo sobre a cena); folhas que sobem com alça; itens das folhas sem encolher (busca e "Reavaliar agora" inteiros); busca com lupa; resposta ao toque nos botões | ver `git log` |
+| 11/12/2026 | E2 | Conversa viva: "digitando…" antes da fala do paciente e da equipe (exceto plantão e movimento reduzido), mensagens que entram deslizando, avatares com a inicial, avisos flutuantes (resultado pronto com "Ver"; fala da equipe com folha aberta), setas ↑/↓ e realce por sentido clínico nos sinais do monitor. Partidas no navegador com as mesmas notas de antes | ver `git log` |

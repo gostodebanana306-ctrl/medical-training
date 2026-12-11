@@ -408,3 +408,46 @@ body { overflow-x: clip; }
 .busca:focus { border-color: var(--primaria); outline: none; box-shadow: 0 0 0 3px rgba(14, 124, 107, .18); }
 .compositor input:focus { border-color: var(--primaria); outline: none; box-shadow: 0 0 0 3px rgba(14, 124, 107, .18); }
 
+/* ---------------------------------------------- E2: conversa viva */
+.linha-msg { align-self: flex-start; display: flex; align-items: flex-end; gap: 8px; max-width: 92%; }
+.linha-msg .balao { max-width: none; min-width: 0; }
+.avatar { flex: none; width: 28px; height: 28px; border-radius: 50%; background: #d97706; color: #fff; font-size: 13px; font-weight: 800; display: grid; place-items: center; box-shadow: var(--sombra-1); }
+.de-equipe .avatar { background: #e8a33d; }
+.balao, .nota-sistema, .separador-consulta, .duvida, .linha-msg, .balao-preceptora { animation: entrar var(--medio) var(--suave-saida) both; }
+.linha-msg .balao { animation: none; }
+.balao-medico { animation-name: entrar-direita; }
+@keyframes entrar { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+@keyframes entrar-direita { from { opacity: 0; transform: translateX(12px) scale(.98); } }
+.digitando { display: inline-flex; gap: 5px; align-items: center; background: #fff; border-radius: 20px 20px 20px 6px; padding: 14px 16px; box-shadow: var(--sombra-1); }
+.tela-atendimento.larga .digitando { background: #f1f5f4; }
+.digitando.digitando-equipe { background: var(--atencao-clara); border: 2px solid #f5c78a; padding: 12px 14px; }
+.digitando > span:not(.visualmente-oculto) { width: 7px; height: 7px; border-radius: 50%; background: #9fb3ad; animation: digitar 1s ease-in-out infinite; }
+.digitando > span:nth-child(2) { animation-delay: .15s; }
+.digitando > span:nth-child(3) { animation-delay: .3s; }
+@keyframes digitar { 0%, 60%, 100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-4px); opacity: 1; } }
+
+/* avisos flutuantes (por cima das folhas) */
+.avisos { position: fixed; left: 50%; top: 12px; transform: translateX(-50%); z-index: 30; width: min(520px, calc(100% - 24px)); display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.aviso { pointer-events: auto; display: flex; align-items: center; gap: 10px; background: var(--tinta); color: #fff; border-radius: var(--raio-m); padding: 10px 10px 10px 14px; box-shadow: var(--sombra-3); font-size: 14px; font-weight: 700; animation: aviso-entra var(--lento) var(--mola) both; }
+.aviso > svg { flex: none; }
+.aviso-info > svg { color: #7cc7ff; }
+.aviso-equipe > svg { color: #ffc861; }
+.aviso-perigo { background: var(--perigo); }
+.aviso-texto { flex: 1; min-width: 0; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.aviso-acao { flex: none; border: none; border-radius: var(--raio-p); background: #fff; color: var(--tinta); font-weight: 800; font-size: 13px; padding: 6px 12px; cursor: pointer; }
+.aviso-fechar { flex: none; width: 28px; height: 28px; border: none; border-radius: 8px; background: rgba(255, 255, 255, .12); color: #fff; display: grid; place-items: center; cursor: pointer; }
+@keyframes aviso-entra { from { opacity: 0; transform: translateY(-16px) scale(.96); } }
+
+/* monitor: seta do sinal que mudou e realce curto pela direção clínica */
+.sinal-rotulo { display: inline-flex; align-items: center; gap: 3px; }
+.seta { display: inline-flex; animation: seta-entra var(--lento) var(--mola) both; }
+.seta-pior { color: #ff8a7a; }
+.seta-melhor { color: #5ee0b5; }
+.seta-neutro { color: #a9bcb6; }
+@keyframes seta-entra { from { opacity: 0; transform: translateY(4px) scale(.5); } }
+.sinal.rastro-pior { animation: realce-pior 1.4s ease-out 1; }
+.sinal.rastro-melhor { animation: realce-melhor 1.4s ease-out 1; }
+.sinal.critico.rastro-pior, .sinal.critico.rastro-melhor, .sinal.critico.rastro-neutro { animation: piscar 1s steps(2, start) infinite; }
+@keyframes realce-pior { 0% { background: rgba(255, 107, 91, .45); } 100% { background: transparent; } }
+@keyframes realce-melhor { 0% { background: rgba(94, 224, 181, .35); } 100% { background: transparent; } }
+
